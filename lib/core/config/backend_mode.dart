@@ -1,0 +1,1 @@
+enum BackendMode { supabase, local }

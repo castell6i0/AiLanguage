@@ -1,0 +1,373 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Vietnamese (`vi`).
+class AppLocalizationsVi extends AppLocalizations {
+  AppLocalizationsVi([String locale = 'vi']) : super(locale);
+
+  @override
+  String get appName => 'AiLanguage';
+
+  @override
+  String get welcomeTagline => 'Học tiếng Anh cùng Uni,\nmỗi ngày một chút';
+
+  @override
+  String get welcomeCreate => 'Tạo tài khoản';
+
+  @override
+  String get welcomeHaveAccount => 'Mình đã có tài khoản';
+
+  @override
+  String get signInTitle => 'Đăng nhập';
+
+  @override
+  String get signInSubtitle => 'Uni nhớ bạn lắm đó';
+
+  @override
+  String get signUpTitle => 'Tạo tài khoản';
+
+  @override
+  String get signUpSubtitle => 'Chỉ mất một phút thôi';
+
+  @override
+  String get forgotTitle => 'Quên mật khẩu';
+
+  @override
+  String get forgotSubtitle =>
+      'Nhập email, Uni sẽ gửi mã đặt lại mật khẩu cho bạn';
+
+  @override
+  String get forgotSentTitle => 'Kiểm tra hộp thư nhé';
+
+  @override
+  String forgotSentBody(String email) {
+    return 'Nhập mã Uni vừa gửi tới $email và chọn mật khẩu mới nhé';
+  }
+
+  @override
+  String get backToSignIn => 'Về trang đăng nhập';
+
+  @override
+  String get fieldName => 'Tên của bạn';
+
+  @override
+  String get fieldEmail => 'Email';
+
+  @override
+  String get fieldPassword => 'Mật khẩu';
+
+  @override
+  String get showPassword => 'Hiện mật khẩu';
+
+  @override
+  String get hidePassword => 'Ẩn mật khẩu';
+
+  @override
+  String get forgotLink => 'Quên mật khẩu?';
+
+  @override
+  String get signInButton => 'Đăng nhập';
+
+  @override
+  String get signUpButton => 'Tạo tài khoản';
+
+  @override
+  String get sendResetButton => 'Gửi mã đặt lại';
+
+  @override
+  String get noAccount => 'Chưa có tài khoản?';
+
+  @override
+  String get goSignUp => 'Đăng ký';
+
+  @override
+  String get haveAccount => 'Đã có tài khoản?';
+
+  @override
+  String get goSignIn => 'Đăng nhập';
+
+  @override
+  String get nameRequired => 'Nhập tên của bạn nhé';
+
+  @override
+  String get nameTooLong => 'Tên dài tối đa 40 ký tự';
+
+  @override
+  String get emailInvalid => 'Email chưa đúng định dạng';
+
+  @override
+  String get passwordShort => 'Mật khẩu cần ít nhất 6 ký tự';
+
+  @override
+  String get errInvalidEmail => 'Email chưa đúng định dạng';
+
+  @override
+  String get errInvalidCredentials => 'Email hoặc mật khẩu chưa đúng';
+
+  @override
+  String get errEmailInUse => 'Email này đã được đăng ký';
+
+  @override
+  String get errWeakPassword => 'Mật khẩu hơi yếu, thử dài hơn nhé';
+
+  @override
+  String get errUserDisabled => 'Tài khoản này đã bị khóa';
+
+  @override
+  String get errTooManyRequests =>
+      'Bạn thử nhiều lần quá, đợi một chút rồi thử lại nhé';
+
+  @override
+  String get errNetwork => 'Mất kết nối mạng, thử lại sau nhé';
+
+  @override
+  String get errData => 'Chưa lưu được dữ liệu, thử lại nhé';
+
+  @override
+  String get errUnknown => 'Có lỗi xảy ra, thử lại nhé';
+
+  @override
+  String get homeToday => 'Hôm nay';
+
+  @override
+  String homeHello(String name) {
+    return 'Chào $name';
+  }
+
+  @override
+  String get dailyGoalTitle => 'Mục tiêu hôm nay';
+
+  @override
+  String dailyGoalProgress(int done, int goal) {
+    return '$done/$goal hoạt động';
+  }
+
+  @override
+  String streakDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ngày liên tiếp',
+      zero: 'Chưa có chuỗi ngày',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeLearnTitle => 'Học gì hôm nay';
+
+  @override
+  String get featureVocabulary => 'Từ vựng';
+
+  @override
+  String get featureVocabularyHint => 'Học từ theo chủ đề';
+
+  @override
+  String get featureFlashcards => 'Flashcard';
+
+  @override
+  String get featureFlashcardsHint => 'Ôn lại từ đã học';
+
+  @override
+  String get featureGrammar => 'Ngữ pháp';
+
+  @override
+  String get featureGrammarHint => 'Trắc nghiệm vui';
+
+  @override
+  String get featureConversation => 'Nói chuyện với AI';
+
+  @override
+  String get featureConversationHint => 'Luyện nói theo lượt';
+
+  @override
+  String get featureProgress => 'Tiến độ';
+
+  @override
+  String get featureProgressHint => 'Xem bạn tiến bộ';
+
+  @override
+  String get comingSoon => 'Sắp có';
+
+  @override
+  String get comingSoonTitle => 'Uni đang chuẩn bị bài này';
+
+  @override
+  String get comingSoonBody => 'Phần này sẽ mở trong bản cập nhật tới';
+
+  @override
+  String get backHome => 'Về trang chủ';
+
+  @override
+  String get profileTitle => 'Hồ sơ';
+
+  @override
+  String get profileAvatar => 'Chọn màu cho Uni';
+
+  @override
+  String get profileSave => 'Lưu thay đổi';
+
+  @override
+  String get profileSaved => 'Đã lưu';
+
+  @override
+  String get profileDailyGoal => 'Mục tiêu mỗi ngày';
+
+  @override
+  String profileGoalValue(int count) {
+    return '$count hoạt động';
+  }
+
+  @override
+  String profileJoined(String date) {
+    return 'Tham gia từ $date';
+  }
+
+  @override
+  String get toneLavender => 'Oải hương';
+
+  @override
+  String get tonePeach => 'Hồng đào';
+
+  @override
+  String get toneMint => 'Bạc hà';
+
+  @override
+  String get toneSky => 'Trời xanh';
+
+  @override
+  String get toneLemon => 'Chanh vàng';
+
+  @override
+  String get settingsTitle => 'Cài đặt';
+
+  @override
+  String get settingsAppearance => 'Giao diện';
+
+  @override
+  String get themeLight => 'Sáng';
+
+  @override
+  String get themeDark => 'Tối';
+
+  @override
+  String get themeSystem => 'Theo máy';
+
+  @override
+  String get settingsMotion => 'Hiệu ứng giọt nước';
+
+  @override
+  String get settingsMotionHint => 'Mở trang mới bằng một giọt nước nhỏ';
+
+  @override
+  String get settingsLanguage => 'Ngôn ngữ';
+
+  @override
+  String get languageVi => 'Tiếng Việt';
+
+  @override
+  String get languageEn => 'English';
+
+  @override
+  String get settingsAccount => 'Tài khoản';
+
+  @override
+  String get settingsProfile => 'Hồ sơ của bạn';
+
+  @override
+  String get settingsStorage => 'Lưu dữ liệu';
+
+  @override
+  String get storageCloud => 'Supabase (đám mây)';
+
+  @override
+  String get storageLocal => 'Chỉ trên máy này, chưa nối Supabase';
+
+  @override
+  String get signOut => 'Đăng xuất';
+
+  @override
+  String get themeToLight => 'Chuyển sang nền sáng';
+
+  @override
+  String get themeToDark => 'Chuyển sang nền tối';
+
+  @override
+  String get back => 'Quay lại';
+
+  @override
+  String get openSettings => 'Mở cài đặt';
+
+  @override
+  String get openProfile => 'Mở hồ sơ';
+
+  @override
+  String get switchLanguage => 'Đổi ngôn ngữ';
+
+  @override
+  String get fieldCode => 'Mã trong email';
+
+  @override
+  String get codeInvalid => 'Nhập mã số trong email nhé';
+
+  @override
+  String get fieldNewPassword => 'Mật khẩu mới';
+
+  @override
+  String get resetButton => 'Lưu mật khẩu mới';
+
+  @override
+  String get resendCode => 'Gửi lại mã';
+
+  @override
+  String get codeResent => 'Đã gửi mã mới';
+
+  @override
+  String get verifyTitle => 'Xác nhận email';
+
+  @override
+  String verifyBody(String email) {
+    return 'Uni đã gửi mã tới $email. Nhập mã để hoàn tất đăng ký nhé';
+  }
+
+  @override
+  String get verifyBodyNoEmail => 'Nhập email và mã Uni đã gửi cho bạn';
+
+  @override
+  String get verifyButton => 'Xác nhận';
+
+  @override
+  String get photoAdd => 'Thêm ảnh';
+
+  @override
+  String get photoChange => 'Đổi ảnh';
+
+  @override
+  String get photoRemove => 'Gỡ ảnh';
+
+  @override
+  String get photoUpdated => 'Đã cập nhật ảnh';
+
+  @override
+  String get photoRemoved => 'Đã gỡ ảnh';
+
+  @override
+  String get errEmailNotConfirmed => 'Bạn cần xác nhận email trước nhé';
+
+  @override
+  String get errInvalidCode => 'Mã chưa đúng hoặc đã hết hạn';
+
+  @override
+  String get errCloudRequired =>
+      'Tính năng này cần máy chủ online, hiện chưa kết nối';
+
+  @override
+  String get errPhotoTooLarge => 'Ảnh lớn quá, chọn ảnh khác nhé';
+
+  @override
+  String get errPhotoUnsupported => 'Chỉ dùng ảnh JPG, PNG hoặc WebP nhé';
+}

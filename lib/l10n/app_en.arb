@@ -1,0 +1,168 @@
+{
+  "@@locale": "en",
+  "appName": "AiLanguage",
+  "welcomeTagline": "Learn English with Uni,\na little every day",
+  "welcomeCreate": "Create account",
+  "welcomeHaveAccount": "I already have an account",
+  "signInTitle": "Sign in",
+  "signInSubtitle": "Uni missed you",
+  "signUpTitle": "Create your account",
+  "signUpSubtitle": "It only takes a minute",
+  "forgotTitle": "Forgot password",
+  "forgotSubtitle": "Enter your email and Uni will send you a reset code",
+  "forgotSentTitle": "Check your inbox",
+  "forgotSentBody": "Enter the code sent to {email} and choose a new password",
+  "@forgotSentBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "backToSignIn": "Back to sign in",
+  "fieldName": "Your name",
+  "fieldEmail": "Email",
+  "fieldPassword": "Password",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "forgotLink": "Forgot password?",
+  "signInButton": "Sign in",
+  "signUpButton": "Create account",
+  "sendResetButton": "Send reset code",
+  "noAccount": "New here?",
+  "goSignUp": "Sign up",
+  "haveAccount": "Have an account?",
+  "goSignIn": "Sign in",
+  "nameRequired": "Please enter your name",
+  "nameTooLong": "Keep it under 40 characters",
+  "emailInvalid": "That email doesn't look right",
+  "passwordShort": "Use at least 6 characters",
+  "errInvalidEmail": "That email doesn't look right",
+  "errInvalidCredentials": "Wrong email or password",
+  "errEmailInUse": "This email is already registered",
+  "errWeakPassword": "That password is too weak, try a longer one",
+  "errUserDisabled": "This account has been disabled",
+  "errTooManyRequests": "Too many tries. Wait a little and try again",
+  "errNetwork": "No connection. Try again in a moment",
+  "errData": "Couldn't save your data. Try again",
+  "errUnknown": "Something went wrong. Try again",
+  "homeToday": "Today",
+  "homeHello": "Hi {name}",
+  "@homeHello": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyGoalTitle": "Today's goal",
+  "dailyGoalProgress": "{done} of {goal} activities",
+  "@dailyGoalProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "streakDays": "{count, plural, =0{No streak yet} =1{1-day streak} other{{count}-day streak}}",
+  "@streakDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeLearnTitle": "Pick a lesson",
+  "featureVocabulary": "Vocabulary",
+  "featureVocabularyHint": "Words by topic",
+  "featureFlashcards": "Flashcards",
+  "featureFlashcardsHint": "Review your words",
+  "featureGrammar": "Grammar",
+  "featureGrammarHint": "Quick quizzes",
+  "featureConversation": "Talk with AI",
+  "featureConversationHint": "Practice speaking",
+  "featureProgress": "Progress",
+  "featureProgressHint": "See how you grow",
+  "comingSoon": "Soon",
+  "comingSoonTitle": "Uni is still getting this ready",
+  "comingSoonBody": "This part opens in an upcoming update",
+  "backHome": "Back home",
+  "profileTitle": "Profile",
+  "profileAvatar": "Pick Uni's color",
+  "profileSave": "Save changes",
+  "profileSaved": "Saved",
+  "profileDailyGoal": "Daily goal",
+  "profileGoalValue": "{count} activities",
+  "@profileGoalValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileJoined": "Joined {date}",
+  "@profileJoined": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "toneLavender": "Lavender",
+  "tonePeach": "Peach",
+  "toneMint": "Mint",
+  "toneSky": "Sky",
+  "toneLemon": "Lemon",
+  "settingsTitle": "Settings",
+  "settingsAppearance": "Appearance",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "themeSystem": "System",
+  "settingsMotion": "Droplet transitions",
+  "settingsMotionHint": "Pages open with a little water splash",
+  "settingsLanguage": "Language",
+  "languageVi": "Tiếng Việt",
+  "languageEn": "English",
+  "settingsAccount": "Account",
+  "settingsProfile": "Your profile",
+  "settingsStorage": "Data storage",
+  "storageCloud": "Supabase cloud",
+  "storageLocal": "This device only, Supabase not connected yet",
+  "signOut": "Sign out",
+  "themeToLight": "Switch to light mode",
+  "themeToDark": "Switch to dark mode",
+  "back": "Back",
+  "openSettings": "Open settings",
+  "openProfile": "Open profile",
+  "switchLanguage": "Switch language",
+  "fieldCode": "Code from email",
+  "codeInvalid": "Enter the code from your email",
+  "fieldNewPassword": "New password",
+  "resetButton": "Save new password",
+  "resendCode": "Send a new code",
+  "codeResent": "Sent a new code",
+  "verifyTitle": "Confirm your email",
+  "verifyBody": "Uni sent a code to {email}. Enter it to finish signing up",
+  "@verifyBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "verifyBodyNoEmail": "Enter your email and the code Uni sent you",
+  "verifyButton": "Confirm",
+  "photoAdd": "Add a photo",
+  "photoChange": "Change photo",
+  "photoRemove": "Remove photo",
+  "photoUpdated": "Photo updated",
+  "photoRemoved": "Photo removed",
+  "errEmailNotConfirmed": "Confirm your email first",
+  "errInvalidCode": "That code is wrong or has expired",
+  "errCloudRequired": "This needs the online server, which isn't connected yet",
+  "errPhotoTooLarge": "That photo is too big, try another one",
+  "errPhotoUnsupported": "Please use a JPG, PNG or WebP photo"
+}

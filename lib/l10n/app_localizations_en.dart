@@ -1,0 +1,374 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appName => 'AiLanguage';
+
+  @override
+  String get welcomeTagline => 'Learn English with Uni,\na little every day';
+
+  @override
+  String get welcomeCreate => 'Create account';
+
+  @override
+  String get welcomeHaveAccount => 'I already have an account';
+
+  @override
+  String get signInTitle => 'Sign in';
+
+  @override
+  String get signInSubtitle => 'Uni missed you';
+
+  @override
+  String get signUpTitle => 'Create your account';
+
+  @override
+  String get signUpSubtitle => 'It only takes a minute';
+
+  @override
+  String get forgotTitle => 'Forgot password';
+
+  @override
+  String get forgotSubtitle =>
+      'Enter your email and Uni will send you a reset code';
+
+  @override
+  String get forgotSentTitle => 'Check your inbox';
+
+  @override
+  String forgotSentBody(String email) {
+    return 'Enter the code sent to $email and choose a new password';
+  }
+
+  @override
+  String get backToSignIn => 'Back to sign in';
+
+  @override
+  String get fieldName => 'Your name';
+
+  @override
+  String get fieldEmail => 'Email';
+
+  @override
+  String get fieldPassword => 'Password';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get forgotLink => 'Forgot password?';
+
+  @override
+  String get signInButton => 'Sign in';
+
+  @override
+  String get signUpButton => 'Create account';
+
+  @override
+  String get sendResetButton => 'Send reset code';
+
+  @override
+  String get noAccount => 'New here?';
+
+  @override
+  String get goSignUp => 'Sign up';
+
+  @override
+  String get haveAccount => 'Have an account?';
+
+  @override
+  String get goSignIn => 'Sign in';
+
+  @override
+  String get nameRequired => 'Please enter your name';
+
+  @override
+  String get nameTooLong => 'Keep it under 40 characters';
+
+  @override
+  String get emailInvalid => 'That email doesn\'t look right';
+
+  @override
+  String get passwordShort => 'Use at least 6 characters';
+
+  @override
+  String get errInvalidEmail => 'That email doesn\'t look right';
+
+  @override
+  String get errInvalidCredentials => 'Wrong email or password';
+
+  @override
+  String get errEmailInUse => 'This email is already registered';
+
+  @override
+  String get errWeakPassword => 'That password is too weak, try a longer one';
+
+  @override
+  String get errUserDisabled => 'This account has been disabled';
+
+  @override
+  String get errTooManyRequests =>
+      'Too many tries. Wait a little and try again';
+
+  @override
+  String get errNetwork => 'No connection. Try again in a moment';
+
+  @override
+  String get errData => 'Couldn\'t save your data. Try again';
+
+  @override
+  String get errUnknown => 'Something went wrong. Try again';
+
+  @override
+  String get homeToday => 'Today';
+
+  @override
+  String homeHello(String name) {
+    return 'Hi $name';
+  }
+
+  @override
+  String get dailyGoalTitle => 'Today\'s goal';
+
+  @override
+  String dailyGoalProgress(int done, int goal) {
+    return '$done of $goal activities';
+  }
+
+  @override
+  String streakDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count-day streak',
+      one: '1-day streak',
+      zero: 'No streak yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeLearnTitle => 'Pick a lesson';
+
+  @override
+  String get featureVocabulary => 'Vocabulary';
+
+  @override
+  String get featureVocabularyHint => 'Words by topic';
+
+  @override
+  String get featureFlashcards => 'Flashcards';
+
+  @override
+  String get featureFlashcardsHint => 'Review your words';
+
+  @override
+  String get featureGrammar => 'Grammar';
+
+  @override
+  String get featureGrammarHint => 'Quick quizzes';
+
+  @override
+  String get featureConversation => 'Talk with AI';
+
+  @override
+  String get featureConversationHint => 'Practice speaking';
+
+  @override
+  String get featureProgress => 'Progress';
+
+  @override
+  String get featureProgressHint => 'See how you grow';
+
+  @override
+  String get comingSoon => 'Soon';
+
+  @override
+  String get comingSoonTitle => 'Uni is still getting this ready';
+
+  @override
+  String get comingSoonBody => 'This part opens in an upcoming update';
+
+  @override
+  String get backHome => 'Back home';
+
+  @override
+  String get profileTitle => 'Profile';
+
+  @override
+  String get profileAvatar => 'Pick Uni\'s color';
+
+  @override
+  String get profileSave => 'Save changes';
+
+  @override
+  String get profileSaved => 'Saved';
+
+  @override
+  String get profileDailyGoal => 'Daily goal';
+
+  @override
+  String profileGoalValue(int count) {
+    return '$count activities';
+  }
+
+  @override
+  String profileJoined(String date) {
+    return 'Joined $date';
+  }
+
+  @override
+  String get toneLavender => 'Lavender';
+
+  @override
+  String get tonePeach => 'Peach';
+
+  @override
+  String get toneMint => 'Mint';
+
+  @override
+  String get toneSky => 'Sky';
+
+  @override
+  String get toneLemon => 'Lemon';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsAppearance => 'Appearance';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get settingsMotion => 'Droplet transitions';
+
+  @override
+  String get settingsMotionHint => 'Pages open with a little water splash';
+
+  @override
+  String get settingsLanguage => 'Language';
+
+  @override
+  String get languageVi => 'Tiếng Việt';
+
+  @override
+  String get languageEn => 'English';
+
+  @override
+  String get settingsAccount => 'Account';
+
+  @override
+  String get settingsProfile => 'Your profile';
+
+  @override
+  String get settingsStorage => 'Data storage';
+
+  @override
+  String get storageCloud => 'Supabase cloud';
+
+  @override
+  String get storageLocal => 'This device only, Supabase not connected yet';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get themeToLight => 'Switch to light mode';
+
+  @override
+  String get themeToDark => 'Switch to dark mode';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get openSettings => 'Open settings';
+
+  @override
+  String get openProfile => 'Open profile';
+
+  @override
+  String get switchLanguage => 'Switch language';
+
+  @override
+  String get fieldCode => 'Code from email';
+
+  @override
+  String get codeInvalid => 'Enter the code from your email';
+
+  @override
+  String get fieldNewPassword => 'New password';
+
+  @override
+  String get resetButton => 'Save new password';
+
+  @override
+  String get resendCode => 'Send a new code';
+
+  @override
+  String get codeResent => 'Sent a new code';
+
+  @override
+  String get verifyTitle => 'Confirm your email';
+
+  @override
+  String verifyBody(String email) {
+    return 'Uni sent a code to $email. Enter it to finish signing up';
+  }
+
+  @override
+  String get verifyBodyNoEmail => 'Enter your email and the code Uni sent you';
+
+  @override
+  String get verifyButton => 'Confirm';
+
+  @override
+  String get photoAdd => 'Add a photo';
+
+  @override
+  String get photoChange => 'Change photo';
+
+  @override
+  String get photoRemove => 'Remove photo';
+
+  @override
+  String get photoUpdated => 'Photo updated';
+
+  @override
+  String get photoRemoved => 'Photo removed';
+
+  @override
+  String get errEmailNotConfirmed => 'Confirm your email first';
+
+  @override
+  String get errInvalidCode => 'That code is wrong or has expired';
+
+  @override
+  String get errCloudRequired =>
+      'This needs the online server, which isn\'t connected yet';
+
+  @override
+  String get errPhotoTooLarge => 'That photo is too big, try another one';
+
+  @override
+  String get errPhotoUnsupported => 'Please use a JPG, PNG or WebP photo';
+}
