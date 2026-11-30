@@ -3,25 +3,35 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/uni.dart';
+import 'reactive_uni.dart';
 
 class AuthHeader extends StatelessWidget {
-  const AuthHeader({super.key, required this.title, required this.subtitle, this.mood = UniMood.happy});
+  const AuthHeader({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    this.mood = UniMood.happy,
+    this.reactions,
+  });
 
   final String title;
   final String subtitle;
   final UniMood mood;
 
+  /// When given, Uni reacts to what the user does in the form below.
+  final UniReactions? reactions;
+
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    // Centred like the Welcome screen, so Uni greets the user face on.
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Uni(size: 112, mood: mood),
+        if (reactions case final r?) ReactiveUni(reactions: r, mood: mood) else Uni(size: 112, mood: mood),
         const SizedBox(height: Space.lg),
-        Text(title, style: text.headlineMedium),
+        Text(title, style: text.headlineMedium, textAlign: TextAlign.center),
         const SizedBox(height: Space.xs),
-        Text(subtitle, style: text.bodyMedium),
+        Text(subtitle, style: text.bodyMedium, textAlign: TextAlign.center),
       ],
     );
   }

@@ -7,7 +7,7 @@ import 'app_buttons.dart';
 import 'cute_icons.dart';
 import 'sparkle.dart';
 
-class PageShell extends StatelessWidget {
+class PageShell extends StatefulWidget {
   const PageShell({
     super.key,
     required this.child,
@@ -20,17 +20,28 @@ class PageShell extends StatelessWidget {
   final Widget child;
   final Widget? leading;
   final List<Widget> actions;
+
+  /// Paints the starry sky behind the page; its stars circle the page's
+  /// [SkyCenter] (usually Uni).
   final bool dreamy;
   final bool scrollable;
 
   @override
+  State<PageShell> createState() => _PageShellState();
+}
+
+class _PageShellState extends State<PageShell> {
+  final _skyCenter = GlobalKey(debugLabel: 'sky-center');
+
+  @override
   Widget build(BuildContext context) {
+    final PageShell(:leading, :actions, :child, :dreamy, :scrollable) = widget;
     final hasBar = leading != null || actions.isNotEmpty;
     const edge = EdgeInsets.fromLTRB(Space.xl, Space.lg, Space.xl, Space.xxl);
-    return Scaffold(
+    final page = Scaffold(
       body: Stack(
         children: [
-          if (dreamy) const Positioned.fill(child: DreamySky()),
+          if (dreamy) Positioned.fill(child: DreamySky(anchor: _skyCenter)),
           SafeArea(
             child: Center(
               child: ConstrainedBox(
@@ -64,7 +75,31 @@ class PageShell extends StatelessWidget {
         ],
       ),
     );
+    return dreamy ? _SkyCenterScope(anchor: _skyCenter, child: page) : page;
   }
+}
+
+/// Marks what the dreamy sky's stars circle around, usually Uni. Use at most
+/// one per page; outside a dreamy [PageShell] it does nothing.
+class SkyCenter extends StatelessWidget {
+  const SkyCenter({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final anchor = context.dependOnInheritedWidgetOfExactType<_SkyCenterScope>()?.anchor;
+    return anchor == null ? child : KeyedSubtree(key: anchor, child: child);
+  }
+}
+
+class _SkyCenterScope extends InheritedWidget {
+  const _SkyCenterScope({required this.anchor, required super.child});
+
+  final GlobalKey anchor;
+
+  @override
+  bool updateShouldNotify(_SkyCenterScope old) => old.anchor != anchor;
 }
 
 class AppBackButton extends StatelessWidget {

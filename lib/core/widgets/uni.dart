@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'dart:ui' show lerpDouble;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../motion/motion_scope.dart';
@@ -41,6 +43,64 @@ class UniPalette {
       UniTone.values.firstWhere((t) => t.name == id, orElse: () => UniTone.lavender);
 }
 
+/// Uni's expression as blend weights (each 0..1), so Uni can ease from one
+/// feeling to another. The zero face is Uni's usual happy look.
+@immutable
+class UniFace {
+  const UniFace({
+    this.joy = 0,
+    this.sorrow = 0,
+    this.tear = 0,
+    this.pout = 0,
+    this.shutLeft = 0,
+    this.shutRight = 0,
+  });
+
+  static const neutral = UniFace();
+
+  /// Thrilled: wide sparkly eyes, an open grin, rosy cheeks.
+  final double joy;
+
+  /// Sad: worried brows, eyes cast down, a frown.
+  final double sorrow;
+
+  /// A teardrop sliding down from the left eye.
+  final double tear;
+
+  /// Sulking: knitted brows, puffed red cheeks, a wobbly mouth, a cross mark.
+  final double pout;
+
+  /// Eyes squeezed shut as > <, one weight per eye.
+  final double shutLeft;
+  final double shutRight;
+
+  static UniFace lerp(UniFace a, UniFace b, double t) => UniFace(
+        joy: lerpDouble(a.joy, b.joy, t)!,
+        sorrow: lerpDouble(a.sorrow, b.sorrow, t)!,
+        tear: lerpDouble(a.tear, b.tear, t)!,
+        pout: lerpDouble(a.pout, b.pout, t)!,
+        shutLeft: lerpDouble(a.shutLeft, b.shutLeft, t)!,
+        shutRight: lerpDouble(a.shutRight, b.shutRight, t)!,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      other is UniFace &&
+      other.joy == joy &&
+      other.sorrow == sorrow &&
+      other.tear == tear &&
+      other.pout == pout &&
+      other.shutLeft == shutLeft &&
+      other.shutRight == shutRight;
+
+  @override
+  int get hashCode => Object.hash(joy, sorrow, tear, pout, shutLeft, shutRight);
+}
+
+/// Paints Uni's spinning globe body. Shared by every Uni pose (see `UniReader`).
+void paintUniGlobe(Canvas canvas, Offset c, double r, UniPalette palette, double spin) =>
+    _UniPainter.paintGlobe(canvas, c, r, palette, spin);
+
 /// Uni, the app mascot: a little globe that spins, blinks and has stars circling it.
 class Uni extends StatefulWidget {
   const Uni({
@@ -49,6 +109,8 @@ class Uni extends StatefulWidget {
     this.tone = UniTone.lavender,
     this.mood = UniMood.happy,
     this.orbit = true,
+    this.wink = 0,
+    this.face = UniFace.neutral,
     this.semanticLabel,
   });
 
@@ -56,6 +118,13 @@ class Uni extends StatefulWidget {
   final UniTone tone;
   final UniMood mood;
   final bool orbit;
+
+  /// 0..1: how far Uni's right eye is closed in a wink, for animating one.
+  /// [UniMood.wink] is the same as a full wink.
+  final double wink;
+
+  /// Expression blend on top of [mood]; see [UniFace].
+  final UniFace face;
   final String? semanticLabel;
 
   @override
@@ -110,6 +179,8 @@ class _UniState extends State<Uni> with SingleTickerProviderStateMixin {
                 spin: v * 2 * math.pi,
                 orbit: widget.orbit ? v * 2 * math.pi * 2 : null,
                 openness: _openness(v),
+                wink: widget.mood == UniMood.wink ? 1 : widget.wink.clamp(0.0, 1.0),
+                face: widget.face,
               ),
             );
           },
@@ -134,6 +205,8 @@ class _UniPainter extends CustomPainter {
     required this.spin,
     required this.orbit,
     required this.openness,
+    this.wink = 0,
+    this.face = UniFace.neutral,
   });
 
   final UniPalette palette;
@@ -141,6 +214,8 @@ class _UniPainter extends CustomPainter {
   final double spin;
   final double? orbit;
   final double openness;
+  final double wink;
+  final UniFace face;
 
   // 10° equirectangular land mask, rows from 85°N to 85°S, columns from 175°W to 175°E.
   static const _map = [
@@ -188,12 +263,12 @@ class _UniPainter extends CustomPainter {
     final c = size.center(Offset.zero);
     final r = s * (orbit == null ? 0.46 : 0.355);
     if (orbit != null) _paintOrbit(canvas, c, s, front: false);
-    _paintGlobe(canvas, c, r);
+    paintGlobe(canvas, c, r, palette, spin);
     _paintFace(canvas, c, r);
     if (orbit != null) _paintOrbit(canvas, c, s, front: true);
   }
 
-  void _paintGlobe(Canvas canvas, Offset c, double r) {
+  static void paintGlobe(Canvas canvas, Offset c, double r, UniPalette palette, double spin) {
     final rect = Rect.fromCircle(center: c, radius: r);
     final globe = Path()..addOval(rect);
     canvas.drawPath(
@@ -260,10 +335,17 @@ class _UniPainter extends CustomPainter {
   }
 
   void _paintFace(Canvas canvas, Offset c, double r) {
-    final blush = Paint()..color = UniPalette.blush.withValues(alpha: 0.78);
+    final f = face;
+    // Cheeks puff up and redden when sulking, glow a little when thrilled.
+    final blush = Paint()
+      ..color = Color.lerp(UniPalette.blush.withValues(alpha: 0.78), _angryBlush, f.pout * 0.7)!;
     for (final side in [-1.0, 1.0]) {
       canvas.drawOval(
-        Rect.fromCenter(center: c + Offset(side * r * 0.56, r * 0.27), width: r * 0.3, height: r * 0.14),
+        Rect.fromCenter(
+          center: c + Offset(side * r * (0.56 + 0.03 * f.pout), r * 0.27),
+          width: r * 0.3 * (1 + 0.3 * f.pout + 0.12 * f.joy),
+          height: r * 0.14 * (1 + 0.7 * f.pout + 0.2 * f.joy),
+        ),
         blush,
       );
     }
@@ -272,27 +354,60 @@ class _UniPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = r * 0.05
       ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
       ..color = UniPalette.eye;
     final sleepy = mood == UniMood.sleepy;
-    _eye(canvas, c + Offset(-r * 0.32, r * 0.02), r, line, closed: sleepy);
-    _eye(canvas, c + Offset(r * 0.32, r * 0.02), r, line, closed: sleepy, wink: mood == UniMood.wink);
-
-    final y = c.dy + r * 0.22;
-    final mouth = Path()
-      ..moveTo(c.dx - r * 0.12, y)
-      ..quadraticBezierTo(c.dx - r * 0.06, y + r * 0.1, c.dx, y)
-      ..quadraticBezierTo(c.dx + r * 0.06, y + r * 0.1, c.dx + r * 0.12, y);
-    canvas.drawPath(mouth, line..strokeWidth = r * 0.042);
+    // Sad eyes look down at the floor.
+    final down = Offset(0, r * 0.05 * f.sorrow);
+    final left = c + Offset(-r * 0.32, r * 0.02) + down;
+    final right = c + Offset(r * 0.32, r * 0.02) + down;
+    _eye(canvas, left, r, line, side: -1, closed: sleepy, shut: f.shutLeft);
+    _eye(canvas, right, r, line, side: 1, closed: sleepy, wink: wink, shut: f.shutRight);
+    _brows(canvas, left, right, r);
+    if (f.tear > 0.01) _tear(canvas, left, r);
+    _mouth(canvas, c, r, line..strokeWidth = r * 0.042);
+    if (f.pout > 0.01) _crossMark(canvas, c + Offset(r * 0.6, -r * 0.62), r * 0.17 * f.pout);
   }
 
-  void _eye(Canvas canvas, Offset e, double r, Paint line, {bool closed = false, bool wink = false}) {
+  static const _angryBlush = Color(0xFFFF5F8F);
+  static const _tearBlue = Color(0xFF8FD3FF);
+
+  void _eye(
+    Canvas canvas,
+    Offset e,
+    double r,
+    Paint line, {
+    required double side,
+    bool closed = false,
+    double wink = 0,
+    double shut = 0,
+  }) {
+    if (shut < 1) _openEye(canvas, e, r, line, closed: closed, wink: wink, alpha: 1 - shut);
+    if (shut > 0) {
+      // Squeezed shut as > <, both pointing at the nose.
+      final w = r * 0.1, h = r * 0.085;
+      canvas.drawPath(
+        Path()
+          ..moveTo(e.dx + side * w, e.dy - h)
+          ..lineTo(e.dx - side * w, e.dy)
+          ..lineTo(e.dx + side * w, e.dy + h),
+        Paint.from(line)..color = UniPalette.eye.withValues(alpha: shut),
+      );
+    }
+  }
+
+  void _openEye(Canvas canvas, Offset e, double r, Paint line, {bool closed = false, double wink = 0, double alpha = 1}) {
+    final f = face;
     final w = r * 0.19;
-    if (wink) {
+    final ink = Paint.from(line)..color = UniPalette.eye.withValues(alpha: alpha);
+    // A winking eye squeezes shut, then shows as a happy ^.
+    final openness = math.min(this.openness, 1 - wink);
+    if (wink > 0 && openness < 0.15) {
       canvas.drawPath(
         Path()
           ..moveTo(e.dx - w * 0.6, e.dy + r * 0.03)
           ..quadraticBezierTo(e.dx, e.dy - r * 0.12, e.dx + w * 0.6, e.dy + r * 0.03),
-        line,
+        ink,
       );
       return;
     }
@@ -301,16 +416,131 @@ class _UniPainter extends CustomPainter {
         Path()
           ..moveTo(e.dx - w * 0.6, e.dy)
           ..quadraticBezierTo(e.dx, e.dy + r * 0.1, e.dx + w * 0.6, e.dy),
-        line,
+        ink,
       );
       return;
     }
-    final h = r * 0.25 * openness;
-    canvas.drawOval(Rect.fromCenter(center: e, width: w, height: h), Paint()..color = UniPalette.eye);
+    // Thrilled eyes open wide; sad and sulky ones narrow.
+    final squint = math.max(f.sorrow * 0.22, f.pout * 0.36);
+    final h = r * 0.25 * openness * (1 + 0.16 * f.joy) * (1 - squint);
+    canvas.drawOval(
+      Rect.fromCenter(center: e, width: w * (1 + 0.08 * f.joy), height: h),
+      Paint()..color = UniPalette.eye.withValues(alpha: alpha),
+    );
     if (openness > 0.6) {
-      final white = Paint()..color = const Color(0xFFFFFFFF);
-      canvas.drawCircle(e + Offset(-w * 0.18, -h * 0.22), r * 0.048, white);
+      final white = Paint()..color = const Color(0xFFFFFFFF).withValues(alpha: alpha);
+      canvas.drawCircle(e + Offset(-w * 0.18, -h * 0.22), r * 0.048 * (1 + 0.35 * f.joy), white);
       canvas.drawCircle(e + Offset(w * 0.2, h * 0.2), r * 0.02, white);
+      if (f.joy > 0.01) {
+        // A star twinkling in each eye.
+        canvas.drawPath(
+          sparklePath(e + Offset(w * 0.16, -h * 0.08), r * 0.07 * f.joy),
+          Paint()..color = const Color(0xFFFFFFFF).withValues(alpha: alpha * f.joy),
+        );
+      }
+    }
+  }
+
+  /// Worried brows (inner ends up) when sad, knitted brows when sulking.
+  void _brows(Canvas canvas, Offset left, Offset right, double r) {
+    final f = face;
+    for (final (weight, innerUp) in [(f.sorrow, true), (f.pout, false)]) {
+      if (weight <= 0.01) continue;
+      final brow = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = r * 0.045
+        ..strokeCap = StrokeCap.round
+        ..color = UniPalette.eye.withValues(alpha: weight);
+      for (final (side, e) in [(-1.0, left), (1.0, right)]) {
+        final outer = e + Offset(side * r * 0.13, -r * (innerUp ? 0.2 : 0.29));
+        final inner = e + Offset(-side * r * 0.1, -r * (innerUp ? 0.3 : 0.19));
+        canvas.drawLine(outer, inner, brow);
+      }
+    }
+  }
+
+  /// A teardrop that slides down from the left eye, over and over.
+  void _tear(Canvas canvas, Offset eye, double r) {
+    final fall = (spin / (2 * math.pi) * 7) % 1;
+    final fade = fall < 0.75 ? 1.0 : (1 - fall) / 0.25;
+    final alpha = face.tear * fade;
+    final top = eye + Offset(-r * 0.06, r * 0.12 + r * 0.22 * Curves.easeIn.transform(fall));
+    final d = r * 0.1;
+    final drop = Path()
+      ..moveTo(top.dx, top.dy)
+      ..quadraticBezierTo(top.dx + d, top.dy + d * 1.2, top.dx, top.dy + d * 1.7)
+      ..quadraticBezierTo(top.dx - d, top.dy + d * 1.2, top.dx, top.dy)
+      ..close();
+    canvas.drawPath(drop, Paint()..color = _tearBlue.withValues(alpha: alpha));
+    canvas.drawCircle(top + Offset(-d * 0.2, d * 1.15), d * 0.2, Paint()..color = const Color(0xFFFFFFFF).withValues(alpha: alpha));
+  }
+
+  /// The usual "w" mouth blended with an open grin, a frown and a pout.
+  void _mouth(Canvas canvas, Offset c, double r, Paint line) {
+    final f = face;
+    final y = c.dy + r * 0.22;
+    Paint ink(double a) => Paint.from(line)..color = UniPalette.eye.withValues(alpha: a.clamp(0.0, 1.0));
+
+    // The usual mouth gives way quickly so two mouths never show at once.
+    final calm = (1.0 - 1.6 * math.max(f.joy, math.max(f.sorrow, f.pout))).clamp(0.0, 1.0);
+    if (calm > 0.01) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(c.dx - r * 0.12, y)
+          ..quadraticBezierTo(c.dx - r * 0.06, y + r * 0.1, c.dx, y)
+          ..quadraticBezierTo(c.dx + r * 0.06, y + r * 0.1, c.dx + r * 0.12, y),
+        ink(calm),
+      );
+    }
+    if (f.joy > 0.01) {
+      final s = 0.7 + 0.3 * f.joy;
+      final grin = Path()
+        ..moveTo(c.dx - r * 0.17 * s, y - r * 0.03)
+        ..quadraticBezierTo(c.dx, y + r * 0.36 * s, c.dx + r * 0.17 * s, y - r * 0.03)
+        ..close();
+      canvas.drawPath(grin, Paint()..color = UniPalette.eye.withValues(alpha: f.joy));
+      canvas.save();
+      canvas.clipPath(grin);
+      canvas.drawOval(
+        Rect.fromCenter(center: Offset(c.dx, y + r * 0.13 * s), width: r * 0.18 * s, height: r * 0.11 * s),
+        Paint()..color = UniPalette.blush.withValues(alpha: f.joy),
+      );
+      canvas.restore();
+    }
+    if (f.sorrow > 0.01) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(c.dx - r * 0.1, y + r * 0.09)
+          ..quadraticBezierTo(c.dx, y - r * 0.03, c.dx + r * 0.1, y + r * 0.09),
+        ink(f.sorrow),
+      );
+    }
+    if (f.pout > 0.01) {
+      // A small, wobbly, sulky mouth.
+      canvas.drawPath(
+        Path()
+          ..moveTo(c.dx - r * 0.08, y + r * 0.07)
+          ..cubicTo(c.dx - r * 0.03, y - r * 0.02, c.dx + r * 0.03, y + r * 0.13, c.dx + r * 0.08, y + r * 0.04),
+        ink(f.pout),
+      );
+    }
+  }
+
+  /// The comic "cross" anger mark that pops up beside Uni's head.
+  void _crossMark(Canvas canvas, Offset m, double s) {
+    if (s <= 0.5) return;
+    final mark = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = s * 0.28
+      ..strokeCap = StrokeCap.round
+      ..color = const Color(0xFFFF4F79);
+    for (final (dx, dy) in [(1.0, 1.0), (1.0, -1.0), (-1.0, 1.0), (-1.0, -1.0)]) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(m.dx + dx * s * 0.2, m.dy + dy * s * 0.95)
+          ..quadraticBezierTo(m.dx + dx * s * 0.25, m.dy + dy * s * 0.25, m.dx + dx * s * 0.95, m.dy + dy * s * 0.2),
+        mark,
+      );
     }
   }
 
@@ -354,6 +584,8 @@ class _UniPainter extends CustomPainter {
       old.spin != spin ||
       old.orbit != orbit ||
       old.openness != openness ||
+      old.wink != wink ||
+      old.face != face ||
       old.mood != mood ||
       old.palette != palette;
 }

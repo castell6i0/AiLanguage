@@ -13,9 +13,13 @@ import '../../settings/presentation/widgets/appearance_buttons.dart';
 import 'learning_feature.dart';
 
 class ComingSoonScreen extends StatelessWidget {
-  const ComingSoonScreen({super.key, required this.feature});
+  const ComingSoonScreen({super.key, required this.feature, this.inTab = false});
 
   final LearningFeature? feature;
+
+  /// Shown as a tab of the bottom bar: no back button, and "back home"
+  /// switches to the Home tab.
+  final bool inTab;
 
   @override
   Widget build(BuildContext context) {
@@ -23,12 +27,12 @@ class ComingSoonScreen extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return PageShell(
       dreamy: true,
-      leading: const AppBackButton(fallback: AppRoutes.home),
+      leading: inTab ? null : const AppBackButton(fallback: AppRoutes.home),
       actions: const [ThemeToggleButton()],
       child: Column(
         children: [
           const SizedBox(height: Space.xxxl),
-          const Uni(size: 184, mood: UniMood.sleepy),
+          const SkyCenter(child: Uni(size: 184, mood: UniMood.sleepy)),
           const SizedBox(height: Space.xl),
           if (feature != null) ...[
             IconBubble(icon: feature!.icon),
@@ -43,7 +47,7 @@ class ComingSoonScreen extends StatelessWidget {
           AppButton(
             label: l.backHome,
             icon: CuteIcons.house,
-            onPressed: () => context.canPop() ? context.pop() : context.go(AppRoutes.home),
+            onPressed: () => !inTab && context.canPop() ? context.pop() : context.go(AppRoutes.home),
           ),
         ],
       ),

@@ -131,14 +131,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errUnknown => 'Something went wrong. Try again';
 
   @override
-  String get homeToday => 'Today';
-
-  @override
-  String homeHello(String name) {
-    return 'Hi $name';
-  }
-
-  @override
   String get dailyGoalTitle => 'Today\'s goal';
 
   @override
@@ -157,9 +149,6 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get homeLearnTitle => 'Pick a lesson';
 
   @override
   String get featureVocabulary => 'Vocabulary';
@@ -192,9 +181,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get featureProgressHint => 'See how you grow';
 
   @override
-  String get comingSoon => 'Soon';
-
-  @override
   String get comingSoonTitle => 'Uni is still getting this ready';
 
   @override
@@ -202,6 +188,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backHome => 'Back home';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navConversation => 'Talk';
+
+  @override
+  String get uniAsk => 'What shall we train today?';
+
+  @override
+  String get uniReadingLabel => 'Uni is reading. Tap to say hi';
 
   @override
   String get profileTitle => 'Profile';
@@ -259,10 +257,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeSystem => 'System';
 
   @override
-  String get settingsMotion => 'Droplet transitions';
+  String get settingsMotion => 'Star transitions';
 
   @override
-  String get settingsMotionHint => 'Pages open with a little water splash';
+  String get settingsMotionHint => 'Pages open with a twinkling little star';
 
   @override
   String get settingsLanguage => 'Language';
@@ -371,4 +369,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errPhotoUnsupported => 'Please use a JPG, PNG or WebP photo';
+
+  @override
+  String helloBack(String name) {
+    return 'Welcome back, $name!';
+  }
+
+  @override
+  String get helloBackNoName => 'Welcome back!';
+
+  @override
+  String helloNew(String name) {
+    return 'Hi $name, I\'m Uni!';
+  }
+
+  @override
+  String get helloNewNoName => 'Hi there, I\'m Uni!';
+
+  @override
+  String get helloContinue => 'Go to Home';
 }

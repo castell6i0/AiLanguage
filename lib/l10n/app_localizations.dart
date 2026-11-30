@@ -332,18 +332,6 @@ abstract class AppLocalizations {
   /// **'Something went wrong. Try again'**
   String get errUnknown;
 
-  /// No description provided for @homeToday.
-  ///
-  /// In en, this message translates to:
-  /// **'Today'**
-  String get homeToday;
-
-  /// No description provided for @homeHello.
-  ///
-  /// In en, this message translates to:
-  /// **'Hi {name}'**
-  String homeHello(String name);
-
   /// No description provided for @dailyGoalTitle.
   ///
   /// In en, this message translates to:
@@ -361,12 +349,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =0{No streak yet} =1{1-day streak} other{{count}-day streak}}'**
   String streakDays(int count);
-
-  /// No description provided for @homeLearnTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick a lesson'**
-  String get homeLearnTitle;
 
   /// No description provided for @featureVocabulary.
   ///
@@ -428,12 +410,6 @@ abstract class AppLocalizations {
   /// **'See how you grow'**
   String get featureProgressHint;
 
-  /// No description provided for @comingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Soon'**
-  String get comingSoon;
-
   /// No description provided for @comingSoonTitle.
   ///
   /// In en, this message translates to:
@@ -451,6 +427,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back home'**
   String get backHome;
+
+  /// No description provided for @navHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// No description provided for @navConversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk'**
+  String get navConversation;
+
+  /// No description provided for @uniAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'What shall we train today?'**
+  String get uniAsk;
+
+  /// No description provided for @uniReadingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Uni is reading. Tap to say hi'**
+  String get uniReadingLabel;
 
   /// No description provided for @profileTitle.
   ///
@@ -557,13 +557,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsMotion.
   ///
   /// In en, this message translates to:
-  /// **'Droplet transitions'**
+  /// **'Star transitions'**
   String get settingsMotion;
 
   /// No description provided for @settingsMotionHint.
   ///
   /// In en, this message translates to:
-  /// **'Pages open with a little water splash'**
+  /// **'Pages open with a twinkling little star'**
   String get settingsMotionHint;
 
   /// No description provided for @settingsLanguage.
@@ -775,6 +775,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please use a JPG, PNG or WebP photo'**
   String get errPhotoUnsupported;
+
+  /// No description provided for @helloBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back, {name}!'**
+  String helloBack(String name);
+
+  /// No description provided for @helloBackNoName.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back!'**
+  String get helloBackNoName;
+
+  /// No description provided for @helloNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi {name}, I\'m Uni!'**
+  String helloNew(String name);
+
+  /// No description provided for @helloNewNoName.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi there, I\'m Uni!'**
+  String get helloNewNoName;
+
+  /// No description provided for @helloContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Home'**
+  String get helloContinue;
 }
 
 class _AppLocalizationsDelegate

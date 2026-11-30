@@ -2,8 +2,8 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:ai_language/core/motion/droplet_page.dart';
 import 'package:ai_language/core/motion/pointer_tracker.dart';
+import 'package:ai_language/core/motion/star_page.dart';
 import 'package:ai_language/core/theme/app_colors.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,7 +15,8 @@ const _newColor = Color(0xFFDDF7EC);
 const _tap = Offset(280, 600);
 
 void main() {
-  testWidgets('droplet grows from the tap point and keeps the new page state', (tester) async {
+  testWidgets('a moe star pops at the tap point, grows over the screen and keeps page state',
+      (tester) async {
     tester.view.physicalSize = const Size(375, 812);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -25,7 +26,7 @@ void main() {
     final router = GoRouter(routes: [
       GoRoute(
         path: '/',
-        pageBuilder: (c, s) => DropletPage(
+        pageBuilder: (c, s) => StarPage(
           key: s.pageKey,
           child: Builder(
             builder: (context) => GestureDetector(
@@ -38,7 +39,7 @@ void main() {
       ),
       GoRoute(
         path: '/next',
-        pageBuilder: (c, s) => DropletPage(
+        pageBuilder: (c, s) => StarPage(
           key: s.pageKey,
           child: _CountingPage(onInit: () => nextPageInits++),
         ),
@@ -72,28 +73,34 @@ void main() {
     }
 
     await tester.pump(const Duration(milliseconds: 100));
-    final falling = await grab(100);
-    expect(at(falling, _tap), _oldColor, reason: 'new page is hidden while the drop falls');
+    final popping = await grab(100);
+    expect(at(popping, _tap), AppColors.light.moon, reason: 'a solid star pops at the tap point');
+    expect(at(popping, const Offset(4, 4)), _oldColor);
 
-    await tester.pump(const Duration(milliseconds: 300));
-    final spreading = await grab(400);
-    expect(at(spreading, _tap), _newColor, reason: 'new page shows at the tap point');
-    expect(at(spreading, const Offset(4, 4)), _oldColor, reason: 'far corner still shows the old page');
+    await tester.pump(const Duration(milliseconds: 500));
+    final resting = await grab(600);
+    expect(at(resting, _tap), AppColors.light.moon, reason: 'the star rests a moment so its face is seen');
 
-    await tester.pump(const Duration(milliseconds: 200));
-    await grab(600);
+    await tester.pump(const Duration(milliseconds: 500));
+    final growing = await grab(1100);
+    expect(at(growing, _tap), _newColor, reason: 'the new page shows inside the star');
+    expect(at(growing, const Offset(4, 4)), _oldColor, reason: 'far corner still shows the old page');
+
+    await tester.pump(const Duration(milliseconds: 500));
+    final late = await grab(1600);
+    expect(at(late, const Offset(4, 4)), _oldColor, reason: 'still zooming 1.6 s in, not rushed');
 
     await tester.pumpAndSettle();
-    final settled = await grab(900);
+    final settled = await grab(2200);
     expect(at(settled, const Offset(4, 4)), _newColor);
     expect(at(settled, _tap), _newColor);
     expect(nextPageInits, 1, reason: 'the page is not rebuilt from scratch when the clip is removed');
 
-    final dumpDir = Platform.environment['DROPLET_FRAMES'];
+    final dumpDir = Platform.environment['STAR_FRAMES'];
     if (dumpDir != null) {
       for (final MapEntry(:key, :value) in frames.entries) {
         final png = await tester.runAsync(() => value.toByteData(format: ui.ImageByteFormat.png));
-        File('$dumpDir/droplet_${key}ms.png')
+        File('$dumpDir/star_${key}ms.png')
           ..createSync(recursive: true)
           ..writeAsBytesSync(png!.buffer.asUint8List());
       }

@@ -19,6 +19,7 @@ import '../../domain/entities/sign_up_outcome.dart';
 import '../../domain/usecases/auth_usecases.dart';
 import '../auth_providers.dart';
 import '../widgets/auth_header.dart';
+import '../widgets/reactive_uni.dart';
 
 class SignUpScreen extends ConsumerStatefulWidget {
   const SignUpScreen({super.key});
@@ -32,17 +33,34 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> with SubmitState {
   final _name = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
+  final _passwordFocus = FocusNode();
+  final _uni = UniReactions();
+
+  @override
+  void initState() {
+    super.initState();
+    _uni
+      ..watch(_name)
+      ..watch(_email)
+      ..watch(_password)
+      ..watchSecret(_passwordFocus);
+  }
 
   @override
   void dispose() {
+    _uni.dispose();
     _name.dispose();
     _email.dispose();
     _password.dispose();
+    _passwordFocus.dispose();
     super.dispose();
   }
 
   Future<void> _signUp() async {
-    if (!_form.currentState!.validate()) return;
+    if (!_form.currentState!.validate()) {
+      _uni.wrong();
+      return;
+    }
     SignUpOutcome? outcome;
     await submit(() async {
       final result = await ref.read(signUpProvider)(
@@ -51,8 +69,11 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> with SubmitState {
       if (result case Ok(:final value)) outcome = value;
       return result;
     });
-    if (outcome case NeedsEmailCode(:final email) when mounted) {
+    if (!mounted) return;
+    if (outcome case NeedsEmailCode(:final email)) {
       context.go(AppRoutes.verifyEmail, extra: email);
+    } else if (failure != null) {
+      _uni.wrong();
     }
   }
 
@@ -68,7 +89,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> with SubmitState {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              AuthHeader(title: l.signUpTitle, subtitle: l.signUpSubtitle, mood: UniMood.wink),
+              AuthHeader(title: l.signUpTitle, subtitle: l.signUpSubtitle, mood: UniMood.wink, reactions: _uni),
               const SizedBox(height: Space.xxl),
               AppTextField(
                 label: l.fieldName,
@@ -98,6 +119,8 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> with SubmitState {
                 controller: _password,
                 icon: CuteIcons.lockSimple,
                 obscure: true,
+                focusNode: _passwordFocus,
+                onRevealChanged: _uni.revealed,
                 textInputAction: TextInputAction.done,
                 autofillHints: const [AutofillHints.newPassword],
                 validator: (v) => Validators.isPassword(v ?? '') ? null : l.passwordShort,

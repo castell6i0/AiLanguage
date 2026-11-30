@@ -6,8 +6,15 @@ abstract final class AppRoutes {
   static const signUp = '/welcome/sign-up';
   static const verifyEmail = '/welcome/verify';
   static const home = '/home';
+
+  /// Uni's greeting right after signing in or up, before Home opens.
+  static const hello = '/hello';
+  static String helloFor({required bool firstTime}) => firstTime ? '$hello?first=1' : hello;
   static const profile = '/home/profile';
   static const settings = '/home/settings';
 
   static String comingSoon(String feature) => '/home/soon/$feature';
+
+  /// A learning section shown as a tab of the bottom bar.
+  static String learn(String feature) => '/learn/$feature';
 }

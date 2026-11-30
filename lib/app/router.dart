@@ -2,9 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../core/motion/droplet_page.dart';
+import '../core/motion/fade_through_stack.dart';
+import '../core/motion/star_page.dart';
 import '../features/auth/presentation/auth_providers.dart';
 import '../features/auth/presentation/screens/forgot_password_screen.dart';
+import '../features/auth/presentation/screens/hello_screen.dart';
 import '../features/auth/presentation/screens/sign_in_screen.dart';
 import '../features/auth/presentation/screens/sign_up_screen.dart';
 import '../features/auth/presentation/screens/splash_screen.dart';
@@ -12,6 +14,8 @@ import '../features/auth/presentation/screens/verify_email_screen.dart';
 import '../features/auth/presentation/screens/welcome_screen.dart';
 import '../features/home/presentation/coming_soon_screen.dart';
 import '../features/home/presentation/home_screen.dart';
+import '../features/home/presentation/home_shell.dart';
+import '../features/home/presentation/home_tab.dart';
 import '../features/home/presentation/learning_feature.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
@@ -21,11 +25,26 @@ final splashDelayProvider = FutureProvider<void>(
   (ref) => Future<void>.delayed(const Duration(milliseconds: 1200)),
 );
 
-GoRoute _droplet(String path, Widget Function(GoRouterState state) build, {List<RouteBase> routes = const []}) {
+GoRoute _star(
+  String path,
+  Widget Function(GoRouterState state) build, {
+  List<RouteBase> routes = const [],
+  GlobalKey<NavigatorState>? parent,
+}) {
+  return GoRoute(
+    path: path,
+    parentNavigatorKey: parent,
+    routes: routes,
+    pageBuilder: (context, state) => StarPage(key: state.pageKey, name: state.name, child: build(state)),
+  );
+}
+
+/// A tab's first page: the bar's own animation is the transition.
+GoRoute _tab(String path, Widget Function(GoRouterState state) build, {List<RouteBase> routes = const []}) {
   return GoRoute(
     path: path,
     routes: routes,
-    pageBuilder: (context, state) => DropletPage(key: state.pageKey, name: state.name, child: build(state)),
+    pageBuilder: (context, state) => NoTransitionPage(key: state.pageKey, name: state.name, child: build(state)),
   );
 }
 
@@ -34,7 +53,12 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.listen(authStateProvider, (_, _) => refresh.value++);
   ref.listen(splashDelayProvider, (_, _) => refresh.value++);
 
+  // Pages opened from a tab (profile, settings, sections without a tab) cover
+  // the whole screen, bottom bar included.
+  final root = GlobalKey<NavigatorState>();
+
   final router = GoRouter(
+    navigatorKey: root,
     initialLocation: AppRoutes.splash,
     refreshListenable: refresh,
     redirect: (context, state) {
@@ -46,27 +70,65 @@ final routerProvider = Provider<GoRouter>((ref) {
       final signedIn = auth.value != null;
       final isPublic = location.startsWith(AppRoutes.welcome);
       if (!signedIn) return isPublic ? null : AppRoutes.welcome;
-      if (isPublic || location == AppRoutes.splash || location == '/') return AppRoutes.home;
+      if (isPublic) {
+        // Just signed in or up: Uni says hello before Home opens.
+        final firstTime = location.startsWith(AppRoutes.signUp) || location.startsWith(AppRoutes.verifyEmail);
+        return AppRoutes.helloFor(firstTime: firstTime);
+      }
+      if (location == AppRoutes.splash || location == '/') return AppRoutes.home;
       return null;
     },
     routes: [
       GoRoute(path: '/', redirect: (_, _) => AppRoutes.home),
-      _droplet(AppRoutes.splash, (_) => const SplashScreen()),
-      _droplet(AppRoutes.welcome, (_) => const WelcomeScreen(), routes: [
-        _droplet('sign-in', (_) => const SignInScreen(), routes: [
-          _droplet('forgot', (_) => const ForgotPasswordScreen()),
+      _star(AppRoutes.splash, (_) => const SplashScreen()),
+      _star(AppRoutes.welcome, (_) => const WelcomeScreen(), routes: [
+        _star('sign-in', (_) => const SignInScreen(), routes: [
+          _star('forgot', (_) => const ForgotPasswordScreen()),
         ]),
-        _droplet('sign-up', (_) => const SignUpScreen()),
-        _droplet('verify', (state) => VerifyEmailScreen(email: state.extra is String ? state.extra! as String : null)),
+        _star('sign-up', (_) => const SignUpScreen()),
+        _star('verify', (state) => VerifyEmailScreen(email: state.extra is String ? state.extra! as String : null)),
       ]),
-      _droplet(AppRoutes.home, (_) => const HomeScreen(), routes: [
-        _droplet('profile', (_) => const ProfileScreen()),
-        _droplet('settings', (_) => const SettingsScreen()),
-        _droplet(
-          'soon/:feature',
-          (state) => ComingSoonScreen(feature: LearningFeature.fromId(state.pathParameters['feature'])),
+      GoRoute(
+        path: AppRoutes.hello,
+        // A soft fade in, so the star transition is saved for opening Home.
+        pageBuilder: (context, state) => CustomTransitionPage(
+          key: state.pageKey,
+          transitionDuration: const Duration(milliseconds: 500),
+          transitionsBuilder: (context, animation, _, child) => FadeTransition(
+            opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+            child: child,
+          ),
+          child: HelloScreen(firstTime: state.uri.queryParameters['first'] == '1'),
         ),
-      ]),
+      ),
+      StatefulShellRoute(
+        pageBuilder: (context, state, shell) => StarPage(
+          key: state.pageKey,
+          name: state.name,
+          child: HomeShell(shell: shell),
+        ),
+        navigatorContainerBuilder: (context, shell, children) =>
+            FadeThroughStack(index: shell.currentIndex, children: children),
+        branches: [
+          for (final tab in HomeTab.values)
+            StatefulShellBranch(
+              routes: [
+                if (tab == HomeTab.home)
+                  _tab(AppRoutes.home, (_) => const HomeScreen(), routes: [
+                    _star('profile', (_) => const ProfileScreen(), parent: root),
+                    _star('settings', (_) => const SettingsScreen(), parent: root),
+                    _star(
+                      'soon/:feature',
+                      (state) => ComingSoonScreen(feature: LearningFeature.fromId(state.pathParameters['feature'])),
+                      parent: root,
+                    ),
+                  ])
+                else
+                  _tab(tab.location, (_) => ComingSoonScreen(feature: tab.feature, inTab: true)),
+              ],
+            ),
+        ],
+      ),
     ],
   );
 

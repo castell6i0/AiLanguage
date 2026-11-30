@@ -131,14 +131,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get errUnknown => 'Có lỗi xảy ra, thử lại nhé';
 
   @override
-  String get homeToday => 'Hôm nay';
-
-  @override
-  String homeHello(String name) {
-    return 'Chào $name';
-  }
-
-  @override
   String get dailyGoalTitle => 'Mục tiêu hôm nay';
 
   @override
@@ -156,9 +148,6 @@ class AppLocalizationsVi extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get homeLearnTitle => 'Học gì hôm nay';
 
   @override
   String get featureVocabulary => 'Từ vựng';
@@ -191,9 +180,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get featureProgressHint => 'Xem bạn tiến bộ';
 
   @override
-  String get comingSoon => 'Sắp có';
-
-  @override
   String get comingSoonTitle => 'Uni đang chuẩn bị bài này';
 
   @override
@@ -201,6 +187,18 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get backHome => 'Về trang chủ';
+
+  @override
+  String get navHome => 'Trang chủ';
+
+  @override
+  String get navConversation => 'Trò chuyện';
+
+  @override
+  String get uniAsk => 'Hôm nay bạn muốn rèn gì nào?';
+
+  @override
+  String get uniReadingLabel => 'Uni đang đọc sách. Chạm để chào Uni';
 
   @override
   String get profileTitle => 'Hồ sơ';
@@ -258,10 +256,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get themeSystem => 'Theo máy';
 
   @override
-  String get settingsMotion => 'Hiệu ứng giọt nước';
+  String get settingsMotion => 'Hiệu ứng ngôi sao';
 
   @override
-  String get settingsMotionHint => 'Mở trang mới bằng một giọt nước nhỏ';
+  String get settingsMotionHint => 'Mở trang mới bằng một ngôi sao lấp lánh';
 
   @override
   String get settingsLanguage => 'Ngôn ngữ';
@@ -370,4 +368,23 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get errPhotoUnsupported => 'Chỉ dùng ảnh JPG, PNG hoặc WebP nhé';
+
+  @override
+  String helloBack(String name) {
+    return 'Chào mừng trở lại, $name!';
+  }
+
+  @override
+  String get helloBackNoName => 'Chào mừng trở lại!';
+
+  @override
+  String helloNew(String name) {
+    return 'Chào $name, mình là Uni!';
+  }
+
+  @override
+  String get helloNewNoName => 'Chào bạn, mình là Uni!';
+
+  @override
+  String get helloContinue => 'Vào trang chủ';
 }

@@ -18,6 +18,8 @@ class AppTextField extends StatefulWidget {
     this.validator,
     this.onSubmitted,
     this.enabled = true,
+    this.focusNode,
+    this.onRevealChanged,
   });
 
   final String label;
@@ -30,6 +32,10 @@ class AppTextField extends StatefulWidget {
   final FormFieldValidator<String>? validator;
   final ValueChanged<String>? onSubmitted;
   final bool enabled;
+  final FocusNode? focusNode;
+
+  /// For an [obscure] field: called with true when the text is shown.
+  final ValueChanged<bool>? onRevealChanged;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -58,6 +64,7 @@ class _AppTextFieldState extends State<AppTextField> {
         TextFormField(
           key: _field,
           controller: widget.controller,
+          focusNode: widget.focusNode,
           enabled: widget.enabled,
           obscureText: _hidden,
           keyboardType: widget.keyboardType,
@@ -79,7 +86,10 @@ class _AppTextFieldState extends State<AppTextField> {
             suffixIcon: widget.obscure
                 ? IconButton(
                     tooltip: _hidden ? context.l10n.showPassword : context.l10n.hidePassword,
-                    onPressed: () => setState(() => _hidden = !_hidden),
+                    onPressed: () {
+                      setState(() => _hidden = !_hidden);
+                      widget.onRevealChanged?.call(!_hidden);
+                    },
                     icon: CuteIcon(
                       _hidden ? CuteIcons.eye : CuteIcons.eyeSlash,
                       size: 22,

@@ -17,7 +17,7 @@ class SplashScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Uni(size: 184, semanticLabel: 'Uni'),
+            SkyCenter(child: Uni(size: 184, semanticLabel: 'Uni')),
             SizedBox(height: Space.xl),
             Wordmark(),
           ],

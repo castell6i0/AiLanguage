@@ -17,6 +17,7 @@ import '../../../settings/presentation/widgets/appearance_buttons.dart';
 import '../../domain/usecases/auth_usecases.dart';
 import '../auth_providers.dart';
 import '../widgets/auth_header.dart';
+import '../widgets/reactive_uni.dart';
 
 class SignInScreen extends ConsumerStatefulWidget {
   const SignInScreen({super.key});
@@ -29,21 +30,43 @@ class _SignInScreenState extends ConsumerState<SignInScreen> with SubmitState {
   final _form = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
+  final _passwordFocus = FocusNode();
+  final _uni = UniReactions();
+
+  @override
+  void initState() {
+    super.initState();
+    _uni
+      ..watch(_email)
+      ..watch(_password)
+      ..watchSecret(_passwordFocus);
+  }
 
   @override
   void dispose() {
+    _uni.dispose();
     _email.dispose();
     _password.dispose();
+    _passwordFocus.dispose();
     super.dispose();
   }
 
   Future<void> _signIn() async {
-    if (!_form.currentState!.validate()) return;
+    if (!_form.currentState!.validate()) {
+      _uni.wrong();
+      return;
+    }
     await submit(() => ref.read(signInProvider)(
           SignInParams(email: _email.text, password: _password.text),
         ));
-    if (failure case AuthFailure(code: AuthErrorCode.emailNotConfirmed) when mounted) {
-      context.go(AppRoutes.verifyEmail, extra: _email.text.trim());
+    if (!mounted) return;
+    switch (failure) {
+      case AuthFailure(code: AuthErrorCode.emailNotConfirmed):
+        context.go(AppRoutes.verifyEmail, extra: _email.text.trim());
+      case _?:
+        _uni.wrong();
+      case null:
+        break;
     }
   }
 
@@ -59,7 +82,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> with SubmitState {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              AuthHeader(title: l.signInTitle, subtitle: l.signInSubtitle),
+              AuthHeader(title: l.signInTitle, subtitle: l.signInSubtitle, reactions: _uni),
               const SizedBox(height: Space.xxl),
               AppTextField(
                 label: l.fieldEmail,
@@ -76,6 +99,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> with SubmitState {
                 controller: _password,
                 icon: CuteIcons.lockSimple,
                 obscure: true,
+                focusNode: _passwordFocus,
+                onRevealChanged: _uni.revealed,
                 textInputAction: TextInputAction.done,
                 autofillHints: const [AutofillHints.password],
                 validator: (v) => Validators.isPassword(v ?? '') ? null : l.passwordShort,

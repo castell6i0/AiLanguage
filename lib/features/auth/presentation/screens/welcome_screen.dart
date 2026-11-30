@@ -26,7 +26,7 @@ class WelcomeScreen extends StatelessWidget {
       child: Column(
         children: [
           const Spacer(flex: 2),
-          const Uni(size: 208, semanticLabel: 'Uni'),
+          const SkyCenter(child: Uni(size: 208, semanticLabel: 'Uni')),
           const SizedBox(height: Space.xl),
           const Wordmark(size: 44),
           const SizedBox(height: Space.sm),

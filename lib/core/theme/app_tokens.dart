@@ -17,8 +17,9 @@ abstract final class Radii {
 abstract final class Motion {
   static const Duration quick = Duration(milliseconds: 160);
   static const Duration medium = Duration(milliseconds: 280);
-  static const Duration droplet = Duration(milliseconds: 760);
-  static const Duration dropletReverse = Duration(milliseconds: 540);
+  /// The moe star page transition: pop, a short rest, then an unhurried zoom.
+  static const Duration star = Duration(milliseconds: 2000);
+  static const Duration starReverse = Duration(milliseconds: 1200);
 }
 
 const double kContentMaxWidth = 480;

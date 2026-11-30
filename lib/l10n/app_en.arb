@@ -46,15 +46,6 @@
   "errNetwork": "No connection. Try again in a moment",
   "errData": "Couldn't save your data. Try again",
   "errUnknown": "Something went wrong. Try again",
-  "homeToday": "Today",
-  "homeHello": "Hi {name}",
-  "@homeHello": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "dailyGoalTitle": "Today's goal",
   "dailyGoalProgress": "{done} of {goal} activities",
   "@dailyGoalProgress": {
@@ -75,7 +66,6 @@
       }
     }
   },
-  "homeLearnTitle": "Pick a lesson",
   "featureVocabulary": "Vocabulary",
   "featureVocabularyHint": "Words by topic",
   "featureFlashcards": "Flashcards",
@@ -86,10 +76,13 @@
   "featureConversationHint": "Practice speaking",
   "featureProgress": "Progress",
   "featureProgressHint": "See how you grow",
-  "comingSoon": "Soon",
   "comingSoonTitle": "Uni is still getting this ready",
   "comingSoonBody": "This part opens in an upcoming update",
   "backHome": "Back home",
+  "navHome": "Home",
+  "navConversation": "Talk",
+  "uniAsk": "What shall we train today?",
+  "uniReadingLabel": "Uni is reading. Tap to say hi",
   "profileTitle": "Profile",
   "profileAvatar": "Pick Uni's color",
   "profileSave": "Save changes",
@@ -121,8 +114,8 @@
   "themeLight": "Light",
   "themeDark": "Dark",
   "themeSystem": "System",
-  "settingsMotion": "Droplet transitions",
-  "settingsMotionHint": "Pages open with a little water splash",
+  "settingsMotion": "Star transitions",
+  "settingsMotionHint": "Pages open with a twinkling little star",
   "settingsLanguage": "Language",
   "languageVi": "Tiếng Việt",
   "languageEn": "English",
@@ -164,5 +157,12 @@
   "errInvalidCode": "That code is wrong or has expired",
   "errCloudRequired": "This needs the online server, which isn't connected yet",
   "errPhotoTooLarge": "That photo is too big, try another one",
-  "errPhotoUnsupported": "Please use a JPG, PNG or WebP photo"
+  "errPhotoUnsupported": "Please use a JPG, PNG or WebP photo",
+  "helloBack": "Welcome back, {name}!",
+  "@helloBack": {"placeholders": {"name": {"type": "String"}}},
+  "helloBackNoName": "Welcome back!",
+  "helloNew": "Hi {name}, I'm Uni!",
+  "@helloNew": {"placeholders": {"name": {"type": "String"}}},
+  "helloNewNoName": "Hi there, I'm Uni!",
+  "helloContinue": "Go to Home"
 }
