@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -106,7 +107,10 @@ class SpaceBackdrop extends StatelessWidget {
   Widget build(BuildContext context) {
     return IgnorePointer(
       child: RepaintBoundary(
-        child: CustomPaint(size: Size.infinite, painter: _BackdropPainter(SpacePalette.of(context))),
+        child: CustomPaint(
+          size: Size.infinite,
+          painter: _BackdropPainter(SpacePalette.of(context), MediaQuery.devicePixelRatioOf(context)),
+        ),
       ),
     );
   }
@@ -188,13 +192,40 @@ const _moonShows = 88.0;
   return (specks, sparkles);
 }
 
+/// The still scene, drawn once into an image for its size, pixel ratio and
+/// palette: every frame of Home's motion then costs one image draw instead of
+/// the whole scene.
+(Size, double, SpacePalette, ui.Image)? _baked;
+
 class _BackdropPainter extends CustomPainter {
-  _BackdropPainter(this.palette);
+  _BackdropPainter(this.palette, this.pixelRatio);
 
   final SpacePalette palette;
+  final double pixelRatio;
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    var baked = _baked;
+    if (baked == null || baked.$1 != size || baked.$2 != pixelRatio || baked.$3 != palette) {
+      final recorder = ui.PictureRecorder();
+      _paintScene(Canvas(recorder)..scale(pixelRatio), size);
+      final picture = recorder.endRecording();
+      final image = picture.toImageSync((size.width * pixelRatio).ceil(), (size.height * pixelRatio).ceil());
+      picture.dispose();
+      baked?.$4.dispose();
+      _baked = baked = (size, pixelRatio, palette, image);
+    }
+    final image = baked.$4;
+    canvas.drawImageRect(
+      image,
+      Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
+      Rect.fromLTWH(0, 0, image.width / pixelRatio, image.height / pixelRatio),
+      Paint()..filterQuality = FilterQuality.low,
+    );
+  }
+
+  void _paintScene(Canvas canvas, Size size) {
     final w = size.width, h = size.height;
     final m = math.min(w, 600.0);
     final p = palette;
@@ -305,7 +336,7 @@ class _BackdropPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_BackdropPainter old) => old.palette != palette;
+  bool shouldRepaint(_BackdropPainter old) => old.palette != palette || old.pixelRatio != pixelRatio;
 }
 
 class _TwinklePainter extends CustomPainter {

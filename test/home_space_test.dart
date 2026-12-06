@@ -25,10 +25,10 @@ const _tilt = -0.2;
 typedef _Layout = ({Size view, double w, double rx, double ry, double cy, double uni});
 
 const _layouts = <_Layout>[
-  (view: Size(375, 812), w: 375, rx: 131.5, ry: 76, cy: 301, uni: 150),
-  (view: Size(320, 568), w: 320, rx: 104, ry: 60, cy: 189, uni: 122),
-  (view: Size(1440, 900), w: 480, rx: 184, ry: 107, cy: 341, uni: 184),
-  (view: Size(812, 375), w: 480, rx: 184, ry: 45, cy: 100, uni: 88),
+  (view: Size(375, 812), w: 375, rx: 131.5, ry: 105.2, cy: 301, uni: 150),
+  (view: Size(320, 568), w: 320, rx: 104, ry: 83.2, cy: 189, uni: 96),
+  (view: Size(1440, 900), w: 480, rx: 184, ry: 147.2, cy: 341, uni: 184),
+  (view: Size(812, 375), w: 480, rx: 184, ry: 40, cy: 100, uni: 88),
 ];
 
 /// Where the star at angle [a] sits on a freshly opened Home.
@@ -63,6 +63,11 @@ bool _focusIn(Finder f) {
 Matcher _samePlaces(Map<LearningFeature, Offset> places) => predicate<Map<LearningFeature, Offset>>(
   (m) => places.entries.every((e) => (m[e.key]! - e.value).distance < 0.01),
   'stars at $places',
+);
+
+/// The visible pill of a star's label.
+Rect _labelPill(WidgetTester tester, LearningFeature f) => tester.getRect(
+  find.descendant(of: find.byKey(ValueKey('home-star-label-${f.name}')), matching: find.byType(Container)).first,
 );
 
 void main() {
@@ -291,23 +296,52 @@ void main() {
     });
   }
 
-  testWidgets('TC-18 a star behind Uni opens even when tapped through Uni', (tester) async {
+  testWidgets('TC-18 a star on the far side passes above Uni, its label on top, and opens', (tester) async {
     final app = await HomeApp.pump(tester);
     // Grammar starts at 234° and reaches the far side (270°) after 4 s.
     await tester.pump(const Duration(seconds: 4));
-    expect(app.starRadius(LearningFeature.grammar), lessThan(0.82 * OrbitStage.starRadius), reason: 'it is far');
+    final radius = app.starRadius(LearningFeature.grammar);
+    expect(radius, lessThan(0.82 * OrbitStage.starRadius), reason: 'it is far');
     final star = app.starCenter(LearningFeature.grammar);
-    final uni = tester.getCenter(find.byKey(OrbitStage.uniKey));
-    final throughUni = star + (uni - star) / (uni - star).distance * 10;
-    expect((throughUni - uni).distance, lessThan(0.46 * 150), reason: 'the tap lands on Uni');
+    final uni = tester.getRect(find.byKey(OrbitStage.uniKey));
+    expect(star.dy + 0.81 * radius, lessThan(uni.center.dy - 0.46 * uni.width), reason: 'clear of Uni, not behind it');
+    expect(_labelPill(tester, LearningFeature.grammar).bottom, lessThanOrEqualTo(star.dy - radius), reason: 'label above');
     await app.grab('home_back_star');
 
-    await tester.tapAt(throughUni);
+    await tester.tapAt(star);
     await tester.pump();
     expect(app.location, '/learn/grammar');
     await _finishLaunch(tester);
     await app.dumpFrames();
   });
+
+  for (final view in const [Size(375, 812), Size(412, 915), Size(360, 640), Size(1440, 900)]) {
+    testWidgets('no label touches Uni over a whole lap at ${view.width.toInt()}×${view.height.toInt()}', (tester) async {
+      await HomeApp.pump(tester, size: view);
+      for (var t = 0; t < 40; t++) {
+        final uni = tester.getRect(find.byKey(OrbitStage.uniKey));
+        for (final f in OrbitStage.order) {
+          final fade = tester
+              .widget<AnimatedOpacity>(
+                find.descendant(of: find.byKey(ValueKey('home-star-label-${f.name}')), matching: find.byType(AnimatedOpacity)),
+              )
+              .opacity;
+          if (fade < 0.05) continue;
+          final pill = _labelPill(tester, f);
+          final nearest = Offset(
+            uni.center.dx.clamp(pill.left, pill.right),
+            uni.center.dy.clamp(pill.top, pill.bottom),
+          );
+          expect(
+            (nearest - uni.center).distance,
+            greaterThan(0.46 * uni.width),
+            reason: '${f.name} label at ${t}s',
+          );
+        }
+        await tester.pump(const Duration(seconds: 1));
+      }
+    });
+  }
 
   testWidgets('TC-19 while the profile loads Home works with the defaults', (tester) async {
     final pending = StreamController<UserProfile?>();

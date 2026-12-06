@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'dart:ui' show lerpDouble;
+import 'dart:ui' show PointMode, lerpDouble;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -280,8 +280,12 @@ class _UniPainter extends CustomPainter {
 
     canvas.save();
     canvas.clipPath(globe);
-    final land = Path();
-    final ice = Path();
+    // Dots grouped by size (they shrink towards the rim), so each group is a
+    // single round-point draw: far cheaper per frame than a path of hundreds
+    // of ovals, and the same picture since the colors are opaque.
+    const sizes = 8;
+    final land = [for (var i = 0; i < sizes; i++) <Offset>[]];
+    final ice = [for (var i = 0; i < sizes; i++) <Offset>[]];
     final cosV = math.cos(_viewLat), sinV = math.sin(_viewLat);
     final cosR = math.cos(_axisRoll), sinR = math.sin(_axisRoll);
     for (final cell in _cells) {
@@ -295,11 +299,22 @@ class _UniPainter extends CustomPainter {
       if (z2 <= 0.02) continue;
       final sx = x * cosR - y2 * sinR;
       final sy = x * sinR + y2 * cosR;
-      final radius = r * 0.106 * (0.62 + 0.38 * z2);
-      (cell.icy ? ice : land).addOval(Rect.fromCircle(center: c + Offset(sx * r, -sy * r), radius: radius));
+      (cell.icy ? ice : land)[(z2 * (sizes - 1)).round()].add(c + Offset(sx * r, -sy * r));
     }
-    canvas.drawPath(land, Paint()..color = palette.land);
-    canvas.drawPath(ice, Paint()..color = UniPalette.ice);
+    for (final (dots, color) in [(land, palette.land), (ice, UniPalette.ice)]) {
+      for (final (i, points) in dots.indexed) {
+        if (points.isEmpty) continue;
+        final radius = r * 0.106 * (0.62 + 0.38 * i / (sizes - 1));
+        canvas.drawPoints(
+          PointMode.points,
+          points,
+          Paint()
+            ..color = color
+            ..strokeWidth = 2 * radius
+            ..strokeCap = StrokeCap.round,
+        );
+      }
+    }
 
     canvas.drawRect(
       rect,

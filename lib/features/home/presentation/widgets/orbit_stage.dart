@@ -56,8 +56,11 @@ class _Geometry {
       cy = 0.46 * (size.height - OrbitStage.bottomGap),
       rx = size.width / 2 - 56 {
     final usable = size.height - OrbitStage.bottomGap;
-    ry = math.max(0.0, math.min(0.58 * rx, math.min(cy - 44, usable - cy - 72)));
-    uni = math.min(0.40 * size.width, math.min(0.30 * usable, (ry - 4) / 0.46)).clamp(88.0, 184.0);
+    // A tall orbit, so stars pass above and below Uni rather than behind it.
+    ry = math.max(0.0, math.min(0.8 * rx, math.min(cy - 60, usable - cy - 72)));
+    // Uni stays clear of the labels under the side stars (labels are 104 wide).
+    final room = math.min((ry - 4) / 0.46, (rx - OrbitStage.labelWidth / 2 - 8) / 0.46);
+    uni = math.min(0.40 * size.width, math.min(0.30 * usable, room)).clamp(88.0, 184.0);
   }
 
   /// Tilt of the orbit: its right end sits higher.
@@ -325,18 +328,28 @@ class _OrbitStageState extends State<OrbitStage> with TickerProviderStateMixin {
     );
   }
 
-  /// Where a star's label sits: just under the star.
-  double _labelTop(_Star s) => s.center.dy + 0.81 * s.radius + Space.xs;
+  /// Labels of stars on the far half sit above them, the rest below, so a
+  /// label always points away from Uni.
+  bool _labelAbove(_Star s) => s.near < 0;
+
+  /// Top of a star's label pill.
+  double _labelTop(_Star s) =>
+      _labelAbove(s) ? s.center.dy - s.radius - 2 - OrbitStage.labelHeight : s.center.dy + 0.81 * s.radius + Space.xs;
+
+  /// Labels fade out and back in as their star crosses the side of the orbit
+  /// and the label changes side; a star someone points at keeps its label.
+  double _labelFade(_Star s) => _still || _engaged(s.feature) ? 1 : ((s.near.abs() - 0.02) / 0.1).clamp(0.0, 1.0);
 
   Widget _button(_Star s, AppLocalizations l, bool away) {
     final f = s.feature;
     final half = math.max(24.0, s.radius);
-    // Covers the star (at least 48 square) and its label below.
+    // Covers the star (at least 48 square) and its label.
+    final labelTop = _labelTop(s);
     final rect = Rect.fromLTRB(
       s.center.dx - OrbitStage.labelWidth / 2,
-      s.center.dy - half,
+      math.min(s.center.dy - half, labelTop),
       s.center.dx + OrbitStage.labelWidth / 2,
-      math.max(s.center.dy + half, _labelTop(s) + OrbitStage.labelHeight),
+      math.max(s.center.dy + half, labelTop + OrbitStage.labelHeight),
     );
     void open() => _open(f, center: s.center, radius: s.radius, fill: s.fill);
     return Positioned.fromRect(
@@ -405,32 +418,41 @@ class _OrbitStageState extends State<OrbitStage> with TickerProviderStateMixin {
 
   Widget _label(_Star s, AppLocalizations l, TextStyle? style, AppColors c, {required bool hidden}) {
     final f = s.feature;
+    final above = _labelAbove(s);
+    final fade = _labelFade(s);
+    // A box taller than the pill, held at the star's side, so larger text grows
+    // away from the star.
+    const box = 2 * OrbitStage.labelHeight;
     return Positioned(
       key: ValueKey('home-star-label-${f.name}'),
       left: s.center.dx - OrbitStage.labelWidth / 2,
-      top: _labelTop(s),
+      top: above ? _labelTop(s) + OrbitStage.labelHeight - box : _labelTop(s),
       width: OrbitStage.labelWidth,
+      height: box,
       child: Align(
-        alignment: Alignment.topCenter,
+        alignment: above ? Alignment.bottomCenter : Alignment.topCenter,
         child: AnimatedOpacity(
-          opacity: hidden ? 0 : 1,
+          opacity: hidden ? 0 : fade,
           duration: const Duration(milliseconds: 100),
           child: Container(
             constraints: const BoxConstraints(minHeight: OrbitStage.labelHeight),
-            alignment: Alignment.center,
             padding: const EdgeInsets.symmetric(horizontal: Space.sm),
             decoration: BoxDecoration(
               color: c.surface.withValues(alpha: 0.92),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: c.line),
             ),
-            child: MediaQuery.withClampedTextScaling(
-              maxScaleFactor: 1.3,
-              child: Text(
-                HomeTab.of(f)?.label(l) ?? f.title(l),
-                style: style,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+            // Centred but only as tall as the text: the box around is taller.
+            child: Align(
+              heightFactor: 1,
+              child: MediaQuery.withClampedTextScaling(
+                maxScaleFactor: 1.3,
+                child: Text(
+                  HomeTab.of(f)?.label(l) ?? f.title(l),
+                  style: style,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ),
           ),
