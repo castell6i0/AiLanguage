@@ -14,12 +14,12 @@ import '../../profile/presentation/widgets/user_avatar.dart';
 import '../../settings/presentation/widgets/appearance_buttons.dart';
 import 'home_tab.dart';
 import 'learning_feature.dart';
-import 'widgets/library_backdrop.dart';
-import 'widgets/library_stage.dart';
-import 'widgets/streak_card.dart';
+import 'widgets/orbit_stage.dart';
+import 'widgets/space_backdrop.dart';
+import 'widgets/streak_pill.dart';
 
-/// Home is Uni's library: Uni reads in front of the bookshelves, and the
-/// bookcase's books lead to each section. The bottom bar lives in [HomeShell].
+/// Home is Uni's little universe: Uni floats over a moon while five stars,
+/// one per section, circle it. The bottom bar lives in [HomeShell].
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -29,7 +29,8 @@ class HomeScreen extends ConsumerWidget {
     final profile = ref.watch(currentProfileProvider).value;
 
     // Sections with a tab switch tabs (the bar's circle slides there); the
-    // rest open as a page on top with the star transition.
+    // rest open as a page on top. A star launched from the orbit plays over
+    // either (see OrbitStage).
     void openFeature(LearningFeature f) {
       final tab = HomeTab.of(f);
       if (tab != null) {
@@ -42,7 +43,8 @@ class HomeScreen extends ConsumerWidget {
     return Scaffold(
       body: Stack(
         children: [
-          const Positioned.fill(child: LibraryBackdrop()),
+          const Positioned.fill(child: SpaceBackdrop()),
+          const Positioned.fill(child: SpaceTwinkle()),
           SafeArea(
             bottom: false,
             child: Center(
@@ -60,7 +62,19 @@ class HomeScreen extends ConsumerWidget {
                             onPressed: () => context.push(AppRoutes.profile),
                             child: UserAvatar(profile: profile, size: 40),
                           ),
-                          const Spacer(),
+                          const SizedBox(width: Space.sm),
+                          Expanded(
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: StreakPill(
+                                streak: 0,
+                                done: 0,
+                                goal: profile?.dailyGoal ?? UserProfile.defaultDailyGoal,
+                                onTap: () => openFeature(LearningFeature.progress),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: Space.sm),
                           const ThemeToggleButton(),
                           const SizedBox(width: Space.sm),
                           RoundIconButton(
@@ -71,17 +85,8 @@ class HomeScreen extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, 0),
-                      child: StreakCard(
-                        streak: 0,
-                        done: 0,
-                        goal: profile?.dailyGoal ?? UserProfile.defaultDailyGoal,
-                        onTap: () => openFeature(LearningFeature.progress),
-                      ),
-                    ),
                     Expanded(
-                      child: LibraryStage(
+                      child: OrbitStage(
                         tone: UniPalette.toneFromId(profile?.avatar),
                         onOpen: openFeature,
                       ),

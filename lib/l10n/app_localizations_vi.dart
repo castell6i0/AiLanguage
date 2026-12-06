@@ -195,10 +195,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get navConversation => 'Trò chuyện';
 
   @override
-  String get uniAsk => 'Hôm nay bạn muốn rèn gì nào?';
+  String streakShort(int count) {
+    return '$count ngày';
+  }
 
   @override
-  String get uniReadingLabel => 'Uni đang đọc sách. Chạm để chào Uni';
+  String get openProgress => 'Xem tiến độ';
+
+  @override
+  String get homeStarsLabel => 'Chọn phần muốn học';
 
   @override
   String get profileTitle => 'Hồ sơ';

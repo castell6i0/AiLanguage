@@ -5,19 +5,24 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
+import '../widgets/icon_star.dart';
 import '../widgets/sparkle.dart';
 import 'motion_scope.dart';
 import 'pointer_tracker.dart';
+import 'star_launch.dart';
 
 /// Opens a page through a "moe" star: a little smiling star pops up where the
 /// user tapped, rests a moment so its face can be seen, then zooms out at an
 /// even, unhurried pace until the new page fills the screen. Going back plays
 /// the same thing in reverse.
+///
+/// A page opened by a star from Home's orbit plays that [StarLaunch] instead.
 class StarPage<T> extends CustomTransitionPage<T> {
   StarPage({required LocalKey key, required super.child, super.name})
       : super(
           key: key,
-          transitionDuration: Motion.star,
+          // Read once, when the route is created for this page.
+          transitionDuration: StarLauncher.instance.unclaimed != null ? Motion.starLaunch : Motion.star,
           reverseTransitionDuration: Motion.starReverse,
           transitionsBuilder: (context, animation, secondaryAnimation, child) => StarTransition(
             originKey: key,
@@ -46,8 +51,45 @@ class StarTransition extends StatefulWidget {
 class _StarTransitionState extends State<StarTransition> {
   late final Offset? _origin = PointerTracker.instance.originFor(widget.originKey);
 
+  /// Set when a star from Home's orbit opened this page.
+  final StarLaunch? _launch = StarLauncher.instance.claim();
+
+  @override
+  void initState() {
+    super.initState();
+    if (_launch != null) {
+      widget.animation
+        ..addListener(_follow)
+        ..addStatusListener(_onStatus);
+    }
+  }
+
+  void _follow() {
+    if (widget.animation.status == AnimationStatus.forward) StarLauncher.instance.follow(widget.animation.value);
+  }
+
+  void _onStatus(AnimationStatus status) {
+    final launcher = StarLauncher.instance;
+    switch (status) {
+      case AnimationStatus.completed:
+        launcher.land(context);
+      case AnimationStatus.reverse:
+        launcher.returning(_launch!);
+      case AnimationStatus.dismissed:
+        launcher.end();
+      case AnimationStatus.forward:
+        break;
+    }
+  }
+
   @override
   void dispose() {
+    if (_launch != null) {
+      widget.animation
+        ..removeListener(_follow)
+        ..removeStatusListener(_onStatus);
+      if (StarLauncher.instance.pending == _launch) StarLauncher.instance.end();
+    }
     PointerTracker.instance.release(widget.originKey);
     super.dispose();
   }
@@ -58,11 +100,10 @@ class _StarTransitionState extends State<StarTransition> {
       return FadeTransition(opacity: widget.animation, child: widget.child);
     }
     final c = context.colors;
-    final ink = _StarInk(fill: c.moon, rim: c.sun, face: _faceInk, blush: c.blush, sparkles: [
-      c.sparkle,
-      c.blush,
-      c.moon,
-    ]);
+    final launch = _launch;
+    final ink = launch == null
+        ? _StarInk(fill: c.moon, rim: c.sun, face: _faceInk, blush: c.blush, sparkles: [c.sparkle, c.blush, c.moon])
+        : _StarInk(fill: launch.fill, rim: launch.fill, face: _faceInk, blush: c.blush, sparkles: [c.sparkle, c.moon, launch.fill]);
     return AnimatedBuilder(
       animation: widget.animation,
       child: widget.child,
@@ -71,13 +112,47 @@ class _StarTransitionState extends State<StarTransition> {
         // Once settled, drop the clip and overlay entirely so the page renders
         // (and hit-tests) exactly like a normal page.
         if (t >= 1) return child!;
-        final frame = _StarFrame(t: t, origin: _origin);
-        return Stack(
-          fit: StackFit.expand,
-          children: [
-            ClipPath(clipper: _StarClipper(frame), child: child),
-            IgnorePointer(child: CustomPaint(painter: _StarPainter(frame, ink))),
-          ],
+        if (launch != null && widget.animation.status == AnimationStatus.forward) {
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              ClipPath(clipper: StarLaunchClipper(launch, t), child: child),
+              IgnorePointer(child: StarLaunchLayer(launch: launch, t: t)),
+            ],
+          );
+        }
+        // Closing (or a plain star page): the usual star, and for a launch it
+        // shrinks back to where the star sat on the orbit, wearing its icon.
+        final frame = _StarFrame(t: t, origin: launch?.origin ?? _origin);
+        return LayoutBuilder(
+          builder: (context, box) {
+            final o = frame.center(box.biggest);
+            final r = frame.radius(box.biggest);
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                ClipPath(clipper: _StarClipper(frame), child: child),
+                IgnorePointer(child: CustomPaint(painter: _StarPainter(frame, ink, face: launch == null))),
+                if (launch != null && frame.solid > 0 && r > 0.5)
+                  Positioned(
+                    left: o.dx - r,
+                    top: o.dy - r,
+                    width: r * 2,
+                    height: r * 2,
+                    child: IgnorePointer(
+                      child: IconStar(
+                        radius: r,
+                        fill: launch.fill,
+                        icon: launch.icon,
+                        rotation: frame.rotation,
+                        alpha: frame.solid,
+                        outline: 3,
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
         );
       },
     );
@@ -125,24 +200,16 @@ class _StarFrame {
 
   Offset center(Size size) => origin ?? Offset(size.width / 2, size.height * 0.46);
 
-  /// Tip radius at which the star's inner corners clear every screen corner.
-  double coverRadius(Size size) {
-    final o = center(size);
-    final dx = math.max(o.dx, size.width - o.dx);
-    final dy = math.max(o.dy, size.height - o.dy);
-    return math.sqrt(dx * dx + dy * dy) / _inner * 1.08;
-  }
-
   double radius(Size size) {
     if (grow <= 0) {
       // Pop with a little overshoot, then breathe once while resting.
       return popRadius * Curves.easeOutBack.transform(pop) * (1 + 0.06 * math.sin(rest * math.pi));
     }
-    // The radius grows by the same factor every moment, so the zoom looks
-    // even instead of rushing at the end; eased in and out.
-    final eased = Curves.easeInOutSine.transform(grow);
-    return popRadius * math.pow(coverRadius(size) / popRadius, eased).toDouble();
+    return starBloomRadius(popRadius, starCoverRadius(center(size), size, inner: _inner), grow);
   }
+
+  /// The solid little star fades away as the page shows through it.
+  double get solid => grow <= 0 ? 1.0 : (1 - grow / 0.22).clamp(0.0, 1.0);
 
   double get rotation => -0.6 + 1.5 * Curves.easeOutCubic.transform(t);
 
@@ -163,10 +230,14 @@ class _StarClipper extends CustomClipper<Path> {
 }
 
 class _StarPainter extends CustomPainter {
-  _StarPainter(this.frame, this.ink);
+  _StarPainter(this.frame, this.ink, {this.face = true});
 
   final _StarFrame frame;
   final _StarInk ink;
+
+  /// Paints the solid star with its smiling face; off when an [IconStar] is
+  /// drawn on top instead.
+  final bool face;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -174,9 +245,8 @@ class _StarPainter extends CustomPainter {
     final r = frame.radius(size);
     if (r <= 0.5) return;
 
-    // The solid little star, fading away as the page shows through it.
-    final solid = frame.grow <= 0 ? 1.0 : (1 - frame.grow / 0.22).clamp(0.0, 1.0);
-    if (solid > 0) {
+    final solid = frame.solid;
+    if (face && solid > 0) {
       final star = frame.path(size);
       canvas.drawPath(star, Paint()..color = ink.fill.withValues(alpha: solid));
       canvas.drawPath(
@@ -190,7 +260,7 @@ class _StarPainter extends CustomPainter {
       _paintFace(canvas, o, r, solid);
     }
 
-    // A golden rim that rides the growing edge, then fades.
+    // A rim (golden, or the launched star's color) rides the growing edge, then fades.
     if (frame.grow > 0) {
       final fade = math.pow(1 - frame.grow, 1.4).toDouble();
       canvas.drawPath(
@@ -203,7 +273,14 @@ class _StarPainter extends CustomPainter {
       );
     }
 
-    _paintSparkles(canvas, o, r);
+    paintStarSparkles(
+      canvas,
+      o,
+      r,
+      rotation: frame.rotation,
+      progress: (frame.t - 0.08) / 0.62,
+      colors: ink.sparkles,
+    );
   }
 
   void _paintFace(Canvas canvas, Offset o, double r, double alpha) {
@@ -238,26 +315,6 @@ class _StarPainter extends CustomPainter {
     canvas.restore();
   }
 
-  /// Small sparkles that burst out from the star tips while it grows.
-  void _paintSparkles(Canvas canvas, Offset o, double r) {
-    final p = ((frame.t - 0.08) / 0.62).clamp(0.0, 1.0);
-    if (p <= 0 || p >= 1) return;
-    final travel = Curves.easeOutCubic.transform(p);
-    final alpha = p < 0.2 ? p / 0.2 : 1 - (p - 0.2) / 0.8;
-    for (var i = 0; i < 10; i++) {
-      final tip = i.isEven;
-      final a = frame.rotation - math.pi / 2 + i * math.pi / 5;
-      final base = tip ? math.min(r, 90.0) : math.min(r * 0.5, 45.0);
-      final d = base + 10 + (tip ? 70 : 40) * travel;
-      final c = o + Offset.fromDirection(a, d);
-      final size = (tip ? 8.0 : 5.0) * (1 - 0.6 * p) + 1;
-      canvas.drawPath(
-        sparklePath(c, size),
-        Paint()..color = ink.sparkles[i % ink.sparkles.length].withValues(alpha: alpha.clamp(0.0, 1.0)),
-      );
-    }
-  }
-
   @override
-  bool shouldRepaint(_StarPainter old) => old.frame.t != frame.t || old.ink != ink;
+  bool shouldRepaint(_StarPainter old) => old.frame.t != frame.t || old.ink != ink || old.face != face;
 }

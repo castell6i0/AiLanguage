@@ -17,7 +17,7 @@ Path sparklePath(Offset c, double r) {
 }
 
 /// A soft five-point star with rounded tips: the "moe" star used by page
-/// transitions and Uni's book. [r] is the tip radius; the inner corners sit at
+/// transitions and Home's orbit. [r] is the tip radius; the inner corners sit at
 /// [inner] × r, so the star fully covers a circle of roughly that radius.
 Path moeStarPath(Offset c, double r, {double rotation = 0, double inner = 0.5}) {
   final points = <Offset>[

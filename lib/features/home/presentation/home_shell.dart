@@ -1,11 +1,15 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/motion/star_launch.dart';
 import 'home_tab.dart';
 import 'widgets/home_nav_bar.dart';
 
 /// Frame around the five tabs: the tab content above, and the bottom bar that
 /// stays on screen while the user moves between tabs.
+///
+/// While a star from Home is launching, input is held off, and the bar's
+/// circle stays on Home until the star starts to bloom.
 class HomeShell extends StatelessWidget {
   const HomeShell({super.key, required this.shell});
 
@@ -13,13 +17,26 @@ class HomeShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: shell,
-      bottomNavigationBar: HomeNavBar(
-        current: HomeTab.values[shell.currentIndex],
-        // Tapping the current tab again takes it back to its first page.
-        onSelect: (tab) => shell.goBranch(tab.index, initialLocation: tab.index == shell.currentIndex),
-      ),
+    return ValueListenableBuilder(
+      valueListenable: StarLauncher.instance.phase,
+      builder: (context, phase, _) {
+        final busy = phase != StarLaunchPhase.idle;
+        final rising = phase == StarLaunchPhase.lift || phase == StarLaunchPhase.twinkle;
+        return AbsorbPointer(
+          absorbing: busy,
+          child: Scaffold(
+            body: shell,
+            bottomNavigationBar: HomeNavBar(
+              current: rising ? HomeTab.home : HomeTab.values[shell.currentIndex],
+              onSelect: (tab) {
+                if (busy) return;
+                // Tapping the current tab again takes it back to its first page.
+                shell.goBranch(tab.index, initialLocation: tab.index == shell.currentIndex);
+              },
+            ),
+          ),
+        );
+      },
     );
   }
 }

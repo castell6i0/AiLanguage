@@ -440,17 +440,23 @@ abstract class AppLocalizations {
   /// **'Talk'**
   String get navConversation;
 
-  /// No description provided for @uniAsk.
+  /// No description provided for @streakShort.
   ///
   /// In en, this message translates to:
-  /// **'What shall we train today?'**
-  String get uniAsk;
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String streakShort(int count);
 
-  /// No description provided for @uniReadingLabel.
+  /// No description provided for @openProgress.
   ///
   /// In en, this message translates to:
-  /// **'Uni is reading. Tap to say hi'**
-  String get uniReadingLabel;
+  /// **'See your progress'**
+  String get openProgress;
+
+  /// No description provided for @homeStarsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what to learn'**
+  String get homeStarsLabel;
 
   /// No description provided for @profileTitle.
   ///

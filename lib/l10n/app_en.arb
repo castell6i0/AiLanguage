@@ -81,8 +81,16 @@
   "backHome": "Back home",
   "navHome": "Home",
   "navConversation": "Talk",
-  "uniAsk": "What shall we train today?",
-  "uniReadingLabel": "Uni is reading. Tap to say hi",
+  "streakShort": "{count, plural, =1{1 day} other{{count} days}}",
+  "@streakShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "openProgress": "See your progress",
+  "homeStarsLabel": "Choose what to learn",
   "profileTitle": "Profile",
   "profileAvatar": "Pick Uni's color",
   "profileSave": "Save changes",

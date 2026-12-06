@@ -20,6 +20,8 @@ abstract final class Motion {
   /// The moe star page transition: pop, a short rest, then an unhurried zoom.
   static const Duration star = Duration(milliseconds: 2000);
   static const Duration starReverse = Duration(milliseconds: 1200);
+  /// A star from Home's orbit opening its section: lift, twinkle, then bloom.
+  static const Duration starLaunch = Duration(milliseconds: 2400);
 }
 
 const double kContentMaxWidth = 480;

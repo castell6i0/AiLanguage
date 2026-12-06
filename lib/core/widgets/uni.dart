@@ -97,10 +97,6 @@ class UniFace {
   int get hashCode => Object.hash(joy, sorrow, tear, pout, shutLeft, shutRight);
 }
 
-/// Paints Uni's spinning globe body. Shared by every Uni pose (see `UniReader`).
-void paintUniGlobe(Canvas canvas, Offset c, double r, UniPalette palette, double spin) =>
-    _UniPainter.paintGlobe(canvas, c, r, palette, spin);
-
 /// Uni, the app mascot: a little globe that spins, blinks and has stars circling it.
 class Uni extends StatefulWidget {
   const Uni({

@@ -196,10 +196,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navConversation => 'Talk';
 
   @override
-  String get uniAsk => 'What shall we train today?';
+  String streakShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get uniReadingLabel => 'Uni is reading. Tap to say hi';
+  String get openProgress => 'See your progress';
+
+  @override
+  String get homeStarsLabel => 'Choose what to learn';
 
   @override
   String get profileTitle => 'Profile';
