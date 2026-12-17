@@ -1,0 +1,239 @@
+# Plan: Hội thoại với AI (ưu tiên số 1) + các chức năng làm tiếp
+
+> Người nhận: **LeThienMinh** (và AI agent Minh dùng).
+> Viết ngày 2026-12-17. Chủ dự án vắng, **Minh là người quyết định** trong lúc làm. File này là **đề xuất đã chuẩn bị sẵn**: AI dùng nó làm phương án mặc định, nhưng vẫn phải hỏi Minh như dưới đây.
+> Đọc trước: `CLAUDE.md` (quy tắc làm việc với AI, bảo mật, đội subagent), `README.md` (cách chạy, nối Supabase).
+
+---
+
+## 0. Luật cho người/AI làm việc này
+
+**AI luôn hỏi Minh trước khi làm.** Mỗi bước ở mục 5: AI trình bày sẽ làm gì, đụng file nào, phương án đề xuất (lấy từ file này), rồi **chờ Minh đồng ý** mới làm. Minh muốn đổi gì so với file này thì theo Minh, và ghi lại thay đổi vào cuối file (mục 8).
+
+**Phải hỏi riêng, kể cả khi Minh đã đồng ý cả bước:**
+- Xoá hoặc ghi đè một file đã có.
+- Đổi bảng/RLS đã có trong `supabase/schema.sql`.
+- Cài package mới không có trong file này.
+- Commit, push, merge. AI không tự làm. Merge vào `main` thì Minh hỏi chủ dự án trước.
+
+**Luôn luôn:**
+- Làm trên nhánh `feat/ai-conversation`, commit nhỏ theo từng bước (Bước 1, 2, 3…).
+- Sau mỗi lần sửa code và trước mỗi commit: `sh tool/check_secrets.sh` phải ra `clean`.
+- Key Gemini **chỉ** nằm trong Cloudflare Worker Secrets. Không có trong `lib/`, `web/`, `android/`, `ios/`, `assets/` hay git.
+- Chạy `flutter analyze` và `flutter test` sau mỗi bước, báo kết quả thật.
+- Hết mỗi bước, liệt kê các file đã tạo / sửa / xoá.
+- Giữ kiến trúc sẵn có: `domain → data → presentation`, `Result<T>` / `Failure` trong `lib/core`, Riverpod provider, chuỗi giao diện qua `lib/l10n/app_vi.arb` + `app_en.arb` (không viết cứng tiếng Việt/Anh trong widget).
+- Tôn trọng cài đặt giảm hiệu ứng (`lib/core/motion/motion_scope.dart`).
+
+---
+
+## 1. Hiện trạng (để khỏi đi tìm)
+
+- Flutter, **chạy web trước**. Riverpod 3, go_router 18, Supabase (auth, `profiles`, bucket `avatars`, có RLS).
+- Có chế độ `BackendMode.local` khi chưa nối Supabase (`lib/core/config/backend_mode.dart`).
+- Thanh tab dưới có tab **Hội thoại** (`HomeTab.conversation`, route `/learn/conversation`), hiện đang là `ComingSoonScreen`.
+- Chưa có backend AI (chưa có Cloudflare Worker).
+
+---
+
+## 2. Trải nghiệm cần có (đúng ý chủ dự án)
+
+Giao diện giống một khung chat nhắn tin: bong bóng AI bên trái (avatar Uni), bong bóng của mình bên phải. **Nút mic tròn to ở giữa, dưới cùng**, có hiệu ứng.
+
+**Luân phiên (turn-based), không bao giờ nói chồng:**
+
+1. **AI nói trước**: Uni chào và hỏi một câu theo tình huống đã chọn. Bong bóng hiện ra, đồng thời AI đọc to (TTS). Lúc này mic **bị khoá** (mờ, Uni có hiệu ứng "đang nói").
+2. **Đến lượt mình**: mic sáng lên và "thở" nhẹ để báo đến lượt.
+3. **Bấm mic để nói**: mic đổi màu, có các vòng sóng lan ra theo **độ to giọng thật**. Bấm lần nữa để dừng (hoặc tự dừng khi im lặng khoảng 1,5 s).
+4. **Chuyển giọng thành chữ** (STT): bong bóng của mình hiện câu vừa nói.
+5. **AI bắt lỗi ngay trong bong bóng của mình**: các từ sai được **tô đỏ** (chữ đỏ + gạch chân lượn sóng). Chạm vào từ đỏ thì hiện ô nhỏ: từ đúng + giải thích ngắn bằng tiếng Việt.
+6. **AI nói lại câu chuẩn**: bong bóng AI mở đầu bằng *"So you mean: '…'?"*, phần đã sửa tô **xanh lá đậm**, rồi nói tiếp câu trả lời và một câu hỏi để mình nói tiếp. AI đọc to cả hai phần.
+   - Câu không có lỗi thì bỏ phần "So you mean", AI chỉ trả lời bình thường.
+7. Quay lại bước 2. Có nút **Kết thúc** ở góc trên phải.
+
+**Có sẵn đường lui:** cạnh mic có nút bàn phím nhỏ để gõ chữ thay vì nói (khi trình duyệt chặn mic, STT lỗi, hoặc để dễ dùng hơn).
+
+### Trạng thái của mic (một enum duy nhất)
+
+| Trạng thái | Mic trông thế nào | Bấm mic |
+|---|---|---|
+| `aiSpeaking` | mờ, khoá; Uni có hiệu ứng nói | không làm gì |
+| `waitingUser` | màu chính, "thở" nhẹ (scale 1.0 ↔ 1.06, 1,6 s) | bắt đầu ghi |
+| `listening` | đỏ/hồng, 2–3 vòng sóng lan ra, độ lớn theo âm lượng mic | dừng ghi |
+| `transcribing` / `thinking` | vòng tròn quay quanh mic, khoá | không làm gì |
+| `error` | màu thường + thông báo nhỏ phía trên + nút Thử lại | thử lại |
+
+Khi bật giảm hiệu ứng: bỏ thở và vòng sóng, chỉ đổi màu và icon.
+
+---
+
+## 3. Quyết định kỹ thuật (đã chốt)
+
+| Hạng mục | Chọn | Ghi chú |
+|---|---|---|
+| STT trên web | **MoonshineJS** (`@moonshine-ai/moonshine-js`, model `tiny`), chạy trong trình duyệt, miễn phí | Còn beta: **ghim version** (xem bản mới nhất trên npm lúc làm, tham khảo 0.1.29). Lần đầu tải model thì hiện "Đang chuẩn bị mic…". |
+| STT trên Android (sau) | `sherpa_onnx` + model Moonshine | Không làm trong đợt này, nhưng interface phải cho phép thay vào. |
+| TTS (đợt này) | **Web Speech API** `speechSynthesis`, giọng `en-US` | Miễn phí, có sẵn trên trình duyệt. **Soprano-TTS** để sau, làm thành bước thử riêng (mục 7). |
+| AI | **Google Gemini API, free tier**, model Flash | Tra tên model Flash miễn phí mới nhất trên ai.google.dev lúc làm, không đoán. |
+| Backend giữ key | **Cloudflare Worker (gói Free)**, thư mục `worker/` ở gốc repo, TypeScript, `wrangler` | Key Gemini: `wrangler secret put GEMINI_API_KEY`. |
+| Xác thực gọi Worker | App gửi `Authorization: Bearer <Supabase access token>`. Worker kiểm tra bằng `GET {SUPABASE_URL}/auth/v1/user` (kèm header `apikey` = publishable key). Hợp lệ mới gọi Gemini. | Chạy được với mọi kiểu khoá JWT của Supabase, không cần JWT secret. |
+| Chế độ `local` (chưa có Supabase) | Dùng `FakeConversationRepository`: trả lời giả, bắt lỗi giả theo vài luật cứng | Để làm UI và test được mà không cần mạng hay key. |
+| Lưu lịch sử | Đợt này **chỉ giữ trong bộ nhớ**. Lưu vào Supabase ở chức năng làm tiếp số 1 (Feedback). | |
+| Vị trí màn chat | Tab Hội thoại = **màn chọn tình huống**. Bấm một tình huống thì mở màn chat **toàn màn hình** (`parentNavigatorKey: root`, che thanh tab), để mic ở giữa đáy không đụng thanh tab. | |
+
+### Hợp đồng API Worker
+
+`POST {AI_WORKER_URL}/v1/chat`
+
+Request:
+```json
+{
+  "scenario": "ordering_coffee",
+  "level": "beginner",
+  "history": [
+    { "role": "ai", "text": "Hi! What would you like to drink?" },
+    { "role": "user", "text": "I wants a hot chocolate" }
+  ]
+}
+```
+- Lượt cuối của `history` luôn là `user`. Worker chỉ bắt lỗi **lượt cuối**.
+- Worker giới hạn: tối đa 20 lượt gần nhất, mỗi câu tối đa 500 ký tự, `scenario` phải nằm trong danh sách cho phép. Sai thì trả `400`.
+
+Response `200` (Gemini trả đúng JSON này qua `responseMimeType: application/json` + `responseSchema`):
+```json
+{
+  "corrections": [
+    { "wrong": "wants", "fix": "want", "note_vi": "Chủ ngữ I đi với động từ nguyên mẫu: I want." }
+  ],
+  "corrected": "I want a hot chocolate.",
+  "recast": "So you mean: \"I want a hot chocolate\"?",
+  "reply": "Great choice! Would you like whipped cream on top?"
+}
+```
+- Không có lỗi thì `corrections: []`, `recast: null`.
+- Lỗi: `401` (token sai hoặc hết hạn), `429` (hết quota Gemini, app báo "Uni hơi mệt, thử lại sau ít giây"), `502` (Gemini lỗi).
+- CORS: chỉ cho origin trong biến `ALLOWED_ORIGINS` (localhost lúc dev + domain thật sau này).
+
+**Lời nhắc hệ thống (system prompt), ý chính:** Bạn là Uni, gia sư tiếng Anh thân thiện cho học sinh Việt Nam. Theo đúng tình huống `{scenario}` và trình độ `{level}`. `reply` tối đa 2 câu ngắn và luôn kết thúc bằng một câu hỏi để người học nói tiếp. Chỉ bắt lỗi thật (ngữ pháp, chọn từ, từ vựng) trong câu cuối của người học. **Bỏ qua** viết hoa, dấu câu và lỗi chính tả do máy nghe nhầm. `wrong` phải là chuỗi **nguyên văn** có trong câu người học. `note_vi` viết tiếng Việt, ngắn hơn 20 từ.
+
+**Tô đỏ ở app:** không tin vị trí (offset) do AI trả về. App tự tìm từng `wrong` trong câu người học: không phân biệt hoa thường, tìm từ vị trí sau lỗi trước, khớp theo ranh giới từ. Không tìm thấy thì bỏ qua lỗi đó, không crash.
+
+Lượt mở đầu của AI **không gọi Gemini**: lấy câu chào soạn sẵn theo tình huống (nhanh, tiết kiệm quota).
+
+---
+
+## 4. Cấu trúc file cần tạo
+
+```
+worker/                                   # Cloudflare Worker (TypeScript)
+  src/index.ts                            # route /v1/chat, CORS, validate input
+  src/auth.ts                             # verifySupabaseUser(token)
+  src/gemini.ts                           # gọi Gemini + responseSchema
+  src/prompt.ts                           # system prompt + danh sách scenario
+  wrangler.toml                           # vars: SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, ALLOWED_ORIGINS (không có secret)
+  package.json, tsconfig.json
+  .dev.vars.example                       # mẫu; .dev.vars thật bị gitignore
+
+lib/features/conversation/
+  domain/
+    entities/scenario.dart                # id, tiêu đề (l10n key), câu chào mở đầu, icon
+    entities/chat_turn.dart               # sealed ChatTurn: AiTurn(text, recast?, fixedWords) | UserTurn(text, corrections)
+    entities/correction.dart              # wrong, fix, noteVi
+    entities/tutor_reply.dart             # corrections, corrected, recast?, reply
+    repositories/conversation_repository.dart   # abstract: Future<Result<TutorReply>> reply(Scenario, List<ChatTurn>)
+    services/speech_to_text_service.dart  # abstract: Future<void> start(); Future<String> stop(); Stream<double> level; Future<void> warmUp()
+    services/text_to_speech_service.dart  # abstract: Future<void> speak(String); Future<void> stop()
+    usecases/send_user_turn.dart
+  data/
+    worker_conversation_repository.dart   # http POST tới Worker, kèm Supabase access token
+    fake_conversation_repository.dart     # cho BackendMode.local và test
+    tutor_reply_mapper.dart               # JSON ↔ entity
+    stt/moonshine_web_stt.dart            # dart:js_interop gọi window.aiLanguageStt
+    stt/unsupported_stt.dart              # nền tảng chưa hỗ trợ: báo lỗi, app chuyển sang gõ chữ
+    tts/web_speech_tts.dart
+  presentation/
+    conversation_providers.dart           # chọn impl theo BackendMode + nền tảng
+    conversation_controller.dart          # Notifier: danh sách lượt + MicPhase
+    mic_phase.dart                        # enum ở mục 2
+    screens/scenario_picker_screen.dart   # nội dung tab Hội thoại
+    screens/chat_screen.dart
+    widgets/chat_bubble.dart
+    widgets/corrected_text.dart           # RichText tô đỏ + ô giải thích khi chạm
+    widgets/recast_text.dart              # "So you mean…" với phần sửa tô xanh
+    widgets/mic_button.dart               # hiệu ứng theo MicPhase
+    widgets/text_input_fallback.dart
+
+web/moonshine_bridge.js                   # nạp MoonshineJS (version ghim), mở window.aiLanguageStt = { warmUp, start, stop, onLevel }
+```
+
+**Sửa file có sẵn** (chỉ những chỗ này):
+- `web/index.html`: thêm `<script type="module" src="moonshine_bridge.js">`.
+- `lib/app/router.dart` + `lib/app/routes.dart`: tab Hội thoại trỏ sang `ScenarioPickerScreen`, thêm route `/learn/conversation/chat/:scenario` (toàn màn hình).
+- `lib/core/error/failure.dart`: thêm `AiFailure` (với code: `quota`, `unauthorized`, `badResponse`) và `SpeechFailure` (`micDenied`, `unsupported`, `modelLoad`).
+- `lib/l10n/app_vi.arb`, `app_en.arb`: chuỗi mới.
+- `env/supabase.example.json`: thêm `"AI_WORKER_URL": "http://127.0.0.1:8787"`. URL Worker không phải bí mật.
+- `pubspec.yaml`: thêm `http` (và `web` nếu cần cho interop).
+- `.gitignore`: thêm `worker/.dev.vars`, `worker/node_modules/`, `worker/.wrangler/`.
+- `tool/check_secrets.sh`: thêm `*.dev.vars` vào danh sách file bị chặn (trừ `*.example`).
+
+**Danh sách tình huống ban đầu** (5 cái): `self_intro` (Giới thiệu bản thân), `ordering_coffee` (Gọi đồ uống), `school_day` (Một ngày ở trường), `hobbies` (Sở thích), `free_talk` (Nói chuyện tự do).
+
+---
+
+## 5. Các bước làm (theo thứ tự, mỗi bước một commit)
+
+| Bước | Việc | Xong khi |
+|---|---|---|
+| **1** | Domain + `FakeConversationRepository` + `ConversationController` + `MicPhase`. Unit test chuyển trạng thái. | `flutter test` qua: AI nói → chờ → nghe → nghĩ → AI nói. |
+| **2** | UI chat: bong bóng, `CorrectedText` (tô đỏ + ô giải thích), `RecastText`, `MicButton` (đủ hiệu ứng), ô gõ chữ dự phòng, màn chọn tình huống, route. Chạy với Fake + gõ chữ. | Chạy `flutter run -d chrome` ở chế độ local, chat bằng gõ chữ được, từ sai đỏ, có "So you mean". Có widget test cho `CorrectedText` (gồm trường hợp không tìm thấy `wrong`). |
+| **3** | TTS: `WebSpeechTts`. AI đọc to; mic khoá trong lúc đọc, đọc xong thì mở. | Nghe được giọng, không nói chồng. |
+| **4** | STT: `moonshine_bridge.js` + `MoonshineWebStt` + mức âm lượng cho vòng sóng. Xử lý trường hợp bị từ chối quyền mic: chuyển sang gõ chữ. | Nói vào mic thì ra chữ trong bong bóng; vòng sóng nhảy theo giọng. |
+| **5** | Worker: `/v1/chat`, auth Supabase, Gemini + schema, CORS, giới hạn input, mã lỗi. Chạy `wrangler dev` với `.dev.vars`. | `curl` không có token thì `401`; có token thật thì ra đúng JSON mẫu. |
+| **6** | `WorkerConversationRepository` + nối provider theo `BackendMode`. Xử lý `401`/`429`/`502` thành thông báo thân thiện (l10n). | Chat thật với Gemini qua Worker, key không xuất hiện ở đâu trong app. |
+| **7** | Hoàn thiện: kiểm tra giao diện sáng/tối, giảm hiệu ứng, cả vi/en; `flutter analyze` sạch; `check_secrets` sạch; cập nhật `README.md` (cách chạy Worker). | Đủ mục 6. |
+
+---
+
+## 6. Tiêu chí nghiệm thu (checklist)
+
+- [ ] Luân phiên đúng: không bao giờ ghi âm khi AI đang đọc.
+- [ ] Từ sai trong câu của mình bị tô đỏ; chạm vào thì thấy từ đúng + giải thích tiếng Việt.
+- [ ] Câu có lỗi thì AI nói *"So you mean: …?"*, phần sửa tô xanh, và đọc to.
+- [ ] Câu không lỗi thì không có "So you mean".
+- [ ] Mic ở giữa đáy, có đủ hiệu ứng 5 trạng thái; giảm hiệu ứng vẫn dùng được.
+- [ ] Chặn mic hoặc STT lỗi thì vẫn chat được bằng gõ chữ.
+- [ ] Chế độ local (không Supabase, không Worker) vẫn chạy được với Fake.
+- [ ] `grep` cả repo không thấy key Gemini; `sh tool/check_secrets.sh` ra `clean`.
+- [ ] `flutter analyze` 0 lỗi, `flutter test` qua hết.
+
+### Việc người thật phải làm (AI không làm thay)
+- Tạo tài khoản **Cloudflare** (Free) và chạy `npx wrangler login`.
+- Lấy **Gemini API key** ở Google AI Studio, rồi tự gõ `npx wrangler secret put GEMINI_API_KEY` (và tự điền `worker/.dev.vars` khi chạy ở máy).
+- Deploy: `npx wrangler deploy`, rồi điền URL Worker vào `env/supabase.json`.
+
+---
+
+## 7. Chức năng làm tiếp (nếu còn thời gian/token)
+
+Danh sách và thứ tự đã chuẩn bị sẵn để AI khỏi phải hỏi "làm gì tiếp". **Trước khi bắt đầu mỗi chức năng, AI vẫn trình bày kế hoạch ngắn và chờ Minh đồng ý.**
+
+Mỗi chức năng: nhánh riêng `feat/<tên>`, cùng luật ở mục 0, bảng mới đều **bật RLS** (mỗi người chỉ đọc/ghi dữ liệu của mình; bảng nội dung chung chỉ cho `authenticated` đọc). SQL thêm vào **cuối** `supabase/schema.sql`, viết kiểu chạy lại nhiều lần vẫn an toàn (`if not exists`, `drop policy if exists`).
+
+1. **AI Conversation Feedback**: bấm Kết thúc thì Worker có thêm `POST /v1/feedback`, trả về: danh sách lỗi đã mắc, 3–5 cách nói tự nhiên hơn, 5–8 từ vựng hay (từ, IPA, nghĩa tiếng Việt, ví dụ). Màn tổng kết có nút "Thêm vào flashcard" cho từng từ. Bảng `conversations` (user_id, scenario, turns jsonb, feedback jsonb, created_at).
+2. **Hoạt động học + Streak + Mục tiêu ngày**: bảng `activities` (user_id, kind, ref, created_at). Mỗi lượt nói xong, mỗi từ đã học, mỗi thẻ đã ôn, mỗi câu quiz là 1 hoạt động. Mục tiêu dùng `profiles.daily_goal` (mặc định 10, đã có). Streak tính bằng hàm SQL theo múi giờ `Asia/Ho_Chi_Minh`. Nối vào `StreakPill` có sẵn ở Home. Tạo service `ActivityLogger` dùng chung.
+3. **Vocabulary Learning**: bảng `topics`, `words` (word, ipa, meaning_vi, meaning_en, example, topic_id), seed 5 chủ đề × 20 từ. Màn danh sách chủ đề → danh sách từ → chi tiết, có nút đọc (dùng lại `TextToSpeechService`).
+4. **Flashcard & Review**: bảng `user_words` (user_id, word_id, status: `learning`/`known`, last_reviewed_at, review_count). Thẻ lật 3D, vuốt phải là đã nhớ, vuốt trái là chưa nhớ. Có chế độ "Ôn lại từ chưa nhớ". Từ thêm từ Feedback (mục 1) cũng vào đây.
+5. **Grammar Quiz**: bảng `grammar_questions` (seed 50 câu, 4 lựa chọn, đáp án, giải thích vi/en, chủ điểm), `quiz_attempts`. Mỗi lượt 10 câu; trả lời xong hiện đúng/sai + giải thích; cuối lượt hiện điểm.
+6. **Learning Progress**: màn Tiến độ: số từ đã nhớ/đang học, điểm quiz gần nhất, số buổi hội thoại, lịch streak 30 ngày, tiến độ mục tiêu hôm nay.
+7. **Thử Soprano-TTS** (bước thử, không đưa vào app nếu không đạt): thử chạy Soprano-80M; đo RAM, độ trễ câu đầu và chất lượng giọng. Nếu đạt thì thêm `SopranoTts` sau `TextToSpeechService`. Nếu không thì ghi kết quả vào `docs/` và giữ Web Speech (hoặc thử Kokoro-82M).
+8. **Android**: `sherpa_onnx` + Moonshine cho STT, `flutter_tts` hoặc Kokoro cho TTS, theo đúng interface đã có.
+
+Thiết kế giao diện cho các mục 3–6: đọc `docs/design/home-space.md` và giữ phong cách Uni/vũ trụ đang có; không dùng gradient tím, glow hay emoji làm nhãn.
+
+---
+
+## 8. Nhật ký thay đổi so với plan (Minh quyết)
+
+| Ngày | Thay đổi | Lý do |
+|---|---|---|
+| | | |
