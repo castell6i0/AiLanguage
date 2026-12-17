@@ -4,6 +4,7 @@
 - Hỏi trước khi làm; người dùng là người quyết định.
 - Khi sửa/xoá phải liệt kê đủ các file đã tạo, sửa, xoá.
 - Mọi dịch vụ phải miễn phí.
+- **Ngôn ngữ nội dung (app học tiếng Anh):** mọi nội dung học đều bằng **tiếng Anh**: hội thoại AI, tên tình huống, từ vựng (nghĩa là định nghĩa tiếng Anh), ví dụ, flashcard, câu hỏi và đáp án quiz, gợi ý cách nói. **Chỉ phần giải thích chỗ sai** mới bằng **tiếng Việt**: giải thích từ bị tô đỏ, lỗi trong tổng kết hội thoại, giải thích khi chọn sai đáp án quiz. Giao diện app (nút, menu, thông báo, cài đặt) vẫn theo vi/en qua `lib/l10n`. Nội dung học không đi qua l10n.
 - Việc đang làm dở và kế hoạch: `docs/plan/` (bắt đầu từ `docs/plan/ai-conversation.md`).
 
 ## Cách làm việc với người dùng

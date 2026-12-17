@@ -23,6 +23,10 @@
 - Chạy `flutter analyze` và `flutter test` sau mỗi bước, báo kết quả thật.
 - Hết mỗi bước, liệt kê các file đã tạo / sửa / xoá.
 - Giữ kiến trúc sẵn có: `domain → data → presentation`, `Result<T>` / `Failure` trong `lib/core`, Riverpod provider, chuỗi giao diện qua `lib/l10n/app_vi.arb` + `app_en.arb` (không viết cứng tiếng Việt/Anh trong widget).
+- **Ngôn ngữ (đây là app học tiếng Anh):**
+  - **Tiếng Anh:** toàn bộ nội dung học. Gồm lời AI (câu chào, trả lời, "So you mean…"), tên tình huống, từ vựng và định nghĩa, ví dụ, flashcard, câu hỏi và đáp án quiz, gợi ý cách nói tự nhiên.
+  - **Tiếng Việt:** chỉ phần **giải thích chỗ sai**. Gồm ô giải thích khi chạm từ đỏ, phần lỗi trong tổng kết cuối buổi, giải thích khi chọn sai đáp án quiz.
+  - Giao diện app (nút, menu, thông báo lỗi, cài đặt) vẫn đổi vi/en theo Cài đặt qua l10n. Nội dung học **không** đưa vào file `.arb`.
 - Tôn trọng cài đặt giảm hiệu ứng (`lib/core/motion/motion_scope.dart`).
 
 ---
@@ -136,7 +140,7 @@ worker/                                   # Cloudflare Worker (TypeScript)
 
 lib/features/conversation/
   domain/
-    entities/scenario.dart                # id, tiêu đề (l10n key), câu chào mở đầu, icon
+    entities/scenario.dart                # id, tiêu đề tiếng Anh, câu chào mở đầu tiếng Anh, icon
     entities/chat_turn.dart               # sealed ChatTurn: AiTurn(text, recast?, fixedWords) | UserTurn(text, corrections)
     entities/correction.dart              # wrong, fix, noteVi
     entities/tutor_reply.dart             # corrections, corrected, recast?, reply
@@ -176,7 +180,7 @@ web/moonshine_bridge.js                   # nạp MoonshineJS (version ghim), m�
 - `.gitignore`: thêm `worker/.dev.vars`, `worker/node_modules/`, `worker/.wrangler/`.
 - `tool/check_secrets.sh`: thêm `*.dev.vars` vào danh sách file bị chặn (trừ `*.example`).
 
-**Danh sách tình huống ban đầu** (5 cái): `self_intro` (Giới thiệu bản thân), `ordering_coffee` (Gọi đồ uống), `school_day` (Một ngày ở trường), `hobbies` (Sở thích), `free_talk` (Nói chuyện tự do).
+**Danh sách tình huống ban đầu** (5 cái, tên hiện trên app bằng tiếng Anh): `self_intro` (Introduce yourself), `ordering_coffee` (Order a drink), `school_day` (A day at school), `hobbies` (Hobbies), `free_talk` (Free talk).
 
 ---
 
@@ -219,11 +223,11 @@ Danh sách và thứ tự đã chuẩn bị sẵn để AI khỏi phải hỏi "
 
 Mỗi chức năng: nhánh riêng `feat/<tên>`, cùng luật ở mục 0, bảng mới đều **bật RLS** (mỗi người chỉ đọc/ghi dữ liệu của mình; bảng nội dung chung chỉ cho `authenticated` đọc). SQL thêm vào **cuối** `supabase/schema.sql`, viết kiểu chạy lại nhiều lần vẫn an toàn (`if not exists`, `drop policy if exists`).
 
-1. **AI Conversation Feedback**: bấm Kết thúc thì Worker có thêm `POST /v1/feedback`, trả về: danh sách lỗi đã mắc, 3–5 cách nói tự nhiên hơn, 5–8 từ vựng hay (từ, IPA, nghĩa tiếng Việt, ví dụ). Màn tổng kết có nút "Thêm vào flashcard" cho từng từ. Bảng `conversations` (user_id, scenario, turns jsonb, feedback jsonb, created_at).
+1. **AI Conversation Feedback**: bấm Kết thúc thì Worker có thêm `POST /v1/feedback`, trả về: danh sách lỗi đã mắc (câu sai, câu đúng, giải thích **tiếng Việt**), 3–5 cách nói tự nhiên hơn (tiếng Anh), 5–8 từ vựng hay (từ, IPA, định nghĩa tiếng Anh, ví dụ tiếng Anh). Màn tổng kết có nút "Thêm vào flashcard" cho từng từ. Bảng `conversations` (user_id, scenario, turns jsonb, feedback jsonb, created_at).
 2. **Hoạt động học + Streak + Mục tiêu ngày**: bảng `activities` (user_id, kind, ref, created_at). Mỗi lượt nói xong, mỗi từ đã học, mỗi thẻ đã ôn, mỗi câu quiz là 1 hoạt động. Mục tiêu dùng `profiles.daily_goal` (mặc định 10, đã có). Streak tính bằng hàm SQL theo múi giờ `Asia/Ho_Chi_Minh`. Nối vào `StreakPill` có sẵn ở Home. Tạo service `ActivityLogger` dùng chung.
-3. **Vocabulary Learning**: bảng `topics`, `words` (word, ipa, meaning_vi, meaning_en, example, topic_id), seed 5 chủ đề × 20 từ. Màn danh sách chủ đề → danh sách từ → chi tiết, có nút đọc (dùng lại `TextToSpeechService`).
+3. **Vocabulary Learning**: bảng `topics` (tên tiếng Anh), `words` (word, ipa, part_of_speech, definition, example, topic_id; tất cả tiếng Anh, không có nghĩa tiếng Việt), seed 5 chủ đề × 20 từ. Màn danh sách chủ đề → danh sách từ → chi tiết, có nút đọc (dùng lại `TextToSpeechService`).
 4. **Flashcard & Review**: bảng `user_words` (user_id, word_id, status: `learning`/`known`, last_reviewed_at, review_count). Thẻ lật 3D, vuốt phải là đã nhớ, vuốt trái là chưa nhớ. Có chế độ "Ôn lại từ chưa nhớ". Từ thêm từ Feedback (mục 1) cũng vào đây.
-5. **Grammar Quiz**: bảng `grammar_questions` (seed 50 câu, 4 lựa chọn, đáp án, giải thích vi/en, chủ điểm), `quiz_attempts`. Mỗi lượt 10 câu; trả lời xong hiện đúng/sai + giải thích; cuối lượt hiện điểm.
+5. **Grammar Quiz**: bảng `grammar_questions` (seed 50 câu; câu hỏi, 4 lựa chọn và chủ điểm bằng tiếng Anh; giải thích đáp án bằng **tiếng Việt**), `quiz_attempts`. Mỗi lượt 10 câu; trả lời xong hiện đúng/sai + giải thích; cuối lượt hiện điểm.
 6. **Learning Progress**: màn Tiến độ: số từ đã nhớ/đang học, điểm quiz gần nhất, số buổi hội thoại, lịch streak 30 ngày, tiến độ mục tiêu hôm nay.
 7. **Thử Soprano-TTS** (bước thử, không đưa vào app nếu không đạt): thử chạy Soprano-80M; đo RAM, độ trễ câu đầu và chất lượng giọng. Nếu đạt thì thêm `SopranoTts` sau `TextToSpeechService`. Nếu không thì ghi kết quả vào `docs/` và giữ Web Speech (hoặc thử Kokoro-82M).
 8. **Android**: `sherpa_onnx` + Moonshine cho STT, `flutter_tts` hoặc Kokoro cho TTS, theo đúng interface đã có.
