@@ -34,13 +34,50 @@ Khi chưa nối Supabase, app tự chạy ở **chế độ trên máy**: tài k
 ### Về bảo mật
 
 - **Publishable key** là khóa công khai, được thiết kế để nằm trong app. Dữ liệu được bảo vệ bằng Row Level Security: mỗi người chỉ đọc/sửa được hồ sơ và ảnh của chính mình.
-- **Secret key / service_role key** tuyệt đối không đưa vào app hay vào git. Các key AI (Gemini) sẽ chỉ nằm trong Cloudflare Worker Secrets ở Giai đoạn 7.
+- **Secret key / service_role key** tuyệt đối không đưa vào app hay vào git. Các key AI (Gemini) chỉ nằm trong Cloudflare Worker Secrets (xem phần Nói chuyện với Uni).
 
 ### Giới hạn gói Free cần biết
 
 - 50.000 người dùng/tháng, database 500 MB, lưu file 1 GB, băng thông 5 GB/tháng.
 - Project **tự tạm dừng sau 1 tuần không có hoạt động**. Khi đó vào dashboard bấm *Restore*.
 - Email mặc định của Supabase chỉ gửi được vài thư mỗi giờ. Trước khi phát hành, nối SMTP miễn phí (ví dụ Brevo hoặc Resend) ở **Authentication → SMTP Settings**. Khi đang phát triển có thể tắt *Confirm email* ở **Authentication → Sign In / Providers → Email** để đăng ký vào thẳng.
+
+## Nói chuyện với Uni (tab Talk)
+
+Chọn tình huống → chat kiểu Messenger: Uni đọc to câu hỏi (Web Speech API), bấm mic để nói (MoonshineJS chạy ngay trong trình duyệt, miễn phí), lỗi sai hiện chữ đỏ, chạm vào để xem cách sửa và giải thích tiếng Việt. Mic bị chặn thì gõ phím thay.
+
+- **Không có Worker** (mặc định): Uni dùng vài luật ngữ pháp cố định để demo, không cần key nào.
+- **Có AI thật (Gemini)**: chạy Cloudflare Worker trong `worker/`. Key Gemini **chỉ** nằm trong Worker, không bao giờ trong app.
+
+### Chạy Worker trên máy
+
+1. Lấy key miễn phí ở [Google AI Studio](https://aistudio.google.com/apikey).
+2. Chép `worker/.dev.vars.example` thành `worker/.dev.vars` (đã nằm trong `.gitignore`) rồi **tự dán key** vào dòng `GEMINI_API_KEY=`.
+   `DEV_SKIP_AUTH=1` trong file đó cho phép chạy khi chưa có Supabase; nó chỉ có tác dụng trên `localhost`.
+3. Chạy Worker:
+   ```powershell
+   cd worker
+   npm install
+   npm run dev
+   ```
+4. Thêm `"AI_WORKER_URL": "http://127.0.0.1:8787"` vào `env/supabase.json` (xem mẫu `env/supabase.example.json`), hoặc khi chưa có Supabase:
+   ```powershell
+   flutter run -d chrome --web-port 5181 --dart-define=AI_WORKER_URL=http://127.0.0.1:8787
+   ```
+   Cổng của trang web phải nằm trong `ALLOWED_ORIGINS` ở `worker/wrangler.toml`.
+
+Kiểm tra Worker: `npm test` (giới hạn đầu vào, CORS, 401) và `npm run typecheck`.
+
+### Đưa Worker lên Cloudflare (gói Free)
+
+```powershell
+cd worker
+npx wrangler login
+npx wrangler secret put GEMINI_API_KEY
+npx wrangler deploy
+```
+
+Trước khi deploy, điền `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` và địa chỉ web thật vào `ALLOWED_ORIGINS` trong `worker/wrangler.toml`. **Không** đặt `DEV_SKIP_AUTH` trên Worker thật. Sau đó đổi `AI_WORKER_URL` trong `env/supabase.json` thành địa chỉ `*.workers.dev` mà wrangler in ra.
 
 ## Cấu trúc
 

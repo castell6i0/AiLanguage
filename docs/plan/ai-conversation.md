@@ -240,4 +240,10 @@ Thiết kế giao diện cho các mục 3–6: đọc `docs/design/home-space.md
 
 | Ngày | Thay đổi | Lý do |
 |---|---|---|
-| | | |
+| 2026-12-18 | Worker có `DEV_SKIP_AUTH=1` (chỉ trong `worker/.dev.vars`, chỉ có tác dụng khi Worker chạy trên localhost) để bỏ qua kiểm tra token Supabase. | Chưa có project Supabase; vẫn thử được AI thật với key Gemini. Worker deploy thật vẫn bắt buộc token. |
+| 2026-12-18 | App ở chế độ trên máy dùng Worker khi có `AI_WORKER_URL` (không gửi token); không có thì dùng `FakeConversationRepository` (vài luật ngữ pháp cố định). | Chạy và demo được không cần key nào. |
+| 2026-12-18 | Model mặc định `gemini-3.5-flash-lite` (biến `GEMINI_MODEL` trong `wrangler.toml`); Worker bỏ cuộc sau 20 s. | Ngày 2026-12-18 `gemini-3.8-flash` quá tải (trên 40 s hoặc 503), bản Flash-Lite ổn định trả lời trong khoảng 3 s, có free tier. Đổi model không cần sửa code. |
+| 2026-12-18 | Màn hội thoại làm theo kiểu Messenger: bong bóng trái/phải, avatar Uni, ô "Write a message…". Câu nhắc lại (recast) là một bong bóng riêng, trước câu trả lời. | Theo hình mẫu chủ dự án gửi. |
+| 2026-12-18 | Ngoài web: `UnsupportedStt` (app chuyển sang gõ phím) và `SilentTts`. | MoonshineJS và Web Speech chỉ có trên web; Android/iOS để giai đoạn sau. |
+| 2026-12-18 | Gộp `tutor_reply_mapper.dart` vào `worker_conversation_repository.dart` (hàm `parseTutorReply`). | Chỉ vài dòng, một nơi dùng. |
+| 2026-12-18 | Chạm vào chữ đỏ mở popup bằng `GestureDetector` + `ensureTooltipVisible`. | Tooltip tự mở khi chạm không ăn với chuột trên web. |
