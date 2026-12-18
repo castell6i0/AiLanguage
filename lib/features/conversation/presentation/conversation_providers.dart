@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/fake_conversation_repository.dart';
 import '../data/stt/unsupported_stt.dart';
-import '../data/tts/silent_tts.dart';
+import '../data/tts/silent_tts.dart' if (dart.library.js_interop) '../data/tts/web_speech_tts.dart';
 import '../domain/repositories/conversation_repository.dart';
 import '../domain/services/speech_to_text_service.dart';
 import '../domain/services/text_to_speech_service.dart';
