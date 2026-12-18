@@ -11,7 +11,13 @@ import 'mic_phase.dart';
 
 @immutable
 class ConversationState {
-  const ConversationState({required this.turns, required this.phase, this.failure, this.speechOff = false});
+  const ConversationState({
+    required this.turns,
+    required this.phase,
+    this.failure,
+    this.speechOff = false,
+    this.micReady = false,
+  });
 
   final List<ChatTurn> turns;
   final MicPhase phase;
@@ -24,13 +30,22 @@ class ConversationState {
   /// typing instead of the mic.
   final bool speechOff;
 
-  ConversationState copyWith({List<ChatTurn>? turns, MicPhase? phase, Failure? failure, bool? speechOff}) =>
-      ConversationState(
-        turns: turns ?? this.turns,
-        phase: phase ?? this.phase,
-        failure: failure,
-        speechOff: speechOff ?? this.speechOff,
-      );
+  /// The speech model has loaded (the first time it downloads).
+  final bool micReady;
+
+  ConversationState copyWith({
+    List<ChatTurn>? turns,
+    MicPhase? phase,
+    Failure? failure,
+    bool? speechOff,
+    bool? micReady,
+  }) => ConversationState(
+    turns: turns ?? this.turns,
+    phase: phase ?? this.phase,
+    failure: failure,
+    speechOff: speechOff ?? this.speechOff,
+    micReady: micReady ?? this.micReady,
+  );
 }
 
 final conversationControllerProvider = NotifierProvider.autoDispose
@@ -54,7 +69,9 @@ class ConversationController extends Notifier<ConversationState> {
       tts.stop();
       if (_listening) stt.stop();
     });
-    stt.warmUp().catchError((Object e) => _speechFailed(e));
+    stt.warmUp().then((_) {
+      if (ref.mounted) state = state.copyWith(micReady: true);
+    }, onError: _speechFailed);
     final opening = AiTurn(scenario.opening);
     Future.microtask(() => _speak(opening));
     return ConversationState(turns: [opening], phase: MicPhase.aiSpeaking);

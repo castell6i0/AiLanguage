@@ -74,6 +74,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         )
                       : _MicRow(
                           phase: s.phase,
+                          preparing: !s.micReady,
                           level: ref.watch(speechToTextProvider).level,
                           onMic: () => switch (s.phase) {
                             MicPhase.waitingUser => ctrl.startListening(),
@@ -244,9 +245,18 @@ class _Notice extends StatelessWidget {
 }
 
 class _MicRow extends StatelessWidget {
-  const _MicRow({required this.phase, required this.level, required this.onMic, required this.onKeyboard});
+  const _MicRow({
+    required this.phase,
+    required this.preparing,
+    required this.level,
+    required this.onMic,
+    required this.onKeyboard,
+  });
 
   final MicPhase phase;
+
+  /// The speech model is still loading (first time only).
+  final bool preparing;
   final Stream<double> level;
   final VoidCallback onMic;
   final VoidCallback onKeyboard;
@@ -256,6 +266,7 @@ class _MicRow extends StatelessWidget {
     final c = context.colors;
     final l = context.l10n;
     final hint = switch (phase) {
+      MicPhase.waitingUser || MicPhase.listening when preparing => l.convPreparingMic,
       MicPhase.waitingUser => l.convMicStart,
       MicPhase.listening => l.convMicStop,
       MicPhase.error => l.convRetry,
