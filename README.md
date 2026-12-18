@@ -15,7 +15,7 @@ Khi chưa nối Supabase, app tự chạy ở **chế độ trên máy**: tài k
 
 1. Tạo project trên [supabase.com](https://supabase.com/dashboard).
 2. Vào **SQL Editor**, dán toàn bộ [`supabase/schema.sql`](supabase/schema.sql) rồi bấm Run. File này tạo bảng `profiles`, luật bảo mật (RLS) và bucket ảnh `avatars` riêng tư.
-3. Vào **Authentication → Email Templates**, sửa 2 mẫu để gửi **mã số** thay vì link (app nhập mã ngay trong app):
+3. Vào **Authentication → Email Templates**, sửa 2 mẫu (Supabase chỉ cho sửa khi đã nối SMTP riêng, xem phần Giới hạn bên dưới; chưa có thì tắt *Confirm email* để đăng ký vào thẳng) để gửi **mã số** thay vì link (app nhập mã ngay trong app):
    - *Confirm signup*: thêm dòng `Mã xác nhận của bạn: {{ .Token }}`
    - *Reset password*: thêm dòng `Mã đặt lại mật khẩu: {{ .Token }}`
 4. Vào **Project Settings → API Keys**, chép **Project URL** và **Publishable key**.
@@ -77,7 +77,23 @@ npx wrangler secret put GEMINI_API_KEY
 npx wrangler deploy
 ```
 
-Trước khi deploy, điền `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` và địa chỉ web thật vào `ALLOWED_ORIGINS` trong `worker/wrangler.toml`. **Không** đặt `DEV_SKIP_AUTH` trên Worker thật. Sau đó đổi `AI_WORKER_URL` trong `env/supabase.json` thành địa chỉ `*.workers.dev` mà wrangler in ra.
+Worker của nhóm đã chạy ở `https://ai-language-worker.ailanguage-app.workers.dev`, nối với project Supabase trong `worker/wrangler.toml`. Để dùng nó, `env/supabase.json` cần thêm `"AI_WORKER_URL": "https://ai-language-worker.ailanguage-app.workers.dev"`, rồi chạy app trên cổng 5181:
+
+```powershell
+flutter run -d chrome --web-port 5181 --dart-define-from-file=env/supabase.json
+```
+
+Deploy lại (người có quyền vào tài khoản Cloudflare của nhóm):
+
+```powershell
+cd worker
+npx wrangler login
+npx wrangler deploy
+npx wrangler secret put GEMINI_API_KEY
+npx wrangler secret put SUPABASE_PUBLISHABLE_KEY
+```
+
+Hai secret chỉ cần đặt một lần, deploy lại không mất. Khi có địa chỉ web thật, thêm nó vào `ALLOWED_ORIGINS` trong `worker/wrangler.toml`. **Không** đặt `DEV_SKIP_AUTH` trên Worker thật.
 
 ## Cấu trúc
 

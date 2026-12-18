@@ -3,3 +3,5 @@ GEMINI_API_KEY=paste-your-key-here
 # Local dev only, when there is no Supabase project yet: skip the sign-in check.
 # Never set this on the deployed Worker.
 DEV_SKIP_AUTH=1
+# Only needed to check real sign-in tokens locally (the publishable key from env/supabase.json).
+# SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxx

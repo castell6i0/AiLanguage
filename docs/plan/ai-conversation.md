@@ -200,17 +200,17 @@ web/moonshine_bridge.js                   # nạp MoonshineJS (version ghim), m�
 
 ## 6. Tiêu chí nghiệm thu (checklist)
 
-- [ ] Luân phiên đúng: không bao giờ ghi âm khi AI đang đọc.
-- [ ] Từ sai trong câu của mình bị tô đỏ; chạm vào thì thấy từ đúng + giải thích tiếng Việt.
-- [ ] Câu có lỗi thì AI nói *"So you mean: …?"*, phần sửa tô xanh, và đọc to.
-- [ ] Câu không lỗi thì không có "So you mean".
-- [ ] Mic ở giữa đáy, có đủ hiệu ứng 5 trạng thái; giảm hiệu ứng vẫn dùng được.
-- [ ] Chặn mic hoặc STT lỗi thì vẫn chat được bằng gõ chữ.
-- [ ] Chế độ local (không Supabase, không Worker) vẫn chạy được với Fake.
-- [ ] `grep` cả repo không thấy key Gemini; `sh tool/check_secrets.sh` ra `clean`.
-- [ ] `flutter analyze` 0 lỗi, `flutter test` qua hết.
+- [x] Luân phiên đúng: không bao giờ ghi âm khi AI đang đọc.
+- [x] Từ sai trong câu của mình bị tô đỏ; chạm vào thì thấy từ đúng + giải thích tiếng Việt.
+- [x] Câu có lỗi thì AI nói *"So you mean: …?"*, phần sửa tô xanh, và đọc to.
+- [x] Câu không lỗi thì không có "So you mean".
+- [x] Mic ở giữa đáy, có đủ hiệu ứng 5 trạng thái; giảm hiệu ứng vẫn dùng được (giảm hiệu ứng: kiểm bằng code, chưa thử bằng mắt).
+- [x] Chặn mic hoặc STT lỗi thì vẫn chat được bằng gõ chữ.
+- [x] Chế độ local (không Supabase, không Worker) vẫn chạy được với Fake.
+- [x] `grep` cả repo không thấy key Gemini; `sh tool/check_secrets.sh` ra `clean`.
+- [x] `flutter analyze` 0 lỗi, `flutter test` qua hết.
 
-### Việc người thật phải làm (AI không làm thay)
+### Việc người thật phải làm (AI không làm thay) — xong 2026-12-18
 - Tạo tài khoản **Cloudflare** (Free) và chạy `npx wrangler login`.
 - Lấy **Gemini API key** ở Google AI Studio, rồi tự gõ `npx wrangler secret put GEMINI_API_KEY` (và tự điền `worker/.dev.vars` khi chạy ở máy).
 - Deploy: `npx wrangler deploy`, rồi điền URL Worker vào `env/supabase.json`.
@@ -246,4 +246,6 @@ Thiết kế giao diện cho các mục 3–6: đọc `docs/design/home-space.md
 | 2026-12-18 | Màn hội thoại làm theo kiểu Messenger: bong bóng trái/phải, avatar Uni, ô "Write a message…". Câu nhắc lại (recast) là một bong bóng riêng, trước câu trả lời. | Theo hình mẫu chủ dự án gửi. |
 | 2026-12-18 | Ngoài web: `UnsupportedStt` (app chuyển sang gõ phím) và `SilentTts`. | MoonshineJS và Web Speech chỉ có trên web; Android/iOS để giai đoạn sau. |
 | 2026-12-18 | Gộp `tutor_reply_mapper.dart` vào `worker_conversation_repository.dart` (hàm `parseTutorReply`). | Chỉ vài dòng, một nơi dùng. |
+| 2026-12-18 | Supabase thật: project `AiLanguage` (Free, Asia-Pacific), đã chạy `supabase/schema.sql`. Tắt *Confirm email*: đăng ký vào thẳng. | Supabase giờ chỉ cho sửa mẫu email (gửi mã số) khi đã có SMTP riêng. Quên mật khẩu cần SMTP (Brevo/Resend), chưa làm. |
+| 2026-12-18 | Worker đã deploy: `https://ai-language-worker.ailanguage-app.workers.dev`. `SUPABASE_PUBLISHABLE_KEY` là Worker secret, không nằm trong `wrangler.toml`. | `check_secrets` chặn chuỗi có dạng key; giữ nguyên luật đó thay vì nới ra. |
 | 2026-12-18 | Chạm vào chữ đỏ mở popup bằng `GestureDetector` + `ensureTooltipVisible`. | Tooltip tự mở khi chạm không ăn với chuột trên web. |
