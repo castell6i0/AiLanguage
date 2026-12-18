@@ -83,11 +83,15 @@ void main() {
   ProviderContainer make({ConversationRepository? repo, ScriptedStt? speech}) {
     tts = ScriptedTts();
     stt = speech ?? ScriptedStt();
-    final c = ProviderContainer(overrides: [
-      textToSpeechProvider.overrideWithValue(tts),
-      speechToTextProvider.overrideWithValue(stt),
-      conversationRepositoryProvider.overrideWithValue(repo ?? const FakeConversationRepository(delay: Duration.zero)),
-    ]);
+    final c = ProviderContainer(
+      overrides: [
+        textToSpeechProvider.overrideWithValue(tts),
+        speechToTextProvider.overrideWithValue(stt),
+        conversationRepositoryProvider.overrideWithValue(
+          repo ?? const FakeConversationRepository(delay: Duration.zero),
+        ),
+      ],
+    );
     addTearDown(c.dispose);
     return c;
   }
@@ -119,7 +123,10 @@ void main() {
 
     unawaited(ctrl.stopListening());
     await pumpEventQueue();
-    expect(phases, containsAllInOrder([MicPhase.listening, MicPhase.transcribing, MicPhase.thinking, MicPhase.aiSpeaking]));
+    expect(
+      phases,
+      containsAllInOrder([MicPhase.listening, MicPhase.transcribing, MicPhase.thinking, MicPhase.aiSpeaking]),
+    );
 
     final turns = c.read(provider).turns;
     final me = turns[1] as UserTurn;

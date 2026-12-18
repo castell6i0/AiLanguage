@@ -6,9 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 Widget _wrap(Widget child) => MaterialApp(
-      theme: ThemeData(extensions: const [AppColors.light]),
-      home: Scaffold(body: Center(child: child)),
-    );
+  theme: ThemeData(extensions: const [AppColors.light]),
+  home: Scaffold(body: Center(child: child)),
+);
 
 const _wants = Correction(wrong: 'wants', fix: 'want', noteVi: 'Chủ ngữ I đi với động từ nguyên mẫu: I want.');
 
@@ -53,7 +53,9 @@ void main() {
   });
 
   testWidgets('the recast shows the fixed words in green', (tester) async {
-    await tester.pumpWidget(_wrap(const RecastText(recast: 'So you mean: "I want a hot chocolate"?', fixedWords: ['want'])));
+    await tester.pumpWidget(
+      _wrap(const RecastText(recast: 'So you mean: "I want a hot chocolate"?', fixedWords: ['want'])),
+    );
     final rich = tester.widget<RichText>(find.byType(RichText));
     final green = <String>[];
     rich.text.visitChildren((span) {
