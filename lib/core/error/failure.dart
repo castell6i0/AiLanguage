@@ -47,3 +47,19 @@ final class DataFailure extends Failure {
 final class UnexpectedFailure extends Failure {
   const UnexpectedFailure([super.debugMessage]);
 }
+
+enum AiErrorCode { quota, unauthorized, badResponse }
+
+final class AiFailure extends Failure {
+  const AiFailure(this.code, [super.debugMessage]);
+
+  final AiErrorCode code;
+}
+
+enum SpeechError { micDenied, unsupported, modelLoad }
+
+final class SpeechFailure extends Failure {
+  const SpeechFailure(this.error, [super.debugMessage]);
+
+  final SpeechError error;
+}

@@ -1,0 +1,146 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/error/failure.dart';
+import '../domain/entities/chat_turn.dart';
+import '../domain/entities/scenario.dart';
+import 'conversation_providers.dart';
+import 'mic_phase.dart';
+
+@immutable
+class ConversationState {
+  const ConversationState({required this.turns, required this.phase, this.failure, this.speechOff = false});
+
+  final List<ChatTurn> turns;
+  final MicPhase phase;
+
+  /// Why the last step failed: an AI error ([MicPhase.error]) or a speech
+  /// error (shown as a notice while typing).
+  final Failure? failure;
+
+  /// Speech can't work here (no support, mic blocked): the screen offers
+  /// typing instead of the mic.
+  final bool speechOff;
+
+  ConversationState copyWith({List<ChatTurn>? turns, MicPhase? phase, Failure? failure, bool? speechOff}) =>
+      ConversationState(
+        turns: turns ?? this.turns,
+        phase: phase ?? this.phase,
+        failure: failure,
+        speechOff: speechOff ?? this.speechOff,
+      );
+}
+
+final conversationControllerProvider =
+    NotifierProvider.autoDispose.family<ConversationController, ConversationState, Scenario>(ConversationController.new);
+
+class ConversationController extends Notifier<ConversationState> {
+  ConversationController(this.scenario);
+
+  final Scenario scenario;
+
+  // Kept apart from `state`, which can't be read on dispose.
+  var _listening = false;
+
+  @override
+  ConversationState build() {
+    final tts = ref.watch(textToSpeechProvider);
+    final stt = ref.watch(speechToTextProvider);
+    final silence = stt.silence.listen((_) => stopListening());
+    ref.onDispose(() {
+      silence.cancel();
+      tts.stop();
+      if (_listening) stt.stop();
+    });
+    stt.warmUp().catchError((Object e) => _speechFailed(e));
+    final opening = AiTurn(scenario.opening);
+    Future.microtask(() => _speak(opening));
+    return ConversationState(turns: [opening], phase: MicPhase.aiSpeaking);
+  }
+
+  Future<void> startListening() async {
+    if (state.phase != MicPhase.waitingUser || state.speechOff) return;
+    state = state.copyWith(phase: MicPhase.listening);
+    try {
+      _listening = true;
+      await ref.read(speechToTextProvider).start();
+    } catch (e) {
+      _listening = false;
+      _speechFailed(e);
+    }
+  }
+
+  Future<void> stopListening() async {
+    if (state.phase != MicPhase.listening) return;
+    state = state.copyWith(phase: MicPhase.transcribing);
+    _listening = false;
+    try {
+      final text = await ref.read(speechToTextProvider).stop();
+      if (!ref.mounted) return;
+      if (text.trim().isEmpty) {
+        state = state.copyWith(phase: MicPhase.waitingUser);
+      } else {
+        await send(text);
+      }
+    } catch (e) {
+      _speechFailed(e);
+    }
+  }
+
+  /// Sends what the learner said or typed.
+  Future<void> send(String text) async {
+    final said = text.trim();
+    final phase = state.phase;
+    if (said.isEmpty || (phase != MicPhase.waitingUser && phase != MicPhase.transcribing)) return;
+    state = state.copyWith(turns: [...state.turns, UserTurn(said)], phase: MicPhase.thinking);
+    await _ask();
+  }
+
+  Future<void> retry() async {
+    if (state.phase != MicPhase.error) return;
+    state = state.copyWith(phase: MicPhase.thinking);
+    await _ask();
+  }
+
+  /// Ends the talk: Uni stops speaking.
+  Future<void> end() => ref.read(textToSpeechProvider).stop();
+
+  Future<void> _ask() async {
+    final result = await ref.read(sendUserTurnProvider)((scenario: scenario, history: state.turns));
+    if (!ref.mounted) return;
+    await result.fold(
+      (failure) async => state = state.copyWith(phase: MicPhase.error, failure: failure),
+      (reply) {
+        final turns = [...state.turns];
+        turns.last = UserTurn(turns.last.text, corrections: reply.corrections);
+        state = state.copyWith(turns: turns);
+        return _speak(AiTurn(
+          reply.reply,
+          recast: reply.recast,
+          fixedWords: [for (final c in reply.corrections) c.fix],
+        ));
+      },
+    );
+  }
+
+  Future<void> _speak(AiTurn turn) async {
+    if (!ref.mounted) return;
+    final turns = state.turns.lastOrNull == turn ? state.turns : [...state.turns, turn];
+    state = state.copyWith(turns: turns, phase: MicPhase.aiSpeaking);
+    await ref.read(textToSpeechProvider).speak(turn.spoken);
+    if (!ref.mounted) return;
+    state = state.copyWith(phase: MicPhase.waitingUser);
+  }
+
+  void _speechFailed(Object e) {
+    if (!ref.mounted) return;
+    debugPrint('speech: $e');
+    final failure = e is Failure ? e : SpeechFailure(SpeechError.unsupported, e.toString());
+    final phase = state.phase == MicPhase.listening || state.phase == MicPhase.transcribing
+        ? MicPhase.waitingUser
+        : state.phase;
+    state = state.copyWith(phase: phase, failure: failure, speechOff: true);
+  }
+}

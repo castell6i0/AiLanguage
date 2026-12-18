@@ -399,4 +399,72 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helloContinue => 'Go to Home';
+
+  @override
+  String get errAiQuota => 'Uni is a bit tired. Try again in a few seconds';
+
+  @override
+  String get errAiUnauthorized => 'Please sign in again to talk with Uni';
+
+  @override
+  String get errAiBadResponse => 'Uni got confused. Try again';
+
+  @override
+  String get errMicDenied => 'The mic is blocked, so you can type instead';
+
+  @override
+  String get errSpeechUnsupported =>
+      'Speaking isn\'t available here yet, so you can type instead';
+
+  @override
+  String get errSpeechModel =>
+      'The mic couldn\'t get ready, so you can type instead';
+
+  @override
+  String get convPickTitle => 'Talk with Uni';
+
+  @override
+  String get convPickSubtitle => 'Pick a situation to practise speaking';
+
+  @override
+  String get convEnd => 'End';
+
+  @override
+  String get convStatusOnline => 'Active now';
+
+  @override
+  String get convStatusSpeaking => 'Speaking…';
+
+  @override
+  String get convStatusThinking => 'Thinking…';
+
+  @override
+  String get convStatusListening => 'Listening…';
+
+  @override
+  String get convMicStart => 'Tap to speak';
+
+  @override
+  String get convMicStop => 'Tap to stop';
+
+  @override
+  String get convMicLocked => 'Wait for Uni';
+
+  @override
+  String get convPreparingMic => 'Getting the mic ready…';
+
+  @override
+  String get convTypeHint => 'Write a message…';
+
+  @override
+  String get convSend => 'Send';
+
+  @override
+  String get convUseKeyboard => 'Type instead';
+
+  @override
+  String get convUseMic => 'Speak instead';
+
+  @override
+  String get convRetry => 'Try again';
 }

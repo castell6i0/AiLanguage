@@ -392,4 +392,70 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get helloContinue => 'Vào trang chủ';
+
+  @override
+  String get errAiQuota => 'Uni hơi mệt, thử lại sau ít giây nhé';
+
+  @override
+  String get errAiUnauthorized => 'Bạn đăng nhập lại để nói chuyện với Uni nhé';
+
+  @override
+  String get errAiBadResponse => 'Uni bị rối một chút, thử lại nhé';
+
+  @override
+  String get errMicDenied => 'Mic đang bị chặn, bạn gõ chữ nhé';
+
+  @override
+  String get errSpeechUnsupported => 'Ở đây chưa nói được, bạn gõ chữ nhé';
+
+  @override
+  String get errSpeechModel => 'Chưa chuẩn bị được mic, bạn gõ chữ nhé';
+
+  @override
+  String get convPickTitle => 'Trò chuyện cùng Uni';
+
+  @override
+  String get convPickSubtitle => 'Chọn một tình huống để luyện nói';
+
+  @override
+  String get convEnd => 'Kết thúc';
+
+  @override
+  String get convStatusOnline => 'Đang hoạt động';
+
+  @override
+  String get convStatusSpeaking => 'Đang nói…';
+
+  @override
+  String get convStatusThinking => 'Đang nghĩ…';
+
+  @override
+  String get convStatusListening => 'Đang nghe…';
+
+  @override
+  String get convMicStart => 'Bấm để nói';
+
+  @override
+  String get convMicStop => 'Bấm để dừng';
+
+  @override
+  String get convMicLocked => 'Chờ Uni nói xong';
+
+  @override
+  String get convPreparingMic => 'Đang chuẩn bị mic…';
+
+  @override
+  String get convTypeHint => 'Nhập tin nhắn…';
+
+  @override
+  String get convSend => 'Gửi';
+
+  @override
+  String get convUseKeyboard => 'Gõ chữ';
+
+  @override
+  String get convUseMic => 'Nói bằng mic';
+
+  @override
+  String get convRetry => 'Thử lại';
 }

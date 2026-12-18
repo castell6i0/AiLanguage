@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -811,6 +808,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Go to Home'**
   String get helloContinue;
+
+  /// No description provided for @errAiQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'Uni is a bit tired. Try again in a few seconds'**
+  String get errAiQuota;
+
+  /// No description provided for @errAiUnauthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in again to talk with Uni'**
+  String get errAiUnauthorized;
+
+  /// No description provided for @errAiBadResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Uni got confused. Try again'**
+  String get errAiBadResponse;
+
+  /// No description provided for @errMicDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'The mic is blocked, so you can type instead'**
+  String get errMicDenied;
+
+  /// No description provided for @errSpeechUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaking isn\'t available here yet, so you can type instead'**
+  String get errSpeechUnsupported;
+
+  /// No description provided for @errSpeechModel.
+  ///
+  /// In en, this message translates to:
+  /// **'The mic couldn\'t get ready, so you can type instead'**
+  String get errSpeechModel;
+
+  /// No description provided for @convPickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk with Uni'**
+  String get convPickTitle;
+
+  /// No description provided for @convPickSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a situation to practise speaking'**
+  String get convPickSubtitle;
+
+  /// No description provided for @convEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get convEnd;
+
+  /// No description provided for @convStatusOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Active now'**
+  String get convStatusOnline;
+
+  /// No description provided for @convStatusSpeaking.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaking…'**
+  String get convStatusSpeaking;
+
+  /// No description provided for @convStatusThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking…'**
+  String get convStatusThinking;
+
+  /// No description provided for @convStatusListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening…'**
+  String get convStatusListening;
+
+  /// No description provided for @convMicStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to speak'**
+  String get convMicStart;
+
+  /// No description provided for @convMicStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to stop'**
+  String get convMicStop;
+
+  /// No description provided for @convMicLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for Uni'**
+  String get convMicLocked;
+
+  /// No description provided for @convPreparingMic.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting the mic ready…'**
+  String get convPreparingMic;
+
+  /// No description provided for @convTypeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a message…'**
+  String get convTypeHint;
+
+  /// No description provided for @convSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get convSend;
+
+  /// No description provided for @convUseKeyboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Type instead'**
+  String get convUseKeyboard;
+
+  /// No description provided for @convUseMic.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak instead'**
+  String get convUseMic;
+
+  /// No description provided for @convRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get convRetry;
 }
 
 class _AppLocalizationsDelegate

@@ -25,5 +25,11 @@ extension FailureMessage on AppLocalizations {
         CloudRequiredFailure() => errCloudRequired,
         DataFailure() => errData,
         UnexpectedFailure() => errUnknown,
+        AiFailure(code: AiErrorCode.quota) => errAiQuota,
+        AiFailure(code: AiErrorCode.unauthorized) => errAiUnauthorized,
+        AiFailure(code: AiErrorCode.badResponse) => errAiBadResponse,
+        SpeechFailure(error: SpeechError.micDenied) => errMicDenied,
+        SpeechFailure(error: SpeechError.unsupported) => errSpeechUnsupported,
+        SpeechFailure(error: SpeechError.modelLoad) => errSpeechModel,
       };
 }
