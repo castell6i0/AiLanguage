@@ -12,6 +12,9 @@ import '../features/auth/presentation/screens/sign_up_screen.dart';
 import '../features/auth/presentation/screens/splash_screen.dart';
 import '../features/auth/presentation/screens/verify_email_screen.dart';
 import '../features/auth/presentation/screens/welcome_screen.dart';
+import '../features/conversation/domain/entities/scenario.dart';
+import '../features/conversation/presentation/screens/chat_screen.dart';
+import '../features/conversation/presentation/screens/scenario_picker_screen.dart';
 import '../features/home/presentation/coming_soon_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/home/presentation/home_shell.dart';
@@ -120,6 +123,16 @@ final routerProvider = Provider<GoRouter>((ref) {
                     _star(
                       'soon/:feature',
                       (state) => ComingSoonScreen(feature: LearningFeature.fromId(state.pathParameters['feature'])),
+                      parent: root,
+                    ),
+                  ])
+                else if (tab == HomeTab.conversation)
+                  _tab(tab.location, (_) => const ScenarioPickerScreen(), routes: [
+                    _star(
+                      'chat/:scenario',
+                      (state) => ChatScreen(
+                        scenario: Scenario.fromId(state.pathParameters['scenario']) ?? Scenario.freeTalk,
+                      ),
                       parent: root,
                     ),
                   ])

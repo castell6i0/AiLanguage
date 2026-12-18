@@ -32,7 +32,7 @@ class SendUserTurn extends UseCase<TutorReply, SendUserTurnParams> {
   }
 
   static ChatTurn _clip(ChatTurn t) => switch (t) {
-        AiTurn() => AiTurn(t.text.substring(0, maxChars)),
-        UserTurn() => UserTurn(t.text.substring(0, maxChars)),
-      };
+    AiTurn() => AiTurn(t.text.substring(0, maxChars)),
+    UserTurn() => UserTurn(t.text.substring(0, maxChars)),
+  };
 }

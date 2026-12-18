@@ -33,8 +33,8 @@ class ConversationState {
       );
 }
 
-final conversationControllerProvider =
-    NotifierProvider.autoDispose.family<ConversationController, ConversationState, Scenario>(ConversationController.new);
+final conversationControllerProvider = NotifierProvider.autoDispose
+    .family<ConversationController, ConversationState, Scenario>(ConversationController.new);
 
 class ConversationController extends Notifier<ConversationState> {
   ConversationController(this.scenario);
@@ -110,19 +110,12 @@ class ConversationController extends Notifier<ConversationState> {
   Future<void> _ask() async {
     final result = await ref.read(sendUserTurnProvider)((scenario: scenario, history: state.turns));
     if (!ref.mounted) return;
-    await result.fold(
-      (failure) async => state = state.copyWith(phase: MicPhase.error, failure: failure),
-      (reply) {
-        final turns = [...state.turns];
-        turns.last = UserTurn(turns.last.text, corrections: reply.corrections);
-        state = state.copyWith(turns: turns);
-        return _speak(AiTurn(
-          reply.reply,
-          recast: reply.recast,
-          fixedWords: [for (final c in reply.corrections) c.fix],
-        ));
-      },
-    );
+    await result.fold((failure) async => state = state.copyWith(phase: MicPhase.error, failure: failure), (reply) {
+      final turns = [...state.turns];
+      turns.last = UserTurn(turns.last.text, corrections: reply.corrections);
+      state = state.copyWith(turns: turns);
+      return _speak(AiTurn(reply.reply, recast: reply.recast, fixedWords: [for (final c in reply.corrections) c.fix]));
+    });
   }
 
   Future<void> _speak(AiTurn turn) async {

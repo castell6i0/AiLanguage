@@ -17,4 +17,7 @@ abstract final class AppRoutes {
 
   /// A learning section shown as a tab of the bottom bar.
   static String learn(String feature) => '/learn/$feature';
+
+  /// A chat with Uni in one situation, full screen over the tab bar.
+  static String conversationChat(String scenario) => '/learn/conversation/chat/$scenario';
 }

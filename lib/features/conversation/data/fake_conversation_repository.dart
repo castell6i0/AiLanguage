@@ -13,32 +13,62 @@ class FakeConversationRepository implements ConversationRepository {
   final Duration delay;
 
   static final _rules = <(RegExp, String Function(Match), String)>[
-    (RegExp(r'\b(I|you|we|they) (wants|likes|goes|has|needs|loves|plays)\b', caseSensitive: false),
-        (m) => '${m[1]} ${_base(m[2]!)}', 'Chủ ngữ I/you/we/they đi với động từ nguyên mẫu, không thêm -s.'),
-    (RegExp(r'\b(he|she|it) (want|like|go|have|need|love|play)\b', caseSensitive: false),
-        (m) => '${m[1]} ${_third(m[2]!)}', 'Chủ ngữ he/she/it thì động từ thêm -s/-es.'),
+    (
+      RegExp(r'\b(I|you|we|they) (wants|likes|goes|has|needs|loves|plays)\b', caseSensitive: false),
+      (m) => '${m[1]} ${_base(m[2]!)}',
+      'Chủ ngữ I/you/we/they đi với động từ nguyên mẫu, không thêm -s.',
+    ),
+    (
+      RegExp(r'\b(he|she|it) (want|like|go|have|need|love|play)\b', caseSensitive: false),
+      (m) => '${m[1]} ${_third(m[2]!)}',
+      'Chủ ngữ he/she/it thì động từ thêm -s/-es.',
+    ),
     (RegExp(r'\bI is\b', caseSensitive: false), (m) => 'I am', 'Với I phải dùng "am": I am.'),
-    (RegExp(r'\b(he|she|it) are\b', caseSensitive: false), (m) => '${m[1]} is', 'He/she/it đi với "is", không phải "are".'),
-    (RegExp(r'\ba ([aeiou]\w*)', caseSensitive: false), (m) => 'an ${m[1]}', 'Trước từ bắt đầu bằng nguyên âm dùng "an".'),
-    (RegExp(r'\bmore (better|bigger|faster)\b', caseSensitive: false), (m) => m[1]!, '"better" đã là so sánh hơn, bỏ "more".'),
+    (
+      RegExp(r'\b(he|she|it) are\b', caseSensitive: false),
+      (m) => '${m[1]} is',
+      'He/she/it đi với "is", không phải "are".',
+    ),
+    (
+      RegExp(r'\ba ([aeiou]\w*)', caseSensitive: false),
+      (m) => 'an ${m[1]}',
+      'Trước từ bắt đầu bằng nguyên âm dùng "an".',
+    ),
+    (
+      RegExp(r'\bmore (better|bigger|faster)\b', caseSensitive: false),
+      (m) => m[1]!,
+      '"better" đã là so sánh hơn, bỏ "more".',
+    ),
   ];
 
   static String _base(String v) => switch (v.toLowerCase()) {
-        'goes' => 'go',
-        'has' => 'have',
-        _ => v.substring(0, v.length - 1),
-      };
+    'goes' => 'go',
+    'has' => 'have',
+    _ => v.substring(0, v.length - 1),
+  };
 
   static String _third(String v) => switch (v.toLowerCase()) {
-        'go' => 'goes',
-        'have' => 'has',
-        _ => '${v}s',
-      };
+    'go' => 'goes',
+    'have' => 'has',
+    _ => '${v}s',
+  };
 
   static const _questions = {
-    Scenario.selfIntro: ['How old are you?', 'What do you like about your hometown?', 'Do you have any brothers or sisters?'],
-    Scenario.orderingCoffee: ['Would you like it hot or iced?', 'What size would you like?', 'Anything to eat with that?'],
-    Scenario.schoolDay: ['Who is your best friend at school?', 'What did you have for lunch?', 'Do you have a lot of homework?'],
+    Scenario.selfIntro: [
+      'How old are you?',
+      'What do you like about your hometown?',
+      'Do you have any brothers or sisters?',
+    ],
+    Scenario.orderingCoffee: [
+      'Would you like it hot or iced?',
+      'What size would you like?',
+      'Anything to eat with that?',
+    ],
+    Scenario.schoolDay: [
+      'Who is your best friend at school?',
+      'What did you have for lunch?',
+      'Do you have a lot of homework?',
+    ],
     Scenario.hobbies: ['How often do you do that?', 'Who taught you?', 'What else do you enjoy?'],
     Scenario.freeTalk: ['Tell me more!', 'Why do you think so?', 'What happened next?'],
   };
@@ -58,11 +88,13 @@ class FakeConversationRepository implements ConversationRepository {
     final asked = history.whereType<UserTurn>().length;
     final questions = _questions[scenario]!;
     final question = questions[(asked - 1) % questions.length];
-    return Ok(TutorReply(
-      corrections: corrections,
-      corrected: corrected,
-      recast: corrections.isEmpty ? null : 'So you mean: "$corrected"?',
-      reply: corrections.isEmpty ? 'Nice! $question' : 'Got it! $question',
-    ));
+    return Ok(
+      TutorReply(
+        corrections: corrections,
+        corrected: corrected,
+        recast: corrections.isEmpty ? null : 'So you mean: "$corrected"?',
+        reply: corrections.isEmpty ? 'Nice! $question' : 'Got it! $question',
+      ),
+    );
   }
 }

@@ -1,8 +1,16 @@
 /// A practice situation. Titles and openings are learning content, so they
 /// stay in English and do not go through l10n.
 enum Scenario {
-  selfIntro('self_intro', 'Introduce yourself', "Hi, I'm Uni! Nice to meet you. What's your name, and where are you from?"),
-  orderingCoffee('ordering_coffee', 'Order a drink', 'Hi there, welcome to Star Café! What would you like to drink today?'),
+  selfIntro(
+    'self_intro',
+    'Introduce yourself',
+    "Hi, I'm Uni! Nice to meet you. What's your name, and where are you from?",
+  ),
+  orderingCoffee(
+    'ordering_coffee',
+    'Order a drink',
+    'Hi there, welcome to Star Café! What would you like to drink today?',
+  ),
   schoolDay('school_day', 'A day at school', 'Hey! How was school today? What was your favourite class?'),
   hobbies('hobbies', 'Hobbies', 'What do you like to do in your free time?'),
   freeTalk('free_talk', 'Free talk', "Hi! I'm Uni. What would you like to talk about today?");
