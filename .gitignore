@@ -58,3 +58,8 @@ functions/.dev.vars
 # Supabase client config (publishable key is public, but keep per-developer config out of git)
 env/*.json
 !env/*.example.json
+
+# Cloudflare Worker: local secrets and build output
+worker/.dev.vars
+worker/node_modules/
+worker/.wrangler/

@@ -1,0 +1,5 @@
+# Copy to worker/.dev.vars (git-ignored) for `npm run dev`. Never commit the real file.
+GEMINI_API_KEY=paste-your-key-here
+# Local dev only, when there is no Supabase project yet: skip the sign-in check.
+# Never set this on the deployed Worker.
+DEV_SKIP_AUTH=1

@@ -1,0 +1,11 @@
+name = "ai-language-worker"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+# Not secrets: the Supabase URL and publishable key are public by design.
+# The Gemini key is a secret: `npx wrangler secret put GEMINI_API_KEY` (and worker/.dev.vars for local dev).
+[vars]
+SUPABASE_URL = ""
+SUPABASE_PUBLISHABLE_KEY = ""
+ALLOWED_ORIGINS = "http://localhost:5180,http://127.0.0.1:5180,http://localhost:5181,http://127.0.0.1:5181"
+GEMINI_MODEL = "gemini-3.5-flash-lite"

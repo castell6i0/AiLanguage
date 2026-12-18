@@ -6,9 +6,9 @@ files=$(git diff --cached --name-only --diff-filter=ACM 2>/dev/null)
 bad=0
 for f in $files; do
   case "$f" in
-    env/*.example.json) ;;
+    env/*.example.json|*.dev.vars.example) ;;
     tool/check_secrets.sh) continue ;;
-    env/*|*.env|.env*|*.keystore|*.jks|key.properties|*google-services.json|*GoogleService-Info.plist)
+    env/*|*.env|.env*|*.dev.vars|*.keystore|*.jks|key.properties|*google-services.json|*GoogleService-Info.plist)
       echo "Blocked file: $f"; bad=1; continue ;;
   esac
   [ -f "$f" ] || continue
