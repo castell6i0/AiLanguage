@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../../../core/error/failure.dart';
@@ -40,6 +41,7 @@ class WorkerConversationRepository implements ConversationRepository {
             }),
           )
           .timeout(const Duration(seconds: 30));
+      if (res.statusCode != 200) debugPrint('worker ${res.statusCode}: ${res.body}');
       return switch (res.statusCode) {
         200 => Ok(parseTutorReply(utf8.decode(res.bodyBytes))),
         401 => const Err(AiFailure(AiErrorCode.unauthorized)),

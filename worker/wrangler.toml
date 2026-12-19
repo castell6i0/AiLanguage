@@ -2,6 +2,13 @@ name = "ai-language-worker"
 main = "src/index.ts"
 compatibility_date = "2026-12-01"
 
+# Gemini refuses some Cloudflare locations (e.g. Hong Kong): run near a Google US region instead.
+[placement]
+region = "gcp:us-central1"
+
+[observability.logs]
+enabled = true
+
 # The Supabase URL is public.
 # Set as Worker secrets, not here (check_secrets blocks key-shaped strings):
 #   npx wrangler secret put GEMINI_API_KEY

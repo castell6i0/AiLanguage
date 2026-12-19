@@ -85,7 +85,7 @@ Worker của nhóm đã chạy ở `https://ai-language-worker.ailanguage-app.wo
 flutter run -d chrome --web-port 5181 --dart-define-from-file=env/supabase.json
 ```
 
-Deploy lại (người có quyền vào tài khoản Cloudflare của nhóm):
+Deploy lại (người có quyền vào tài khoản Cloudflare của nhóm). Lúc `wrangler login`, ở trang cấp quyền phải tick tài khoản của nhóm, không thì `deploy`/`tail` báo Authentication error. Log lỗi của Worker xem ở Cloudflare dashboard > ai-language-worker > Observability.
 
 ```powershell
 cd worker
