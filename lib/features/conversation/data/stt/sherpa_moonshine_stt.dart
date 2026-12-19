@@ -1,6 +1,7 @@
 // Speech to text on Android: Silero VAD finds the learner's voice, Moonshine (sherpa-onnx) transcribes it on the device.
 import 'dart:async';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:math';
 import 'dart:typed_data';
 
@@ -13,7 +14,7 @@ import '../../domain/services/speech_to_text_service.dart';
 import '../model_files.dart';
 import 'unsupported_stt.dart';
 
-typedef _Models = ({sherpa.OfflineRecognizer recognizer, sherpa.VoiceActivityDetector vad});
+typedef _Models = ({SendPort decoder, sherpa.VoiceActivityDetector vad});
 
 class SherpaMoonshineStt implements SpeechToTextService {
   static const _rate = 16000;
@@ -70,14 +71,14 @@ class SherpaMoonshineStt implements SpeechToTextService {
     }
     // Moonshine invents words like "You" from silence, so it only gets what Silero heard as a voice.
     if (speech.isEmpty) return '';
-    final recognizer = (await _load()).recognizer;
-    final stream = recognizer.createStream();
+    final reply = ReceivePort();
     try {
-      stream.acceptWaveform(samples: Float32List.fromList([for (final s in speech) ...s]), sampleRate: _rate);
-      recognizer.decode(stream);
-      return recognizer.getResult(stream).text.trim();
+      (await _load()).decoder.send((TransferableTypedData.fromList(speech), reply.sendPort));
+      final text = await reply.first.timeout(const Duration(seconds: 20));
+      if (text is! String) throw SpeechFailure(SpeechError.modelLoad, '$text');
+      return text;
     } finally {
-      stream.free();
+      reply.close();
     }
   }
 
@@ -134,7 +135,18 @@ class SherpaMoonshineStt implements SpeechToTextService {
       ),
       bufferSizeInSeconds: 60,
     );
-    final recognizer = await sherpa.OfflineRecognizer.createAsync(
+    final ready = ReceivePort();
+    await Isolate.spawn(_serve, (ready.sendPort, dir), onError: ready.sendPort);
+    final decoder = await ready.first;
+    if (decoder is! SendPort) throw StateError('stt worker: $decoder');
+    return (decoder: decoder, vad: vad);
+  }
+
+  // Decoding a long answer takes a while; on its own isolate the UI keeps animating meanwhile.
+  static void _serve((SendPort, String) args) {
+    final (out, dir) = args;
+    sherpa.initBindings();
+    final recognizer = sherpa.OfflineRecognizer(
       sherpa.OfflineRecognizerConfig(
         model: sherpa.OfflineModelConfig(
           moonshine: sherpa.OfflineMoonshineModelConfig(
@@ -147,7 +159,21 @@ class SherpaMoonshineStt implements SpeechToTextService {
         ),
       ),
     );
-    return (recognizer: recognizer, vad: vad);
+    final inbox = ReceivePort();
+    out.send(inbox.sendPort);
+    inbox.listen((m) {
+      final (audio, reply) = m as (TransferableTypedData, SendPort);
+      final stream = recognizer.createStream();
+      try {
+        stream.acceptWaveform(samples: audio.materialize().asFloat32List(), sampleRate: _rate);
+        recognizer.decode(stream);
+        reply.send(recognizer.getResult(stream).text.trim());
+      } catch (e) {
+        reply.send(['$e']);
+      } finally {
+        stream.free();
+      }
+    });
   }
 }
 
