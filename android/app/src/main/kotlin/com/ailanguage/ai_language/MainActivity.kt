@@ -4,6 +4,7 @@ package com.ailanguage.ai_language
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
+import android.os.Process
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -68,20 +69,24 @@ class MainActivity : FlutterActivity() {
                     .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
                     .build()
             )
+            .setBufferSizeInBytes(rate * 4 / 2)
             .setTransferMode(AudioTrack.MODE_STREAM)
             .build()
         track = t
         thread {
+            Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO)
             val err = runCatching {
                 t.play()
+                // The track starts only once its buffer is full, so silence follows the sentence to fill it.
+                val padded = samples + FloatArray(t.bufferSizeInFrames)
                 var written = 0
-                while (written < samples.size && track === t) {
-                    val n = t.write(samples, written, samples.size - written, AudioTrack.WRITE_NON_BLOCKING)
-                    if (n < 0) break
+                while (written < padded.size && track === t) {
+                    val n = t.write(padded, written, padded.size - written, AudioTrack.WRITE_BLOCKING)
+                    if (n <= 0) break
                     written += n
-                    if (n == 0) Thread.sleep(10)
                 }
-                while (track === t && t.playbackHeadPosition < written) Thread.sleep(10)
+                val end = minOf(written, samples.size)
+                while (track === t && t.playbackHeadPosition < end) Thread.sleep(10)
             }.exceptionOrNull()
             finish(t)
             runOnUiThread { if (err == null) result.success(null) else result.error("pcm", err.toString(), null) }

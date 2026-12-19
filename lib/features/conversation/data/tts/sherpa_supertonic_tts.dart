@@ -2,6 +2,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:isolate';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -29,7 +30,7 @@ class SherpaSupertonicTts implements TextToSpeechService {
     final parts = sentencesOf(text);
     if (parts.isEmpty) return;
     final turn = ++_turn;
-    final speaker = switch (_voice()) { UniVoice.male => 9, UniVoice.female => 4 };
+    final speaker = switch (_voice()) { UniVoice.male => 9, UniVoice.female => 1 };
     var spoken = 0;
     Future<(Float32List, int)>? next;
     try {
@@ -67,6 +68,21 @@ class SherpaSupertonicTts implements TextToSpeechService {
   static List<String> sentencesOf(String text) => [
     for (final s in text.split(RegExp(r'(?<=[.!?])\s+'))) if (s.trim().isNotEmpty) s.trim(),
   ];
+
+  /// Supertonic speaks at about -28 dBFS: raise each sentence until its peak is 0.9, at most x8 so near-silence stays quiet.
+  @visibleForTesting
+  static Float32List louder(Float32List samples) {
+    var peak = 0.0;
+    for (final v in samples) {
+      peak = max(peak, v.abs());
+    }
+    if (peak == 0) return samples;
+    final gain = min(0.9 / peak, 8.0);
+    for (var i = 0; i < samples.length; i++) {
+      samples[i] *= gain;
+    }
+    return samples;
+  }
 
   static Future<(Float32List, int)> _say(SendPort worker, String text, int speaker) async {
     final reply = ReceivePort();
@@ -118,7 +134,7 @@ class SherpaSupertonicTts implements TextToSpeechService {
           text: text,
           config: sherpa.OfflineTtsGenerationConfig(sid: speaker, numSteps: 5, extra: const {'lang': 'en'}),
         );
-        reply.send((TransferableTypedData.fromList([a.samples]), a.sampleRate));
+        reply.send((TransferableTypedData.fromList([louder(a.samples)]), a.sampleRate));
       } catch (e) {
         reply.send('$e');
       }
