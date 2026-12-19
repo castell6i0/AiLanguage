@@ -97,7 +97,7 @@ class ConversationController extends Notifier<ConversationState> {
       final text = await ref.read(speechToTextProvider).stop();
       if (!ref.mounted) return;
       if (text.trim().isEmpty) {
-        state = state.copyWith(phase: MicPhase.waitingUser);
+        state = state.copyWith(phase: MicPhase.waitingUser, failure: const SpeechFailure(SpeechError.notHeard));
       } else {
         await send(text);
       }

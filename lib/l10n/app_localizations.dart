@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
@@ -78,7 +78,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -86,7 +87,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -587,6 +590,24 @@ abstract class AppLocalizations {
   /// **'English'**
   String get languageEn;
 
+  /// No description provided for @settingsVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Uni\'s voice'**
+  String get settingsVoice;
+
+  /// No description provided for @voiceMale.
+  ///
+  /// In en, this message translates to:
+  /// **'Male'**
+  String get voiceMale;
+
+  /// No description provided for @voiceFemale.
+  ///
+  /// In en, this message translates to:
+  /// **'Female'**
+  String get voiceFemale;
+
   /// No description provided for @settingsAccount.
   ///
   /// In en, this message translates to:
@@ -844,6 +865,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The mic couldn\'t get ready, so you can type instead'**
   String get errSpeechModel;
+
+  /// No description provided for @errSpeechNotHeard.
+  ///
+  /// In en, this message translates to:
+  /// **'Uni didn\'t catch that. Tap the mic and try again'**
+  String get errSpeechNotHeard;
 
   /// No description provided for @convPickTitle.
   ///

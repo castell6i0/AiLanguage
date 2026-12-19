@@ -1,7 +1,7 @@
 import '../../../../core/error/failure.dart';
 import '../../domain/services/speech_to_text_service.dart';
 
-/// Platforms without speech input yet (Android comes later): the chat
+/// Platforms without speech input yet (not web, not Android): the chat
 /// switches to typing.
 class UnsupportedStt implements SpeechToTextService {
   const UnsupportedStt();
@@ -23,5 +23,3 @@ class UnsupportedStt implements SpeechToTextService {
   @override
   Stream<void> get silence => const Stream.empty();
 }
-
-SpeechToTextService createPlatformStt() => const UnsupportedStt();

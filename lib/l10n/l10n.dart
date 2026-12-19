@@ -31,5 +31,6 @@ extension FailureMessage on AppLocalizations {
         SpeechFailure(error: SpeechError.micDenied) => errMicDenied,
         SpeechFailure(error: SpeechError.unsupported) => errSpeechUnsupported,
         SpeechFailure(error: SpeechError.modelLoad) => errSpeechModel,
+        SpeechFailure(error: SpeechError.notHeard) => errSpeechNotHeard,
       };
 }

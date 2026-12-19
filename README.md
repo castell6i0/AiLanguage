@@ -9,6 +9,8 @@ flutter pub get
 flutter run
 ```
 
+Lần build Android đầu tiên, Gradle tự tải ~135 MB model giọng nói và nhận dạng giọng (Supertonic, Moonshine, Silero VAD) vào `android/app/src/main/assets/models/` (không vào git), kiểm sha256 rồi gói vào APK. Các lần sau không tải lại.
+
 Khi chưa nối Supabase, app tự chạy ở **chế độ trên máy**: tài khoản và ảnh đại diện lưu ngay trên thiết bị (mật khẩu chỉ lưu dạng hash có salt). Quên mật khẩu và mã xác nhận email cần Supabase. Vào Cài đặt → "Lưu dữ liệu" để biết app đang dùng chế độ nào.
 
 ## Nối Supabase (gói Free)

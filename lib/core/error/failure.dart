@@ -56,7 +56,7 @@ final class AiFailure extends Failure {
   final AiErrorCode code;
 }
 
-enum SpeechError { micDenied, unsupported, modelLoad }
+enum SpeechError { micDenied, unsupported, modelLoad, notHeard }
 
 final class SpeechFailure extends Failure {
   const SpeechFailure(this.error, [super.debugMessage]);

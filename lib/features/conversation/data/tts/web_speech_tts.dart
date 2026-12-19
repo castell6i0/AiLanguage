@@ -3,6 +3,7 @@ import 'dart:js_interop';
 
 import 'package:web/web.dart' as web;
 
+import '../../../settings/data/settings_store.dart';
 import '../../domain/services/text_to_speech_service.dart';
 
 /// Uni's voice in the browser: the free Web Speech API, en-US.
@@ -17,11 +18,13 @@ class WebSpeechTts implements TextToSpeechService {
     _synth.cancel();
     final talk = _talk = Completer<void>();
     final voices = _synth.getVoices().toDart;
+    final us = voices.where((v) => v.lang == 'en-US');
     final utterance = web.SpeechSynthesisUtterance(text)
       ..lang = 'en-US'
       ..rate = 0.95
-      ..voice =
-          voices.where((v) => v.lang == 'en-US').firstOrNull ?? voices.where((v) => v.lang.startsWith('en')).firstOrNull
+      ..voice = us.where((v) => v.name.contains('Natural')).firstOrNull ??
+          us.firstOrNull ??
+          voices.where((v) => v.lang.startsWith('en')).firstOrNull
       ..onend = ((web.Event _) => _finish(talk)).toJS
       ..onerror = ((web.Event _) => _finish(talk)).toJS;
     _synth.speak(utterance);
@@ -41,4 +44,4 @@ class WebSpeechTts implements TextToSpeechService {
   }
 }
 
-TextToSpeechService createPlatformTts() => WebSpeechTts();
+TextToSpeechService createPlatformTts(UniVoice Function() voice) => WebSpeechTts();

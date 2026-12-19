@@ -283,6 +283,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageEn => 'English';
 
   @override
+  String get settingsVoice => 'Uni\'s voice';
+
+  @override
+  String get voiceMale => 'Male';
+
+  @override
+  String get voiceFemale => 'Female';
+
+  @override
   String get settingsAccount => 'Account';
 
   @override
@@ -419,6 +428,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errSpeechModel =>
       'The mic couldn\'t get ready, so you can type instead';
+
+  @override
+  String get errSpeechNotHeard =>
+      'Uni didn\'t catch that. Tap the mic and try again';
 
   @override
   String get convPickTitle => 'Talk with Uni';

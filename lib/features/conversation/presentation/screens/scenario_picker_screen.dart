@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,6 +11,7 @@ import '../../../../core/widgets/uni.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../settings/presentation/widgets/appearance_buttons.dart';
 import '../../domain/entities/scenario.dart';
+import '../conversation_providers.dart';
 
 extension ScenarioIcon on Scenario {
   CuteIconData get icon => switch (this) {
@@ -22,8 +24,20 @@ extension ScenarioIcon on Scenario {
 }
 
 /// The Talk tab: pick a situation, then the chat opens full screen.
-class ScenarioPickerScreen extends StatelessWidget {
+class ScenarioPickerScreen extends ConsumerStatefulWidget {
   const ScenarioPickerScreen({super.key});
+
+  @override
+  ConsumerState<ScenarioPickerScreen> createState() => _ScenarioPickerScreenState();
+}
+
+class _ScenarioPickerScreenState extends ConsumerState<ScenarioPickerScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Load the speech model while the learner picks, so the mic is ready when Uni finishes speaking.
+    ref.read(speechToTextProvider).warmUp().ignore();
+  }
 
   @override
   Widget build(BuildContext context) {

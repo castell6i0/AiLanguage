@@ -276,6 +276,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get languageEn => 'English';
 
   @override
+  String get settingsVoice => 'Giọng Uni';
+
+  @override
+  String get voiceMale => 'Nam';
+
+  @override
+  String get voiceFemale => 'Nữ';
+
+  @override
   String get settingsAccount => 'Tài khoản';
 
   @override
@@ -410,6 +419,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get errSpeechModel => 'Chưa chuẩn bị được mic, bạn gõ chữ nhé';
+
+  @override
+  String get errSpeechNotHeard => 'Uni chưa nghe rõ, bạn bấm mic nói lại nhé';
 
   @override
   String get convPickTitle => 'Trò chuyện cùng Uni';

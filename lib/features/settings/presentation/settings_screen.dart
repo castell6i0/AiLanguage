@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,6 +16,7 @@ import '../../../core/widgets/page_shell.dart';
 import '../../../core/widgets/submit_state.dart';
 import '../../../l10n/l10n.dart';
 import '../../auth/presentation/auth_providers.dart';
+import '../data/settings_store.dart';
 import 'settings_controller.dart';
 import 'widgets/appearance_buttons.dart';
 
@@ -78,6 +80,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> with SubmitStat
               ChoiceOption(value: 'en', label: l.languageEn),
             ],
           ),
+          // Only Android speaks with Supertonic; the browser and other platforms use their own voices.
+          if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) ...[
+            const SizedBox(height: Space.xl),
+            SectionLabel(l.settingsVoice),
+            ChoiceGroup<UniVoice>(
+              selected: settings.voice,
+              onChanged: controller.setVoice,
+              options: [
+                ChoiceOption(value: UniVoice.male, label: l.voiceMale),
+                ChoiceOption(value: UniVoice.female, label: l.voiceFemale),
+              ],
+            ),
+          ],
           const SizedBox(height: Space.xl),
           SectionLabel(l.settingsAccount),
           SoftCard(

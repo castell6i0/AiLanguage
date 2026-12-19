@@ -171,6 +171,27 @@ void main() {
     expect(c.read(provider).turns.whereType<UserTurn>(), hasLength(1));
   });
 
+  test('hearing nothing says so and keeps the mic, sending nothing', () async {
+    final c = make(speech: ScriptedStt(heard: ''));
+    final sub = c.listen(provider, (_, _) {});
+    addTearDown(sub.close);
+    await pumpEventQueue();
+    tts.finish();
+    await pumpEventQueue();
+    final ctrl = c.read(provider.notifier);
+    await ctrl.startListening();
+    await ctrl.stopListening();
+
+    final s = c.read(provider);
+    expect(s.phase, MicPhase.waitingUser);
+    expect((s.failure as SpeechFailure?)?.error, SpeechError.notHeard);
+    expect(s.speechOff, isFalse);
+    expect(s.turns.whereType<UserTurn>(), isEmpty);
+
+    await ctrl.startListening();
+    expect(c.read(provider).failure, isNull);
+  });
+
   test('a blocked mic switches to typing, and typing still works', () async {
     final c = make(speech: ScriptedStt(blocked: true));
     final sub = c.listen(provider, (_, _) {});

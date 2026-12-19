@@ -63,3 +63,6 @@ env/*.json
 worker/.dev.vars
 worker/node_modules/
 worker/.wrangler/
+
+# Speech models: downloaded by Gradle at build time (android/app/build.gradle.kts)
+/android/app/src/main/assets/models/
