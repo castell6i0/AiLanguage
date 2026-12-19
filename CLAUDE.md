@@ -17,7 +17,9 @@
 - Không cài package mới khi chưa hỏi.
 - Trước khi dùng một thư viện hay API, kiểm tra phiên bản dự án đang khai báo (`pubspec.yaml`, `package.json`). Kiến thức của AI có thể cũ hơn thực tế.
 - Sửa xong thì chạy `flutter analyze`, `flutter test` (và build/test của `worker/` nếu đụng tới), báo kết quả thật, kể cả khi fail.
-- Mọi việc viết, sửa, refactor code: tự áp dụng skill `senior-luoi` (mức `thuong`), không cần nhắc.
+- Mọi việc viết, sửa, refactor code: tự áp dụng skill `ponytail` (`ponytail:ponytail`, mức `full`), không cần nhắc. Máy chưa cài plugin ponytail thì dùng `senior-luoi` trong `.claude/skills/`. Không nạp cả hai.
+- **Comment trong code:** mỗi file code mới có đúng **một dòng comment đầu file** nói file này để làm gì. Ngoài dòng đó không viết comment, trừ ghi chú `shortcut:` của ponytail hoặc một dòng giải thích lý do mà code không tự nói được. Không viết comment nhắc lại code.
+- **Hội thoại AI phải liền mạch:** mọi thay đổi ở phần hội thoại phải giữ đúng luân phiên AI nói → người học nói, không để người học phải chờ vô cớ (tải trước model, khởi động trước giọng đọc), không kẹt mic, lỗi thì tự chuyển sang gõ chữ.
 - Review rồi commit: dùng skill `review-commit`.
 - Khi người dùng làm một việc lặp lại lần thứ hai, gợi ý biến nó thành skill trong `.claude/skills/`.
 
