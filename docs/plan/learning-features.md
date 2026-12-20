@@ -5,6 +5,32 @@
 
 ---
 
+## Tiến độ (checkpoint 2026-12-20)
+
+Q1–Q6 ở mục 0 đã được duyệt theo đề xuất. Nhánh `feat/streak`, **chưa push**.
+
+| Tính năng | Trạng thái | Ghi chú |
+|---|---|---|
+| A. Hoạt động học + Streak + Mục tiêu ngày | **Xong** | Commit `4761eeb` (plan) và `a5182ca` (tính năng). SQL `activities` + RPC đã chạy trên Supabase nhóm. tester-senior test 2 vòng trên emulator Android: đạt. `flutter analyze` sạch, 90/90 test. |
+| B. Tổng kết hội thoại | Chưa bắt đầu | Phải deploy lại Worker (tài khoản Cloudflare của Minh, người dùng đã được mời). |
+| C. Từ vựng | Chưa bắt đầu | |
+| D. Flashcard | Chưa bắt đầu | |
+| E. Quiz ngữ pháp | Chưa bắt đầu | |
+
+Ngoài plan, cùng nhánh: `039c103` header chat hiện "Practice mode: no AI" khi app build không có `AI_WORKER_URL`.
+
+**Còn tồn sau A (không chặn):**
+- Mới ghi hoạt động `turn`. `word`/`card`/`quiz` sẽ được ghi khi làm C, D, E.
+- Chế độ Supabase chưa thử đầu-cuối trong app; mới chạy SQL, kiểm tra quyền/RLS và đối chiếu tên tham số với code. Lần đầu chạy app với `env/supabase.json` nên chat 1 câu rồi xem viên streak.
+- Viên streak cắt chữ khi số ngày rất lớn (`365 ng…`).
+- Thanh trượt mục tiêu có 49 vạch chia, trông hơi dày.
+- Chưa nghe TalkBack thật; mới kiểm cây accessibility.
+- Có từ trước: hàng chọn màu Uni trong Hồ sơ tràn 8px ở màn ~320dp.
+
+**Việc tiếp theo:** push `feat/streak`, mở PR vào `main` (merge thì hỏi Minh trước), rồi bắt đầu B1.
+
+---
+
 ## 0. Cần chốt trước khi làm
 
 | # | Câu hỏi | Đề xuất | Khác plan cũ ở chỗ |
@@ -124,8 +150,8 @@ Giao diện các màn mới: theo `docs/design/home-space.md` và `D:\AI-OS\thie
 
 ## 5. Tiêu chí nghiệm thu
 
-- [ ] Streak và `done/goal` trên Home là số thật, đổi ngày theo giờ VN.
-- [ ] Mọi loại hoạt động (lượt nói, thêm từ, ôn thẻ, câu quiz) đều được đếm; ghi hoạt động lỗi không làm hỏng màn đang dùng.
+- [x] Streak và `done/goal` trên Home là số thật, đổi ngày theo giờ VN.
+- [ ] Mọi loại hoạt động (lượt nói, thêm từ, ôn thẻ, câu quiz) đều được đếm; ghi hoạt động lỗi không làm hỏng màn đang dùng. (Lượt nói và ghi lỗi: xong ở A. Còn thêm từ, ôn thẻ, câu quiz.)
 - [ ] Kết thúc hội thoại có tổng kết: lỗi (tiếng Việt) khớp với chỗ tô đỏ, cách nói hay và từ vựng (tiếng Anh); thêm từ vào flashcard được; mất mạng vẫn xem được phần lỗi.
 - [ ] Từ vựng: 5 chủ đề × 20 từ, nghe được, thêm vào kho được, không trùng.
 - [ ] Flashcard: ôn tất cả / ôn từ chưa nhớ, vuốt và bấm đều được, giảm hiệu ứng vẫn dùng được.
@@ -143,3 +169,5 @@ Ngoài phạm vi đợt này: màn Tiến độ (chức năng 6; dữ liệu A, 
 | Ngày | Thay đổi | Lý do |
 |---|---|---|
 | 2026-12-20 | Người dùng đồng ý làm A trước. Một ngày được tính vào streak khi có ít nhất 1 hoạt động (không cần đủ mục tiêu ngày). Chế độ local chỉ lưu số đếm theo ngày, không lưu `kind`/`ref`. | Đơn giản nhất cho streak; màn Tiến độ sau này lấy chi tiết từ Supabase. |
+| 2026-12-20 | A có thêm thanh trượt sửa mục tiêu ngày (1–50) trong Hồ sơ; `UpdateProfile` chặn ngoài khoảng, màn Hồ sơ kẹp giá trị cũ về 1–50. | Trước đó app không có chỗ đổi mục tiêu (tester phát hiện), con số mục tiêu gần như vô nghĩa. |
+| 2026-12-20 | Streak tự tính lại lúc 0h giờ VN và khi app quay lại từ nền mà đã sang ngày; dữ liệu local đọc lỗi thì làm lại từ đầu. | Lỗi tester bắt trên emulator: để app ở nền qua đêm thì Home vẫn hiện số hôm qua. |

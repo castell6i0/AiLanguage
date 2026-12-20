@@ -219,6 +219,8 @@ web/moonshine_bridge.js                   # nạp MoonshineJS (version ghim), m�
 
 ## 7. Chức năng làm tiếp (nếu còn thời gian/token)
 
+> Chức năng 1–5 đã được lên plan chi tiết ở `docs/plan/learning-features.md` (thứ tự mới: Streak trước). Tiến độ xem mục "Tiến độ" đầu file đó. Chức năng 8 (Android) đã xong ở các commit 2026-12-19.
+
 Danh sách và thứ tự đã chuẩn bị sẵn để AI khỏi phải hỏi "làm gì tiếp". **Trước khi bắt đầu mỗi chức năng, AI vẫn trình bày kế hoạch ngắn và chờ Minh đồng ý.**
 
 Mỗi chức năng: nhánh riêng `feat/<tên>`, cùng luật ở mục 0, bảng mới đều **bật RLS** (mỗi người chỉ đọc/ghi dữ liệu của mình; bảng nội dung chung chỉ cho `authenticated` đọc). SQL thêm vào **cuối** `supabase/schema.sql`, viết kiểu chạy lại nhiều lần vẫn an toàn (`if not exists`, `drop policy if exists`).
