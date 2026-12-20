@@ -25,6 +25,8 @@ class UserProfile {
 
   static const defaultAvatar = 'lavender';
   static const defaultDailyGoal = 10;
+  static const minDailyGoal = 1;
+  static const maxDailyGoal = 50;
 
   final String uid;
   final String email;

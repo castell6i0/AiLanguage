@@ -135,7 +135,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String dailyGoalProgress(int done, int goal) {
-    return '$done of $goal activities';
+    String _temp0 = intl.Intl.pluralLogic(
+      goal,
+      locale: localeName,
+      other: '$done of $goal activities',
+      one: '$done of 1 activity',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -229,7 +235,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String profileGoalValue(int count) {
-    return '$count activities';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count activities',
+      one: '1 activity',
+    );
+    return '$_temp0';
   }
 
   @override

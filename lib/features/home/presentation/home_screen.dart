@@ -8,6 +8,8 @@ import '../../../core/widgets/app_buttons.dart';
 import '../../../core/widgets/cute_icons.dart';
 import '../../../core/widgets/uni.dart';
 import '../../../l10n/l10n.dart';
+import '../../activity/domain/entities/activity.dart';
+import '../../activity/presentation/activity_providers.dart';
 import '../../profile/domain/entities/user_profile.dart';
 import '../../profile/presentation/profile_providers.dart';
 import '../../profile/presentation/widgets/user_avatar.dart';
@@ -27,6 +29,7 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final profile = ref.watch(currentProfileProvider).value;
+    final activity = ref.watch(activitySummaryProvider).value ?? ActivitySummary.none;
 
     // Sections with a tab switch tabs (the bar's circle slides there); the
     // rest open as a page on top. A star launched from the orbit plays over
@@ -67,8 +70,8 @@ class HomeScreen extends ConsumerWidget {
                             child: Align(
                               alignment: Alignment.centerLeft,
                               child: StreakPill(
-                                streak: 0,
-                                done: 0,
+                                streak: activity.streak,
+                                done: activity.doneToday,
                                 goal: profile?.dailyGoal ?? UserProfile.defaultDailyGoal,
                                 onTap: () => openFeature(LearningFeature.progress),
                               ),

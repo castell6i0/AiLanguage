@@ -22,6 +22,8 @@ import 'widgets/avatar_editor.dart';
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
+  static const goalSliderKey = ValueKey('profile-goal');
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(currentProfileProvider);
@@ -53,6 +55,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> with SubmitState {
   final _form = GlobalKey<FormState>();
   late final _name = TextEditingController(text: widget.profile.displayName);
   late UniTone _tone = UniPalette.toneFromId(widget.profile.avatar);
+  late int _goal = widget.profile.dailyGoal.clamp(UserProfile.minDailyGoal, UserProfile.maxDailyGoal);
 
   @override
   void dispose() {
@@ -62,7 +65,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> with SubmitState {
 
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
-    final updated = widget.profile.copyWith(displayName: _name.text, avatar: _tone.name);
+    final updated = widget.profile.copyWith(displayName: _name.text, avatar: _tone.name, dailyGoal: _goal);
     final ok = await submit(() => ref.read(updateProfileProvider)(updated));
     if (ok && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.profileSaved)));
@@ -108,10 +111,26 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> with SubmitState {
             child: Column(
               children: [
                 _InfoRow(icon: CuteIcons.envelopeSimple, label: l.fieldEmail, value: p.email),
-                _InfoRow(
-                  icon: CuteIcons.target,
-                  label: l.profileDailyGoal,
-                  value: l.profileGoalValue(p.dailyGoal),
+                ExcludeSemantics(
+                  child: _InfoRow(
+                    icon: CuteIcons.target,
+                    label: l.profileDailyGoal,
+                    value: l.profileGoalValue(_goal),
+                  ),
+                ),
+                MergeSemantics(
+                  child: Semantics(
+                    label: l.profileDailyGoal,
+                    child: Slider(
+                      key: ProfileScreen.goalSliderKey,
+                      value: _goal.toDouble(),
+                      min: UserProfile.minDailyGoal.toDouble(),
+                      max: UserProfile.maxDailyGoal.toDouble(),
+                      divisions: UserProfile.maxDailyGoal - UserProfile.minDailyGoal,
+                      semanticFormatterCallback: (v) => l.profileGoalValue(v.round()),
+                      onChanged: (v) => setState(() => _goal = v.round()),
+                    ),
+                  ),
                 ),
                 if (joined != null)
                   _InfoRow(icon: CuteIcons.calendarHeart, label: l.profileJoined(joined), value: null),

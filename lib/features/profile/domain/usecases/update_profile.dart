@@ -16,6 +16,9 @@ class UpdateProfile extends UseCase<void, UserProfile> {
     if (!Validators.isName(name) || !Validators.isShortName(name)) {
       return const Err(DataFailure('invalid displayName'));
     }
+    if (params.dailyGoal < UserProfile.minDailyGoal || params.dailyGoal > UserProfile.maxDailyGoal) {
+      return const Err(DataFailure('invalid dailyGoal'));
+    }
     return _profiles.update(params.copyWith(displayName: name));
   }
 }

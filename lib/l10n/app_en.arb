@@ -47,7 +47,7 @@
   "errData": "Couldn't save your data. Try again",
   "errUnknown": "Something went wrong. Try again",
   "dailyGoalTitle": "Today's goal",
-  "dailyGoalProgress": "{done} of {goal} activities",
+  "dailyGoalProgress": "{goal, plural, =1{{done} of 1 activity} other{{done} of {goal} activities}}",
   "@dailyGoalProgress": {
     "placeholders": {
       "done": {
@@ -96,7 +96,7 @@
   "profileSave": "Save changes",
   "profileSaved": "Saved",
   "profileDailyGoal": "Daily goal",
-  "profileGoalValue": "{count} activities",
+  "profileGoalValue": "{count, plural, =1{1 activity} other{{count} activities}}",
   "@profileGoalValue": {
     "placeholders": {
       "count": {

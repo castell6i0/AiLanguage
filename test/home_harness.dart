@@ -10,6 +10,8 @@ import 'package:ai_language/core/motion/pointer_tracker.dart';
 import 'package:ai_language/core/motion/star_page.dart';
 import 'package:ai_language/core/theme/app_colors.dart';
 import 'package:ai_language/core/widgets/icon_star.dart';
+import 'package:ai_language/features/activity/domain/entities/activity.dart';
+import 'package:ai_language/features/activity/presentation/activity_providers.dart';
 import 'package:ai_language/features/home/presentation/coming_soon_screen.dart';
 import 'package:ai_language/features/home/presentation/home_screen.dart';
 import 'package:ai_language/features/home/presentation/home_shell.dart';
@@ -50,6 +52,7 @@ class HomeApp {
     bool motion = true,
     bool dark = false,
     Stream<UserProfile?>? profile,
+    ActivitySummary activity = ActivitySummary.none,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -107,6 +110,7 @@ class HomeApp {
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
         currentProfileProvider.overrideWith((ref) => profile ?? Stream.value(profileFixture)),
+        activitySummaryProvider.overrideWith((ref) => activity),
       ],
       child: RepaintBoundary(
         key: boundary,

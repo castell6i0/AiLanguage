@@ -341,7 +341,7 @@ abstract class AppLocalizations {
   /// No description provided for @dailyGoalProgress.
   ///
   /// In en, this message translates to:
-  /// **'{done} of {goal} activities'**
+  /// **'{goal, plural, =1{{done} of 1 activity} other{{done} of {goal} activities}}'**
   String dailyGoalProgress(int done, int goal);
 
   /// No description provided for @streakDays.
@@ -491,7 +491,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileGoalValue.
   ///
   /// In en, this message translates to:
-  /// **'{count} activities'**
+  /// **'{count, plural, =1{1 activity} other{{count} activities}}'**
   String profileGoalValue(int count);
 
   /// No description provided for @profileJoined.

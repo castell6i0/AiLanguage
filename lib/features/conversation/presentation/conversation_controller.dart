@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/error/failure.dart';
+import '../../activity/domain/entities/activity.dart';
+import '../../activity/presentation/activity_providers.dart';
 import '../domain/entities/chat_turn.dart';
 import '../domain/entities/scenario.dart';
 import 'conversation_providers.dart';
@@ -131,6 +133,7 @@ class ConversationController extends Notifier<ConversationState> {
       final turns = [...state.turns];
       turns.last = UserTurn(turns.last.text, corrections: reply.corrections);
       state = state.copyWith(turns: turns);
+      unawaited(ref.read(logActivityProvider)(ActivityKind.turn, about: scenario.id));
       return _speak(AiTurn(reply.reply, recast: reply.recast, fixedWords: [for (final c in reply.corrections) c.fix]));
     });
   }

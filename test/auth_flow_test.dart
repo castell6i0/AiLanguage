@@ -70,6 +70,17 @@ void main() {
     expect(result.isOk, isFalse);
   });
 
+  test('update profile keeps the daily goal between 1 and 50', () async {
+    final outcome = await auth.signUp(name: 'An', email: 'an@example.com', password: 'secret1');
+    final user = ((outcome as Ok).value as SignedUp).user;
+    final profile = (await profiles.ensure(user) as Ok).value;
+    final update = UpdateProfile(profiles);
+    expect((await update(profile.copyWith(dailyGoal: 0))).isOk, isFalse);
+    expect((await update(profile.copyWith(dailyGoal: 51))).isOk, isFalse);
+    expect((await update(profile.copyWith(dailyGoal: 50))).isOk, isTrue);
+    expect((await profiles.watch(user.uid).first)?.dailyGoal, 50);
+  });
+
   test('email codes and password reset need the online server in local mode', () async {
     final reset = await auth.sendPasswordReset('an@example.com');
     expect((reset as Err).failure, isA<CloudRequiredFailure>());

@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:ai_language/core/error/failure.dart';
 import 'package:ai_language/core/result/result.dart';
+import 'package:ai_language/features/activity/domain/entities/activity.dart';
+import 'package:ai_language/features/activity/domain/repositories/activity_repository.dart';
+import 'package:ai_language/features/activity/presentation/activity_providers.dart';
 import 'package:ai_language/features/conversation/data/fake_conversation_repository.dart';
 import 'package:ai_language/features/conversation/domain/entities/chat_turn.dart';
 import 'package:ai_language/features/conversation/domain/entities/scenario.dart';
@@ -76,15 +79,34 @@ class FailingRepository implements ConversationRepository {
   }
 }
 
+class RecordingActivities implements ActivityRepository {
+  RecordingActivities({this.fails = false});
+
+  final bool fails;
+  final logged = <(ActivityKind, String?)>[];
+
+  @override
+  Future<Result<void>> log(ActivityKind kind, {String? ref}) async {
+    logged.add((kind, ref));
+    return fails ? const Err(DataFailure('disk full')) : okVoid;
+  }
+
+  @override
+  Future<Result<Map<DateTime, int>>> dailyCounts(int days) async => const Ok({});
+}
+
 void main() {
   late ScriptedTts tts;
   late ScriptedStt stt;
+  late RecordingActivities activities;
 
-  ProviderContainer make({ConversationRepository? repo, ScriptedStt? speech}) {
+  ProviderContainer make({ConversationRepository? repo, ScriptedStt? speech, bool activityFails = false}) {
     tts = ScriptedTts();
     stt = speech ?? ScriptedStt();
+    activities = RecordingActivities(fails: activityFails);
     final c = ProviderContainer(
       overrides: [
+        activityRepositoryProvider.overrideWithValue(activities),
         textToSpeechProvider.overrideWithValue(tts),
         speechToTextProvider.overrideWithValue(stt),
         conversationRepositoryProvider.overrideWithValue(
@@ -135,6 +157,7 @@ void main() {
     final uni = turns[2] as AiTurn;
     expect(uni.recast, 'So you mean: "I want a hot chocolate"?');
     expect(tts.said.last, startsWith('So you mean'));
+    expect(activities.logged, [(ActivityKind.turn, 'ordering_coffee')]);
 
     tts.finish();
     await pumpEventQueue();
@@ -211,6 +234,24 @@ void main() {
     expect((c.read(provider).turns[1] as UserTurn).corrections.single.fix, 'He goes');
   });
 
+  test('a failed activity log does not stop the talk', () async {
+    final c = make(activityFails: true);
+    final sub = c.listen(provider, (_, _) {});
+    addTearDown(sub.close);
+    await pumpEventQueue();
+    tts.finish();
+    await pumpEventQueue();
+
+    unawaited(c.read(provider.notifier).send('I wants a hot chocolate'));
+    await pumpEventQueue();
+    expect(activities.logged, hasLength(1));
+    expect(c.read(provider).phase, MicPhase.aiSpeaking);
+    tts.finish();
+    await pumpEventQueue();
+    expect(c.read(provider).phase, MicPhase.waitingUser);
+    expect(c.read(provider).failure, isNull);
+  });
+
   test('an AI error shows the error phase and retry asks again', () async {
     final repo = FailingRepository();
     final c = make(repo: repo);
@@ -227,5 +268,6 @@ void main() {
     await c.read(provider.notifier).retry();
     expect(repo.calls, 2);
     expect(c.read(provider).turns.whereType<UserTurn>(), hasLength(1));
+    expect(activities.logged, isEmpty);
   });
 }

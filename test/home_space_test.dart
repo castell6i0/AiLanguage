@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:ai_language/core/motion/star_launch.dart';
 import 'package:ai_language/core/widgets/uni.dart';
+import 'package:ai_language/features/activity/domain/entities/activity.dart';
 import 'package:ai_language/features/home/presentation/home_tab.dart';
 import 'package:ai_language/features/home/presentation/learning_feature.dart';
 import 'package:ai_language/features/home/presentation/widgets/home_nav_bar.dart';
@@ -272,6 +273,12 @@ void main() {
     expect(find.byType(StarLaunchLayer), findsNothing);
     expect(StarLauncher.instance.phase.value, StarLaunchPhase.idle);
     await tester.pump(ms(400));
+  });
+
+  testWidgets('TC-14 the pill shows the real streak and today\'s activities', (tester) async {
+    await HomeApp.pump(tester, activity: const ActivitySummary(streak: 4, doneToday: 3));
+    expect(find.text('4 ngày'), findsOneWidget);
+    expect(find.text('3/10'), findsOneWidget);
   });
 
   testWidgets('TC-14 on a 320 px screen the pill keeps only the flame and the days', (tester) async {

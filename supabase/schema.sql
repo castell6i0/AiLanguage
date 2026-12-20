@@ -109,3 +109,50 @@ drop policy if exists "avatars: delete own" on storage.objects;
 create policy "avatars: delete own" on storage.objects
   for delete to authenticated
   using (bucket_id = 'avatars' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+-- Learning activities ----------------------------------------------------------
+
+create table if not exists public.activities (
+  id bigint generated always as identity primary key,
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  kind text not null check (kind in ('turn', 'word', 'card', 'quiz')),
+  ref text check (ref is null or char_length(ref) <= 100),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists activities_user_created on public.activities (user_id, created_at);
+
+alter table public.activities enable row level security;
+
+drop policy if exists "activities: read own" on public.activities;
+create policy "activities: read own" on public.activities
+  for select to authenticated
+  using ((select auth.uid()) = user_id);
+
+drop policy if exists "activities: add own" on public.activities;
+create policy "activities: add own" on public.activities
+  for insert to authenticated
+  with check ((select auth.uid()) = user_id);
+
+-- Only kind and ref come from the app, so nobody can backdate a row to fake a streak.
+revoke all on public.activities from anon, authenticated;
+grant select on public.activities to authenticated;
+grant insert (kind, ref) on public.activities to authenticated;
+
+create or replace function public.activity_daily_counts(since_days int default 365)
+returns table (day date, n int)
+language sql
+stable
+security invoker
+set search_path = ''
+as $$
+  select (a.created_at at time zone 'Asia/Ho_Chi_Minh')::date, count(*)::int
+  from public.activities a
+  where a.user_id = (select auth.uid())
+    and a.created_at >= now() - make_interval(days => least(greatest(since_days, 1), 366))
+  group by 1
+  order by 1 desc;
+$$;
+
+revoke execute on function public.activity_daily_counts(int) from public, anon;
+grant execute on function public.activity_daily_counts(int) to authenticated;
