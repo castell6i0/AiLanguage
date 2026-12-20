@@ -896,6 +896,12 @@ abstract class AppLocalizations {
   /// **'Active now'**
   String get convStatusOnline;
 
+  /// No description provided for @convStatusNoAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice mode: no AI'**
+  String get convStatusNoAi;
+
   /// No description provided for @convStatusSpeaking.
   ///
   /// In en, this message translates to:

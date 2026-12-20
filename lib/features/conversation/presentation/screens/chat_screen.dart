@@ -110,7 +110,7 @@ class _Header extends StatelessWidget {
       MicPhase.aiSpeaking => l.convStatusSpeaking,
       MicPhase.listening => l.convStatusListening,
       MicPhase.transcribing || MicPhase.thinking => l.convStatusThinking,
-      _ => l.convStatusOnline,
+      _ => aiWorkerUrl.isEmpty ? l.convStatusNoAi : l.convStatusOnline,
     };
     return Padding(
       padding: const EdgeInsets.fromLTRB(Space.xs, Space.sm, Space.md, Space.sm),

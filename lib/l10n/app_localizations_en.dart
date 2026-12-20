@@ -458,6 +458,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get convStatusOnline => 'Active now';
 
   @override
+  String get convStatusNoAi => 'Practice mode: no AI';
+
+  @override
   String get convStatusSpeaking => 'Speaking…';
 
   @override

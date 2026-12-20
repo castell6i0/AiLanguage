@@ -187,6 +187,7 @@
   "convPickSubtitle": "Pick a situation to practise speaking",
   "convEnd": "End",
   "convStatusOnline": "Active now",
+  "convStatusNoAi": "Practice mode: no AI",
   "convStatusSpeaking": "Speaking…",
   "convStatusThinking": "Thinking…",
   "convStatusListening": "Listening…",

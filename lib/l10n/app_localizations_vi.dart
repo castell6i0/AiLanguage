@@ -436,6 +436,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get convStatusOnline => 'Đang hoạt động';
 
   @override
+  String get convStatusNoAi => 'Chế độ luyện: chưa nối AI';
+
+  @override
   String get convStatusSpeaking => 'Đang nói…';
 
   @override

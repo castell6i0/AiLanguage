@@ -133,6 +133,7 @@
   "convPickSubtitle": "Chọn một tình huống để luyện nói",
   "convEnd": "Kết thúc",
   "convStatusOnline": "Đang hoạt động",
+  "convStatusNoAi": "Chế độ luyện: chưa nối AI",
   "convStatusSpeaking": "Đang nói…",
   "convStatusThinking": "Đang nghĩ…",
   "convStatusListening": "Đang nghe…",
