@@ -7,7 +7,7 @@
 
 ## Tiến độ (checkpoint 2026-12-21)
 
-Q1–Q6 ở mục 0 đã được duyệt theo đề xuất. Nhánh `feat/streak`: đủ 5 tính năng, đã commit. A, B, C đã push; **D, E chưa push**.
+Q1–Q6 ở mục 0 đã được duyệt theo đề xuất. Nhánh `feat/streak`: đủ 5 tính năng, đã commit và push, chưa gộp vào `main`. Trang Tiến độ đã commit, **chưa push**. Cả 5 ngôi sao ở Home giờ đều mở ra trang thật.
 
 | Tính năng | Trạng thái | Ghi chú |
 |---|---|---|
@@ -15,9 +15,10 @@ Q1–Q6 ở mục 0 đã được duyệt theo đề xuất. Nhánh `feat/streak
 | B. Tổng kết hội thoại | **Xong, chờ thử Android với AI thật** | Commit `de0f99c` (Worker, SQL) và `294467b` (app). SQL đã chạy trên Supabase nhóm. Worker có `/v1/feedback` đã deploy ngày 2026-12-21 (bản `23a83217`; lùi lại: `npx wrangler rollback bc7dfa23-3bfe-4d8c-818e-4f72218bacd8` trong `worker/`). Đã thử 2 buổi nói với Gemini thật, tổng kết đúng và lưu được. |
 | C. Từ vựng | **Xong, chờ duyệt từ** | Commit `294467b`. 400 từ, 20 chủ đề × 20 từ: Mới bắt đầu 200, Trung cấp 100, Nâng cao 100. Do AI soạn, **chờ người dùng duyệt** (`assets/content/vocabulary.json`). Tab lọc theo trình độ, mở ra ở mức trong Hồ sơ. Lưu từ lên Supabase đã thử được (từ màn tổng kết). |
 | Trình độ người học (thêm ngoài plan) | **Xong** | Commit `294467b`. Chọn Mới bắt đầu / Trung cấp / Nâng cao trong Hồ sơ, gửi cho AI ở cả hội thoại và tổng kết. Cùng 2 câu nói, mức Nâng cao cho câu hỏi dài hơn và từ khó hơn (`pitch` so với `hobby`). |
-| Giao diện mới (thêm ngoài plan) | **Xong** | Commit `294467b`. Đã xem trên web và emulator Android (Từ vựng, danh sách tình huống, chat, mic; chưa mở tổng kết). Uni ở mọi trang theo màu trong Hồ sơ. Từ vựng, Trò chuyện và trang chưa mở theo `docs/design/learning-pages.md`: bỏ tiêu đề lớn, Uni không còn ở giữa, mỗi chủ đề là một chòm sao 20 sao (sao sáng = từ đã lưu). Ngữ pháp, Flashcard, Tiến độ mới có bản vẽ. |
+| Giao diện mới (thêm ngoài plan) | **Xong** | Commit `294467b`. Đã xem trên web và emulator Android (Từ vựng, danh sách tình huống, chat, mic; chưa mở tổng kết). Uni ở mọi trang theo màu trong Hồ sơ. Từ vựng, Trò chuyện và trang chưa mở theo `docs/design/learning-pages.md`: bỏ tiêu đề lớn, Uni không còn ở giữa, mỗi chủ đề là một chòm sao 20 sao (sao sáng = từ đã lưu). Ngữ pháp, Flashcard, Tiến độ làm sau theo cùng bản vẽ. |
 | D. Flashcard | **Xong** | Commit `e0dbbba`, người dùng đã duyệt. Trang kho (hai chồng thẻ), phiên ôn (lật, vuốt, nút, phím), trang cuối phiên. Đã thử trên web và emulator Android ở chế độ local; với Supabase mới thử đọc. |
 | E. Quiz ngữ pháp | **Xong, chờ duyệt câu hỏi** | Commit `e0dbbba`, người dùng đã duyệt màn hình. 50 câu, 8 chủ điểm, do AI soạn (`assets/content/grammar.json`). Đã thử trên web và emulator Android ở chế độ local; với Supabase mới thử đọc. |
+| Trang Tiến độ (ngoài đợt này, chức năng 6 của plan cũ) | **Xong** | Commit `59fec84`, người dùng đã duyệt. Streak, mục tiêu hôm nay, lịch 35 ngày, số từ đã lưu theo mức. Không cần SQL mới. Đã xem trên web (320, 375, 1280 px, sáng/tối, vi/en), emulator Android ở chế độ local, và trên web với dữ liệu Supabase thật. |
 
 Ngoài plan, cùng nhánh: `70b08c1` viên streak trên Home không cắt chữ nữa; `039c103` header chat hiện "Practice mode: no AI" khi app build không có `AI_WORKER_URL`.
 
@@ -41,8 +42,9 @@ Ngoài plan, cùng nhánh: `70b08c1` viên streak trên Home không cắt chữ 
 
 **Kiểm tra lúc commit B, C:** `flutter analyze` sạch, 121/121 test app, 8/8 test Worker, `check_secrets` sạch.
 **Kiểm tra lúc commit D, E:** `flutter analyze` sạch, 130/130 test app, `check_secrets` sạch. Worker không đụng tới.
+**Kiểm tra lúc commit trang Tiến độ:** `flutter analyze` sạch, 138/138 test app, `check_secrets` sạch. Worker không đụng tới.
 
-**Việc tiếp theo:** push; chấm thử một thẻ và làm một lượt quiz bằng tài khoản thật; duyệt 50 câu ngữ pháp và 400 từ; thử Android với AI thật và Supabase. Sau đó là trang Tiến độ (bản vẽ: mục 7.3 của spec giao diện).
+**Việc tiếp theo:** push; chấm thử một thẻ và làm một lượt quiz bằng tài khoản thật; duyệt 50 câu ngữ pháp và 400 từ; thử Android với AI thật và Supabase; gộp `feat/streak` vào `main`.
 
 ---
 
@@ -175,7 +177,7 @@ Giao diện các màn mới: theo `docs/design/home-space.md` và `D:\AI-OS\thie
 - [ ] Mọi bảng mới bật RLS; `check_secrets` sạch; `flutter analyze` 0 lỗi; `flutter test` và `npm test` qua hết.
 - [ ] Thử bằng mắt cả sáng/tối, vi/en, giảm hiệu ứng.
 
-Ngoài phạm vi đợt này: màn Tiến độ (chức năng 6; dữ liệu A, D, E đã đủ để làm), SRS, sửa/xoá nội dung học trong app.
+Ngoài phạm vi đợt này: màn Tiến độ (chức năng 6; đã làm ngay sau đợt này, xem bảng đầu file), SRS, sửa/xoá nội dung học trong app.
 
 ---
 
@@ -200,3 +202,6 @@ Ngoài phạm vi đợt này: màn Tiến độ (chức năng 6; dữ liệu A, 
 | 2026-12-21 | E: điểm lưu ngay khi trả lời câu 10, không đợi mở trang kết quả. | Thoát ở câu cuối vẫn không mất điểm. |
 | 2026-12-21 | E: câu hỏi không chia theo trình độ. | Plan không yêu cầu; 50 câu chia 3 mức thì mỗi mức chỉ được một, hai lượt. |
 | 2026-12-21 | Viên streak trên Home co cả cụm lại khi thiếu chỗ, không cắt chữ nữa. | Ở 375 px, "2 ngày" bị cắt thành "2 ng…" vì hai ô chữ chia đôi chỗ trống. |
+| 2026-12-21 | Tiến độ: làm theo bản vẽ 7.3, không có số thẻ đã nhớ/đang học, điểm quiz gần nhất và số buổi nói như plan cũ. Lịch 35 ngày thay vì 30. | Hai số đầu đã có ở trang Flashcard và Ngữ pháp; 35 ngày thì vừa đúng 5 tuần. |
+| 2026-12-21 | Tiến độ: `ActivitySummary` có thêm `lastDays` thay vì thêm provider trả cả bảng đếm. Mất mạng thì `activitySummaryProvider` báo lỗi, không trả về số 0. | Dùng lại đồng hồ 0h và chỗ làm mới sẵn có. Trước đó mất mạng trông như chưa học ngày nào; giờ Home giữ số cũ, Tiến độ hiện thông báo và nút Thử lại. |
+| 2026-12-21 | Xoá `coming_soon_screen.dart`, hai chuỗi `comingSoonTitle`, `soonProgress`, và những gì chỉ trang đó dùng: `HorizonMoon`, tham số `backdrop` của `PageShell`. | Cả 5 mục đều đã là trang thật; người dùng đồng ý xoá. |
