@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { parseReply } from "./gemini.ts";
+import { askFeedback, parseFeedback, parseReply } from "./gemini.ts";
 import worker, { validate, type Env } from "./index.ts";
 
 const env: Env = {
@@ -61,4 +61,46 @@ test("parseReply checks the model's JSON", () => {
   assert.throws(() => parseReply(JSON.stringify({ reply: 1 })));
   const clean = parseReply(JSON.stringify({ corrections: [], corrected: "Hi", recast: "So you mean?", reply: "Hi!" }));
   assert.equal(clean.recast, null);
+});
+
+test("feedback: needs a token, a learner turn, at most 40 turns", async () => {
+  const req = new Request("https://w.dev/v1/feedback", { method: "POST", body: JSON.stringify(good) });
+  assert.equal((await worker.fetch(req, env)).status, 401);
+  const ai = { role: "ai", text: "Hi" };
+  const user = { role: "user", text: "I wants tea" };
+  assert.equal(validate({ ...good, history: [ai] }, true), "bad_history");
+  assert.equal(typeof validate({ ...good, history: [ai, user, ai] }, true), "object");
+  assert.equal(typeof validate({ ...good, history: Array(40).fill(user) }, true), "object");
+  assert.equal(validate({ ...good, history: Array(41).fill(user) }, true), "bad_history");
+});
+
+const word = { word: "iced", ipa: "/aɪst/", part_of_speech: "adjective", definition: "Served with ice.", example: "An iced tea, please." };
+
+test("parseFeedback checks the model's JSON and drops bad entries", () => {
+  const f = parseFeedback(
+    JSON.stringify({
+      phrases: [{ said: "I wants tea", natural: "Could I get a tea?" }, { said: "", natural: "x" }, null],
+      vocab: [...Array(9).fill(word), { ...word, word: "x".repeat(81) }, { word: "tea" }],
+    }),
+  );
+  assert.equal(f.phrases.length, 1);
+  assert.equal(f.vocab.length, 8);
+  assert.deepEqual(f.vocab[0], word);
+  for (const bad of ["nope", "null", "{}", '{"phrases":[]}']) assert.throws(() => parseFeedback(bad));
+});
+
+test("askFeedback sends the talk as one transcript", async () => {
+  let sent: any;
+  const fetcher = (async (_url: string, init: RequestInit) => {
+    sent = JSON.parse(init.body as string);
+    const text = JSON.stringify({ phrases: [], vocab: [word] });
+    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text }] } }] }));
+  }) as typeof fetch;
+  const f = await askFeedback(
+    { apiKey: "k", model: "m", scenario: "ordering_coffee", level: "beginner", history: [{ role: "ai", text: "Hi" }, { role: "user", text: "Tea" }] },
+    fetcher,
+  );
+  assert.deepEqual(f.vocab, [word]);
+  assert.equal(sent.contents.length, 1);
+  assert.equal(sent.contents[0].parts[0].text, "Uni: Hi\nLearner: Tea");
 });

@@ -15,6 +15,9 @@ create table if not exists public.profiles (
   updated_at timestamptz not null default now()
 );
 
+alter table public.profiles add column if not exists level text not null default 'beginner'
+  check (level in ('beginner', 'intermediate', 'advanced'));
+
 alter table public.profiles enable row level security;
 
 drop policy if exists "profiles: read own" on public.profiles;
@@ -37,7 +40,7 @@ create policy "profiles: update own" on public.profiles
 
 -- The app may only change these columns; id, email and timestamps stay server-owned.
 revoke update on public.profiles from anon, authenticated;
-grant update (display_name, avatar, daily_goal, photo_path) on public.profiles to authenticated;
+grant update (display_name, avatar, daily_goal, level, photo_path) on public.profiles to authenticated;
 revoke all on public.profiles from anon;
 
 create or replace function public.touch_updated_at()
@@ -156,3 +159,68 @@ $$;
 
 revoke execute on function public.activity_daily_counts(int) from public, anon;
 grant execute on function public.activity_daily_counts(int) to authenticated;
+
+-- Finished conversations -------------------------------------------------------
+
+create table if not exists public.conversations (
+  id bigint generated always as identity primary key,
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  scenario text not null check (char_length(scenario) between 1 and 50),
+  turns jsonb not null check (jsonb_typeof(turns) = 'array' and octet_length(turns::text) <= 200000),
+  feedback jsonb not null check (jsonb_typeof(feedback) = 'object' and octet_length(feedback::text) <= 50000),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists conversations_user_created on public.conversations (user_id, created_at);
+
+alter table public.conversations enable row level security;
+
+drop policy if exists "conversations: read own" on public.conversations;
+create policy "conversations: read own" on public.conversations
+  for select to authenticated
+  using ((select auth.uid()) = user_id);
+
+drop policy if exists "conversations: add own" on public.conversations;
+create policy "conversations: add own" on public.conversations
+  for insert to authenticated
+  with check ((select auth.uid()) = user_id);
+
+revoke all on public.conversations from anon, authenticated;
+grant select on public.conversations to authenticated;
+grant insert (scenario, turns, feedback) on public.conversations to authenticated;
+
+-- Saved words (flashcards) -----------------------------------------------------
+
+create table if not exists public.user_words (
+  id bigint generated always as identity primary key,
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  word text not null check (char_length(word) between 1 and 80),
+  ipa text not null check (char_length(ipa) <= 80),
+  part_of_speech text not null check (char_length(part_of_speech) <= 40),
+  definition text not null check (char_length(definition) <= 400),
+  example text not null check (char_length(example) <= 400),
+  source text not null check (source in ('vocab', 'feedback')),
+  status text not null default 'learning' check (status in ('learning', 'known')),
+  review_count int not null default 0 check (review_count >= 0),
+  last_reviewed_at timestamptz,
+  created_at timestamptz not null default now()
+);
+
+create unique index if not exists user_words_user_word on public.user_words (user_id, lower(word));
+create index if not exists user_words_user_status on public.user_words (user_id, status);
+
+alter table public.user_words enable row level security;
+
+drop policy if exists "user_words: read own" on public.user_words;
+create policy "user_words: read own" on public.user_words
+  for select to authenticated
+  using ((select auth.uid()) = user_id);
+
+drop policy if exists "user_words: add own" on public.user_words;
+create policy "user_words: add own" on public.user_words
+  for insert to authenticated
+  with check ((select auth.uid()) = user_id);
+
+revoke all on public.user_words from anon, authenticated;
+grant select on public.user_words to authenticated;
+grant insert (word, ipa, part_of_speech, definition, example, source) on public.user_words to authenticated;
