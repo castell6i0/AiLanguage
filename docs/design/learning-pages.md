@@ -239,11 +239,11 @@ Thứ tự đọc và focus: trái, phải, trái, phải, theo thứ tự trong
 
 - Không có đầu trang. Đang ở câu mấy thì nhìn cung sao; trình đọc màn hình đọc "Câu 4/10".
 - `Constellation.arc(10)` cao 42: đúng là sao vàng, sai là vòng rỗng `danger`, chưa làm là chấm mờ.
-- Câu hỏi `titleLarge` (22) dòng 36. Chỗ trống là ô vàng chanh `#FFE9A6`, chữ `#2B2147`, bo 10; trả lời xong thì điền đáp án đúng.
+- Câu hỏi `titleLarge` (22) dòng 36. Chỗ trống là ô vàng chanh `#FFE9A6`, chữ `#2B2147`, bo 10; trả lời xong thì điền đáp án đúng. Ô rộng bằng đáp án dài nhất để lúc điền không có gì xê dịch.
 - 4 đáp án: ô viền 1,5 `line`, cao 56, bo 18, cách nhau 8. Sau khi chọn: đúng có viền 2 `success` + dấu tích, chọn sai có viền 2 `danger` + dấu x, còn lại mờ chữ. Kết quả luôn có icon, không chỉ dựa vào màu.
 - Uni chỉ hiện sau khi trả lời (chừa sẵn chỗ để trang không nhảy): đúng thì `joy`, "Đúng rồi"; sai thì đọc `explanation_vi`.
 - "Câu tiếp" / "Next" ghim đáy, câu 10 là "Xem kết quả" / "See results".
-- Màn bắt đầu: cung sao của lượt trước, "Lần trước 8/10", nút "Bắt đầu 10 câu". Màn kết quả: cung sao, "8/10 câu đúng", các câu sai theo mẫu "Chỗ cần sửa" ở 6.3, nút "Làm lượt mới".
+- Màn bắt đầu: cung sao của lượt trước, "Lần trước 8/10" (lần đầu thì không có dòng này), Uni nói mỗi lượt có gì, nút "Bắt đầu 10 câu". Màn kết quả: cung sao, Uni nói "8/10 câu đúng", các câu sai theo mẫu "Chỗ cần sửa" ở 6.3, nút "Làm lượt mới".
 
 ### 7.2 Flashcard
 
@@ -254,7 +254,9 @@ Thứ tự đọc và focus: trái, phải, trái, phải, theo thứ tự trong
 - Đáy: "Ôn 14 từ chưa nhớ" (nút chính), "Ôn cả 23 từ" (nút chữ).
 - Rỗng: `UniSays`: "Chưa có thẻ nào. Lưu từ ở phần Từ vựng hoặc sau mỗi buổi nói." + nút "Mở Từ vựng".
 
-**Phiên ôn:** đầu trang là nút quay lại, vạch 4 px và "6/14" trên cùng một hàng. Thẻ đặc bạc hà cao tối đa 480, bo 24, lộ mép thẻ sau 14 px. Mặt trước: từ 34, IPA, nút nghe 56, "Chạm để xem nghĩa" / "Tap to see the meaning". Mặt sau: định nghĩa 20/28, câu ví dụ, nút nghe. Hai nút đáy "Chưa nhớ" (trái) và "Đã nhớ" (phải) làm đúng việc của vuốt. Kéo thẻ sang phải thì Uni `joy` tăng dần, sang trái thì `sorrow` tối đa 0,3.
+**Phiên ôn:** đầu trang là nút quay lại, vạch 4 px và "6/14" trên cùng một hàng. Thẻ đặc bạc hà cao tối đa 480, bo 24, lộ mép thẻ sau 14 px. Mặt trước: từ 34, IPA, nút nghe 56, "Chạm để xem nghĩa" / "Tap to see the meaning". Mặt sau: định nghĩa 20/28, câu ví dụ, nút nghe. Hai nút đáy "Chưa nhớ" (trái) và "Đã nhớ" (phải) làm đúng việc của vuốt. Kéo thẻ sang phải thì Uni `joy` tăng dần, sang trái thì `sorrow` tối đa 0,3. Nút không có mũi tên; chữ dài thì thu nhỏ, hai nút không xếp chồng.
+
+**Cuối phiên:** Uni nói "Nhớ 8 trong 13 từ", danh sách từ chưa nhớ kèm nghĩa và nút nghe, nút "Ôn lại 5 từ chưa nhớ", nút chữ "Xong".
 
 ### 7.3 Tiến độ
 
@@ -264,11 +266,9 @@ Thứ tự đọc và focus: trái, phải, trái, phải, theo thứ tự trong
 
 ### 7.4 Chưa mở (`ComingSoonScreen`)
 
-- Trang tab không có đầu trang. Flashcard mở từ Home nên có nút quay lại và chữ "Flashcard".
+- Giờ chỉ còn trang Tiến độ dùng. Trang tab không có đầu trang.
 - `Constellation` hình của trang đó, toàn sao mờ.
 - "Uni đang chuẩn bị bài này" (17 đậm) và một câu nói rõ trang sẽ có gì:
-  - Ngữ pháp: "Mỗi lượt 10 câu trắc nghiệm. Sai câu nào, Uni giải thích câu đó bằng tiếng Việt." / "10 quick questions a round. Uni explains every one you miss."
-  - Flashcard: "Từ bạn đã lưu vẫn được giữ. Mở ra là ôn được ngay." / "Your saved words are kept, ready to review when this opens."
   - Tiến độ: "Lịch học 5 tuần và số từ bạn đã lưu." / "Your last five weeks and the words you saved."
 - Không có nút "Về trang chủ": thanh tab và nút quay lại đã làm việc đó.
 - Mép mặt trăng vẽ bằng công thức `_horizonMoon` của `space_backdrop.dart` (tách thành hàm dùng chung).
@@ -280,8 +280,8 @@ Thứ tự đọc và focus: trái, phải, trái, phải, theo thứ tự trong
 | Đã lưu x/20, tổng từ đã lưu, từ theo mức | Có: `savedWordKeysProvider` giao với `vocabularyProvider` |
 | Streak, hôm nay/mục tiêu, trình độ | Có |
 | Lịch 35 ngày | Repository có `dailyCounts(days)`; **cần thêm** một provider trả cả bảng đếm |
-| Danh sách thẻ, `status`, ghi kết quả ôn | **Cần thêm** `list` và `review` cho `SavedWordsRepository` (bước D của plan) |
-| Câu hỏi, điểm lần trước | **Cần thêm** `grammar.json`, `quiz_attempts` (bước E) |
+| Danh sách thẻ, `status`, ghi kết quả ôn | Có: `savedWordsProvider`, `reviewWordProvider` |
+| Câu hỏi, điểm lần trước | Có: `grammarQuestionsProvider`, `recentRoundsProvider` |
 
 Không có màn nào dùng lịch sử buổi nói.
 

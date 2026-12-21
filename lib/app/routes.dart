@@ -13,7 +13,9 @@ abstract final class AppRoutes {
   static const profile = '/home/profile';
   static const settings = '/home/settings';
 
-  static String comingSoon(String feature) => '/home/soon/$feature';
+  /// The learner's cards, opened from their star on Home: this section has no tab.
+  static const flashcards = '/home/flashcards';
+  static String flashcardReview({required bool all}) => '$flashcards/review${all ? '?all=1' : ''}';
 
   /// A learning section shown as a tab of the bottom bar.
   static String learn(String feature) => '/learn/$feature';

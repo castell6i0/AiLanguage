@@ -8,13 +8,6 @@ enum LearningFeature {
   progress,
   conversation;
 
-  static LearningFeature? fromId(String? id) {
-    for (final f in values) {
-      if (f.name == id) return f;
-    }
-    return null;
-  }
-
   CuteIconData get icon => switch (this) {
         vocabulary => CuteIcons.bookOpenText,
         flashcards => CuteIcons.cards,
@@ -37,13 +30,5 @@ enum LearningFeature {
         grammar => l.featureGrammarHint,
         progress => l.featureProgressHint,
         conversation => l.featureConversationHint,
-      };
-
-  /// What the section will do, while it is not open yet.
-  String soon(AppLocalizations l) => switch (this) {
-        flashcards => l.soonFlashcards,
-        grammar => l.soonGrammar,
-        progress => l.soonProgress,
-        vocabulary || conversation => hint(l),
       };
 }

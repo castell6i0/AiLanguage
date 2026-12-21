@@ -1040,23 +1040,149 @@ abstract class AppLocalizations {
   /// **'{saved} of {total} words saved'**
   String wordsSaved(int saved, int total);
 
-  /// No description provided for @soonGrammar.
+  /// No description provided for @grammarIntro.
   ///
   /// In en, this message translates to:
   /// **'10 quick questions a round. Uni explains every one you miss.'**
-  String get soonGrammar;
-
-  /// No description provided for @soonFlashcards.
-  ///
-  /// In en, this message translates to:
-  /// **'Your saved words are kept, ready to review when this opens.'**
-  String get soonFlashcards;
+  String get grammarIntro;
 
   /// No description provided for @soonProgress.
   ///
   /// In en, this message translates to:
   /// **'Your last five weeks and the words you saved.'**
   String get soonProgress;
+
+  /// No description provided for @flashEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No cards yet. Save words in Vocabulary or after a talk.'**
+  String get flashEmpty;
+
+  /// No description provided for @flashOpenVocabulary.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Vocabulary'**
+  String get flashOpenVocabulary;
+
+  /// No description provided for @flashLearning.
+  ///
+  /// In en, this message translates to:
+  /// **'to learn'**
+  String get flashLearning;
+
+  /// No description provided for @flashKnown.
+  ///
+  /// In en, this message translates to:
+  /// **'known'**
+  String get flashKnown;
+
+  /// No description provided for @flashReviewLearning.
+  ///
+  /// In en, this message translates to:
+  /// **'Review {count} to learn'**
+  String flashReviewLearning(int count);
+
+  /// No description provided for @flashReviewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Review all {count}'**
+  String flashReviewAll(int count);
+
+  /// No description provided for @flashFlip.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to see the meaning'**
+  String get flashFlip;
+
+  /// No description provided for @flashNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet'**
+  String get flashNotYet;
+
+  /// No description provided for @flashGotIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get flashGotIt;
+
+  /// No description provided for @flashResult.
+  ///
+  /// In en, this message translates to:
+  /// **'You remembered {known} of {total}'**
+  String flashResult(int known, int total);
+
+  /// No description provided for @flashAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Review {count} again'**
+  String flashAgain(int count);
+
+  /// No description provided for @quizLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last time {score}/{total}'**
+  String quizLast(int score, int total);
+
+  /// No description provided for @quizStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start {count} questions'**
+  String quizStart(int count);
+
+  /// No description provided for @quizProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Question {n} of {total}'**
+  String quizProgress(int n, int total);
+
+  /// No description provided for @quizRight.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s right'**
+  String get quizRight;
+
+  /// No description provided for @quizWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Not quite, the answer is {answer}'**
+  String quizWrong(String answer);
+
+  /// No description provided for @quizNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get quizNext;
+
+  /// No description provided for @quizResults.
+  ///
+  /// In en, this message translates to:
+  /// **'See results'**
+  String get quizResults;
+
+  /// No description provided for @quizScore.
+  ///
+  /// In en, this message translates to:
+  /// **'{score} of {total} correct'**
+  String quizScore(int score, int total);
+
+  /// No description provided for @quizAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'New round'**
+  String get quizAgain;
+
+  /// No description provided for @answerRight.
+  ///
+  /// In en, this message translates to:
+  /// **'right answer'**
+  String get answerRight;
+
+  /// No description provided for @answerWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'not right'**
+  String get answerWrong;
 }
 
 class _AppLocalizationsDelegate

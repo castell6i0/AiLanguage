@@ -110,10 +110,7 @@ class _ConstellationPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final big = sky._big;
-    final dimLine = colors.textMuted.withValues(alpha: 0.42);
-    final litLine = brightness == Brightness.dark
-        ? colors.moon.withValues(alpha: 0.62)
-        : UniPalette.outline.withValues(alpha: 0.7);
+    final (dimLine, litLine) = _lines(colors, brightness);
     for (final (a, b) in sky.shape.links) {
       canvas.drawLine(
         sky._at(a),
@@ -152,6 +149,66 @@ class _ConstellationPainter extends CustomPainter {
   bool shouldRepaint(_ConstellationPainter old) => true;
 }
 
+/// A round of questions as an arc of stars: gold for right, an empty ring for wrong, a dot for still to come.
+class StarArc extends StatelessWidget {
+  const StarArc(this.marks, {super.key});
+
+  final List<bool?> marks;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 42,
+    width: double.infinity,
+    child: CustomPaint(painter: _StarArcPainter(marks, context.colors, Theme.of(context).brightness)),
+  );
+}
+
+class _StarArcPainter extends CustomPainter {
+  _StarArcPainter(this.marks, this.colors, this.brightness);
+
+  final List<bool?> marks;
+  final AppColors colors;
+  final Brightness brightness;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final last = marks.length - 1;
+    Offset at(int i) => Offset(10 + i * (size.width - 20) / last, 30 - 18 * math.sin(math.pi * i / last));
+    final (dimLine, litLine) = _lines(colors, brightness);
+    for (var i = 0; i < last; i++) {
+      final lit = marks[i] == true && marks[i + 1] == true;
+      canvas.drawLine(
+        at(i),
+        at(i + 1),
+        Paint()
+          ..strokeWidth = 1.5
+          ..color = lit ? litLine : dimLine,
+      );
+    }
+    for (final (i, mark) in marks.indexed) {
+      switch (mark) {
+        case true:
+          _litStar(canvas, at(i), 9, colors, brightness);
+        case false:
+          canvas.drawCircle(at(i), 6, Paint()..color = colors.background);
+          canvas.drawCircle(
+            at(i),
+            6,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 2
+              ..color = colors.danger,
+          );
+        case null:
+          canvas.drawCircle(at(i), 3, _dim(colors, brightness));
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_StarArcPainter old) => true;
+}
+
 /// The mark in front of a word: a gold star once saved, a small dot before.
 class WordStar extends StatelessWidget {
   const WordStar({super.key, required this.lit, this.size = 16});
@@ -184,6 +241,11 @@ class _WordStarPainter extends CustomPainter {
   @override
   bool shouldRepaint(_WordStarPainter old) => old.lit != lit || old.brightness != brightness;
 }
+
+(Color dim, Color lit) _lines(AppColors c, Brightness b) => (
+  c.textMuted.withValues(alpha: 0.42),
+  b == Brightness.dark ? c.moon.withValues(alpha: 0.62) : UniPalette.outline.withValues(alpha: 0.7),
+);
 
 Paint _dim(AppColors c, Brightness b) =>
     Paint()..color = c.textMuted.withValues(alpha: b == Brightness.dark ? 0.6 : 0.8);

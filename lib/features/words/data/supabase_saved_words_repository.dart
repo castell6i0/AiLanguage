@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/error/failure.dart';
 import '../../../core/error/guard.dart';
 import '../../../core/result/result.dart';
+import '../domain/entities/saved_word.dart';
 import '../domain/entities/word_card.dart';
 import '../domain/repositories/saved_words_repository.dart';
 
@@ -25,12 +26,24 @@ class SupabaseSavedWordsRepository implements SavedWordsRepository {
     }
   });
 
-  // shortcut: Supabase returns at most 1000 rows, so past 1000 words some show "Add" again (adding stays safe); page through then.
+  // shortcut: Supabase returns at most 1000 rows, so words past that are not reviewed and show "Add" again (adding stays safe); page through then.
   @override
-  Future<Result<Set<String>>> keys() => _guard(() async {
-    final rows = await _client.from('user_words').select('word');
-    return {for (final r in rows) (r['word'] as String).toLowerCase()};
+  Future<Result<List<SavedWord>>> list() => _guard(() async {
+    final rows = await _client
+        .from('user_words')
+        .select()
+        .order('last_reviewed_at', ascending: true, nullsFirst: true)
+        .order('id', ascending: true);
+    return [for (final r in rows) (card: WordCard.fromJson(r), known: r['status'] == 'known')];
   });
+
+  @override
+  Future<Result<void>> review(WordCard card, {required bool known}) => _guard(
+    () => _client
+        .from('user_words')
+        .update({'status': known ? 'known' : 'learning', 'last_reviewed_at': DateTime.now().toUtc().toIso8601String()})
+        .eq('word', card.word),
+  );
 
   Future<Result<T>> _guard<T>(Future<T> Function() run) => guard(
     run,

@@ -518,13 +518,94 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get soonGrammar =>
+  String get grammarIntro =>
       'Mỗi lượt 10 câu trắc nghiệm. Sai câu nào, Uni giải thích câu đó bằng tiếng Việt.';
 
   @override
-  String get soonFlashcards =>
-      'Từ bạn đã lưu vẫn được giữ. Mở ra là ôn được ngay.';
+  String get soonProgress => 'Lịch học 5 tuần và số từ bạn đã lưu.';
 
   @override
-  String get soonProgress => 'Lịch học 5 tuần và số từ bạn đã lưu.';
+  String get flashEmpty =>
+      'Chưa có thẻ nào. Lưu từ ở phần Từ vựng hoặc sau mỗi buổi nói.';
+
+  @override
+  String get flashOpenVocabulary => 'Mở Từ vựng';
+
+  @override
+  String get flashLearning => 'chưa nhớ';
+
+  @override
+  String get flashKnown => 'đã nhớ';
+
+  @override
+  String flashReviewLearning(int count) {
+    return 'Ôn $count từ chưa nhớ';
+  }
+
+  @override
+  String flashReviewAll(int count) {
+    return 'Ôn cả $count từ';
+  }
+
+  @override
+  String get flashFlip => 'Chạm để xem nghĩa';
+
+  @override
+  String get flashNotYet => 'Chưa nhớ';
+
+  @override
+  String get flashGotIt => 'Đã nhớ';
+
+  @override
+  String flashResult(int known, int total) {
+    return 'Nhớ $known trong $total từ';
+  }
+
+  @override
+  String flashAgain(int count) {
+    return 'Ôn lại $count từ chưa nhớ';
+  }
+
+  @override
+  String quizLast(int score, int total) {
+    return 'Lần trước $score/$total';
+  }
+
+  @override
+  String quizStart(int count) {
+    return 'Bắt đầu $count câu';
+  }
+
+  @override
+  String quizProgress(int n, int total) {
+    return 'Câu $n/$total';
+  }
+
+  @override
+  String get quizRight => 'Đúng rồi';
+
+  @override
+  String quizWrong(String answer) {
+    return 'Chưa đúng, đáp án là $answer';
+  }
+
+  @override
+  String get quizNext => 'Câu tiếp';
+
+  @override
+  String get quizResults => 'Xem kết quả';
+
+  @override
+  String quizScore(int score, int total) {
+    return '$score/$total câu đúng';
+  }
+
+  @override
+  String get quizAgain => 'Làm lượt mới';
+
+  @override
+  String get answerRight => 'đáp án đúng';
+
+  @override
+  String get answerWrong => 'chưa đúng';
 }

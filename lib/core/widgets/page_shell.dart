@@ -16,6 +16,7 @@ class PageShell extends StatefulWidget {
     this.dreamy = false,
     this.scrollable = true,
     this.title,
+    this.header,
     this.footer,
     this.backdrop,
     this.inset = Space.xl,
@@ -33,6 +34,9 @@ class PageShell extends StatefulWidget {
 
   /// Small, on the bar's line, after the back button.
   final String? title;
+
+  /// Takes the title's place.
+  final Widget? header;
 
   /// Stays at the bottom while the page scrolls.
   final Widget? footer;
@@ -55,7 +59,7 @@ class _PageShellState extends State<PageShell> {
 
   @override
   Widget build(BuildContext context) {
-    final PageShell(:leading, :actions, :child, :dreamy, :scrollable, :title, :footer, :backdrop, :inset, :fill) =
+    final PageShell(:leading, :actions, :child, :dreamy, :scrollable, :title, :header, :footer, :backdrop, :inset, :fill) =
         widget;
     final hasBar = leading != null || actions.isNotEmpty;
     final edge = EdgeInsets.fromLTRB(inset, Space.lg, inset, Space.xxl);
@@ -72,20 +76,20 @@ class _PageShellState extends State<PageShell> {
                   children: [
                     if (hasBar)
                       Padding(
-                        padding: EdgeInsets.fromLTRB(title == null ? Space.xl : Space.md, Space.md, Space.xl, 0),
+                        padding: EdgeInsets.fromLTRB(title == null && header == null ? Space.xl : Space.md, Space.md, Space.xl, 0),
                         child: Row(
                           children: [
                             leading ?? const SizedBox.shrink(),
                             Expanded(
                               child: title == null
-                                  ? const SizedBox.shrink()
+                                  ? header ?? const SizedBox.shrink()
                                   : Semantics(
                                       header: true,
                                       child: Text(title, style: Theme.of(context).textTheme.titleMedium),
                                     ),
                             ),
                             for (final (i, a) in actions.indexed) ...[
-                              if (i > 0) const SizedBox(width: Space.sm),
+                              if (i > 0 || header != null) const SizedBox(width: Space.sm),
                               a,
                             ],
                           ],

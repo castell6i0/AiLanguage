@@ -546,13 +546,94 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get soonGrammar =>
+  String get grammarIntro =>
       '10 quick questions a round. Uni explains every one you miss.';
 
   @override
-  String get soonFlashcards =>
-      'Your saved words are kept, ready to review when this opens.';
+  String get soonProgress => 'Your last five weeks and the words you saved.';
 
   @override
-  String get soonProgress => 'Your last five weeks and the words you saved.';
+  String get flashEmpty =>
+      'No cards yet. Save words in Vocabulary or after a talk.';
+
+  @override
+  String get flashOpenVocabulary => 'Open Vocabulary';
+
+  @override
+  String get flashLearning => 'to learn';
+
+  @override
+  String get flashKnown => 'known';
+
+  @override
+  String flashReviewLearning(int count) {
+    return 'Review $count to learn';
+  }
+
+  @override
+  String flashReviewAll(int count) {
+    return 'Review all $count';
+  }
+
+  @override
+  String get flashFlip => 'Tap to see the meaning';
+
+  @override
+  String get flashNotYet => 'Not yet';
+
+  @override
+  String get flashGotIt => 'Got it';
+
+  @override
+  String flashResult(int known, int total) {
+    return 'You remembered $known of $total';
+  }
+
+  @override
+  String flashAgain(int count) {
+    return 'Review $count again';
+  }
+
+  @override
+  String quizLast(int score, int total) {
+    return 'Last time $score/$total';
+  }
+
+  @override
+  String quizStart(int count) {
+    return 'Start $count questions';
+  }
+
+  @override
+  String quizProgress(int n, int total) {
+    return 'Question $n of $total';
+  }
+
+  @override
+  String get quizRight => 'That\'s right';
+
+  @override
+  String quizWrong(String answer) {
+    return 'Not quite, the answer is $answer';
+  }
+
+  @override
+  String get quizNext => 'Next';
+
+  @override
+  String get quizResults => 'See results';
+
+  @override
+  String quizScore(int score, int total) {
+    return '$score of $total correct';
+  }
+
+  @override
+  String get quizAgain => 'New round';
+
+  @override
+  String get answerRight => 'right answer';
+
+  @override
+  String get answerWrong => 'not right';
 }

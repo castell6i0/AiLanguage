@@ -84,6 +84,22 @@ class SectionLabel extends StatelessWidget {
   }
 }
 
+/// The quiet title of a group in a list to read.
+class SectionHeading extends StatelessWidget {
+  const SectionHeading(this.label, {super.key});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: Space.xl, bottom: Space.xs),
+    child: Semantics(
+      header: true,
+      child: Text(label, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: context.colors.textMuted)),
+    ),
+  );
+}
+
 class ChoiceOption<T> {
   const ChoiceOption({required this.value, required this.label, this.icon});
 

@@ -224,3 +224,40 @@ create policy "user_words: add own" on public.user_words
 revoke all on public.user_words from anon, authenticated;
 grant select on public.user_words to authenticated;
 grant insert (word, ipa, part_of_speech, definition, example, source) on public.user_words to authenticated;
+
+drop policy if exists "user_words: review own" on public.user_words;
+create policy "user_words: review own" on public.user_words
+  for update to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
+grant update (status, last_reviewed_at) on public.user_words to authenticated;
+
+-- Grammar quiz rounds ----------------------------------------------------------
+
+create table if not exists public.quiz_attempts (
+  id bigint generated always as identity primary key,
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  score int not null check (score >= 0),
+  total int not null check (total between 1 and 50 and score <= total),
+  answers jsonb not null check (jsonb_typeof(answers) = 'array' and octet_length(answers::text) <= 10000),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists quiz_attempts_user_created on public.quiz_attempts (user_id, created_at);
+
+alter table public.quiz_attempts enable row level security;
+
+drop policy if exists "quiz_attempts: read own" on public.quiz_attempts;
+create policy "quiz_attempts: read own" on public.quiz_attempts
+  for select to authenticated
+  using ((select auth.uid()) = user_id);
+
+drop policy if exists "quiz_attempts: add own" on public.quiz_attempts;
+create policy "quiz_attempts: add own" on public.quiz_attempts
+  for insert to authenticated
+  with check ((select auth.uid()) = user_id);
+
+revoke all on public.quiz_attempts from anon, authenticated;
+grant select on public.quiz_attempts to authenticated;
+grant insert (score, total, answers) on public.quiz_attempts to authenticated;

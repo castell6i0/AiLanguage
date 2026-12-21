@@ -120,10 +120,6 @@ class _ExampleState extends ConsumerState<_Example> {
     super.dispose();
   }
 
-  /// The word as the example writes it: "commutes" for "commute".
-  String? get _used =>
-      RegExp('\\b${RegExp.escape(widget.card.word)}\\w*', caseSensitive: false).stringMatch(widget.card.example);
-
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
     tween: Tween(end: _reading ? 0.6 : 0),
@@ -138,7 +134,7 @@ class _ExampleState extends ConsumerState<_Example> {
           Expanded(
             child: RecastText(
               recast: widget.card.example,
-              fixedWords: [?_used],
+              fixedWords: [?widget.card.usedInExample],
               mark: const TextStyle(fontWeight: FontWeight.w800),
             ),
           ),

@@ -1,5 +1,6 @@
 // Walks the real routes: a talk ends in its review, and a word is learnt from the Vocabulary tab, in local mode.
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:ai_language/app/app.dart';
 import 'package:ai_language/app/router.dart';
@@ -8,8 +9,10 @@ import 'package:ai_language/core/config/backend_mode.dart';
 import 'package:ai_language/core/di/core_providers.dart';
 import 'package:ai_language/core/error/failure.dart';
 import 'package:ai_language/core/result/result.dart';
+import 'package:ai_language/core/widgets/app_buttons.dart';
 import 'package:ai_language/core/widgets/constellation.dart';
 import 'package:ai_language/core/widgets/learn_row.dart';
+import 'package:ai_language/core/widgets/speech_bubble.dart';
 import 'package:ai_language/core/widgets/uni.dart';
 import 'package:ai_language/features/activity/presentation/activity_providers.dart';
 import 'package:ai_language/features/auth/domain/entities/app_user.dart';
@@ -23,9 +26,15 @@ import 'package:ai_language/features/conversation/domain/services/speech_to_text
 import 'package:ai_language/features/conversation/domain/services/text_to_speech_service.dart';
 import 'package:ai_language/features/conversation/presentation/conversation_providers.dart';
 import 'package:ai_language/features/conversation/presentation/screens/review_screen.dart';
+import 'package:ai_language/features/grammar/data/grammar_asset.dart';
+import 'package:ai_language/features/grammar/domain/entities/grammar_question.dart';
+import 'package:ai_language/features/grammar/domain/entities/quiz_attempt.dart';
+import 'package:ai_language/features/grammar/presentation/grammar_providers.dart';
+import 'package:ai_language/features/grammar/presentation/screens/grammar_screen.dart';
 import 'package:ai_language/features/profile/domain/entities/user_profile.dart';
 import 'package:ai_language/features/profile/presentation/profile_providers.dart';
 import 'package:ai_language/features/conversation/presentation/widgets/recast_text.dart';
+import 'package:ai_language/features/words/domain/entities/word_card.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -93,6 +102,8 @@ class _App {
     double width = 375,
     double textScale = 1,
     LearnerLevel level = LearnerLevel.beginner,
+    List<String> words = const [],
+    bool motion = true,
   }) async {
     tester.view.physicalSize = Size(width, 2600);
     tester.view.devicePixelRatio = 1;
@@ -101,7 +112,20 @@ class _App {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     // A file cached by the last test belongs to its finished clock and would never load here.
     rootBundle.clear();
-    SharedPreferences.setMockInitialValues({'settings.locale': 'vi'});
+    SharedPreferences.setMockInitialValues({
+      'settings.locale': 'vi',
+      'settings.motion': motion,
+      'localWords.u1': jsonEncode({
+        for (final w in words)
+          w: WordCard(
+            word: w,
+            ipa: '/$w/',
+            partOfSpeech: 'noun',
+            definition: 'Means $w.',
+            example: 'Two ${w}s here.',
+          ).toJson(),
+      }),
+    });
     final prefs = await SharedPreferences.getInstance();
     final tts = _Tts();
     final ai = _Ai();
@@ -140,6 +164,7 @@ class _App {
 
   Future<void> tap(Finder what) async {
     await tester.ensureVisible(what);
+    await tester.pump();
     await tester.tap(what);
     await settle();
   }
@@ -315,24 +340,159 @@ void main() {
     }
   });
 
-  testWidgets('sections not open yet say what they will do', (tester) async {
+  testWidgets('a quiz round: each answer explained, then the score, the mistakes and a new round', (tester) async {
     final app = await _App.open(tester, AppRoutes.learn('grammar'));
     expect(find.textContaining('10 câu trắc nghiệm'), findsOneWidget);
-    final title = tester.getTopLeft(find.text('Uni đang chuẩn bị bài này')).dx;
-    app.router.go(AppRoutes.comingSoon('flashcards'));
+    expect(find.textContaining('Lần trước'), findsNothing);
+    final questions = await loadGrammar(rootBundle);
+    GrammarQuestion asked() => questions.firstWhere(
+      (q) => find.bySemanticsLabel(q.question.replaceFirst('___', 'blank')).evaluate().isNotEmpty,
+    );
+    Finder option(String text) => find.widgetWithText(InkWell, text);
+    await app.tap(find.text('Bắt đầu 10 câu'));
+
+    final first = asked();
+    final places = [for (final o in first.options) tester.getRect(option(o))];
+    expect(tester.widget<AppButton>(find.byType(AppButton)).onPressed, isNull, reason: 'no next before an answer');
+    final wrong = first.options[(first.answer + 1) % 4];
+    await app.tap(option(wrong));
+    expect(
+      [for (final o in first.options) tester.getRect(option(o))],
+      places,
+      reason: 'filling the blank moves nothing',
+    );
+    expect(find.text(first.explanationVi), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Chưa đúng, đáp án là ')), findsOneWidget);
+    expect(find.bySemanticsLabel(first.question.replaceFirst('___', first.rightOption)), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('${RegExp.escape(first.rightOption)}[^]*đáp án đúng')), findsOneWidget);
+    await app.tap(option(first.options[(first.answer + 2) % 4]));
+    expect(await app.doneToday(), 1, reason: 'one answer a question');
+    await app.tap(find.text('Câu tiếp'));
+
+    final second = asked();
+    expect(second.id, isNot(first.id));
+    expect(find.text(second.explanationVi), findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await app.settle();
-    expect(find.textContaining('Từ bạn đã lưu'), findsOneWidget);
-    app.router.go(AppRoutes.learn('progress'));
+    expect(asked().id, second.id, reason: 'Enter waits for an answer');
+    await tester.sendKeyEvent(LogicalKeyboardKey(0x31 + second.answer), character: '${second.answer + 1}');
     await app.settle();
-    expect(tester.getTopLeft(find.text('Uni đang chuẩn bị bài này').hitTestable()).dx, title, reason: 'a short text');
-    app.router.go(AppRoutes.comingSoon('flashcards'));
+    expect(find.text('Đúng rồi'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await app.settle();
-    expect(find.byTooltip('Quay lại').hitTestable(), findsOneWidget);
+
+    for (var i = 2; i < 10; i++) {
+      await app.tap(option(asked().rightOption));
+      await app.tap(find.text(i < 9 ? 'Câu tiếp' : 'Xem kết quả'));
+    }
+    expect(find.text('9/10 câu đúng'), findsOneWidget);
+    expect(find.text('Chỗ cần sửa'), findsOneWidget);
+    expect(find.bySemanticsLabel('$wrong → ${first.rightOption}'), findsOneWidget);
+    expect(await app.doneToday(), 10);
+
+    final seen = {...app.container.read(recentRoundsProvider).value!.single.answers.map((a) => a.id)};
+    expect(seen, hasLength(10));
+    await app.tap(find.text('Làm lượt mới'));
+    for (var i = 0; i < 10; i++) {
+      expect(seen.add(asked().id), isTrue, reason: 'a new round asks new questions');
+      await tester.sendKeyEvent(LogicalKeyboardKey.digit1, character: '1');
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+    }
+    expect(find.textContaining('câu đúng'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the grammar tab shows the last score', (tester) async {
+    final app = await _App.open(tester, AppRoutes.home);
+    await app.container
+        .read(quizRepositoryProvider)
+        .save(QuizAttempt([for (var i = 0; i < 10; i++) (id: 'present_$i', chosen: 0, right: i < 8)]));
+    app.router.go(AppRoutes.learn('grammar'));
+    await app.settle();
+    expect(find.text('Lần trước 8/10'), findsOneWidget);
+    expect(tester.widget<StarArc>(find.byType(StarArc)).marks, [...List.filled(8, true), false, false]);
+  });
+
+  testWidgets('cards are reviewed by button, swipe and key, and the piles follow', (tester) async {
+    final app = await _App.open(tester, AppRoutes.flashcards, words: ['alpha', 'beta', 'gamma', 'delta']);
+    expect(find.bySemanticsLabel('4 chưa nhớ'), findsOneWidget);
+    expect(find.text('Ôn cả 4 từ'), findsNothing, reason: 'the same as the main button');
+    await app.tap(find.text('Ôn 4 từ chưa nhớ'));
+    expect(app.location, '/home/flashcards/review');
+
+    expect(find.text('1/4'), findsOneWidget);
+    expect(find.text('Means alpha.'), findsNothing);
+    await app.tap(find.text('Chạm để xem nghĩa'));
+    expect(find.text('Means alpha.'), findsOneWidget);
+    await app.tap(find.byTooltip('Nghe: Two alphas here.'));
+    expect(app.tts.said.last, 'Two alphas here.');
+    await app.tap(find.text('Đã nhớ'));
+
+    expect(find.text('2/4'), findsOneWidget);
+    expect(find.text('Means beta.'), findsNothing, reason: 'the next card starts on its front');
+    await tester.drag(find.text('beta'), const Offset(40, 0));
+    await app.settle();
+    expect(find.text('2/4'), findsOneWidget, reason: 'a short drag falls back');
+    await tester.drag(find.text('beta'), const Offset(-200, 0));
+    await app.settle();
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await app.settle();
+    expect(find.text('Means gamma.'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await app.settle();
+    await tester.drag(find.text('delta'), const Offset(200, 0));
+    await app.settle();
+
+    expect(find.text('Nhớ 3 trong 4 từ'), findsOneWidget);
+    expect(find.text('Means beta.'), findsOneWidget);
+    expect(await app.doneToday(), 4);
+    await app.tap(find.text('Ôn lại 1 từ chưa nhớ'));
+    expect(find.text('1/1'), findsOneWidget);
+    await app.tap(find.text('Đã nhớ'));
+    expect(find.text('Nhớ 1 trong 1 từ'), findsOneWidget);
+    await app.tap(find.text('Xong'));
+
+    expect(app.location, AppRoutes.flashcards);
+    expect(find.bySemanticsLabel('0 chưa nhớ'), findsOneWidget);
+    expect(find.bySemanticsLabel('4 đã nhớ'), findsOneWidget);
+    await app.tap(find.text('Ôn cả 4 từ'));
+    expect(find.text('1/4'), findsOneWidget);
+    expect(await app.doneToday(), 5);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('without cards the page leads to the words, and there is nothing to review', (tester) async {
+    final app = await _App.open(tester, AppRoutes.flashcardReview(all: true));
+    expect(app.location, AppRoutes.flashcards);
+    expect(find.textContaining('Chưa có thẻ nào'), findsOneWidget);
+    await app.tap(find.text('Mở Từ vựng'));
+    expect(app.location, AppRoutes.learn('vocabulary'));
+  });
+
+  testWidgets('without motion a card flips and leaves at once', (tester) async {
+    final app = await _App.open(tester, AppRoutes.flashcardReview(all: false), words: ['alpha', 'beta'], motion: false);
+    await tester.tap(find.text('alpha'));
+    await tester.pump();
+    expect(find.text('Means alpha.'), findsOneWidget);
+    await tester.tap(find.text('Chưa nhớ'));
+    await tester.pump();
+    expect(find.text('beta'), findsOneWidget);
+    expect(find.text('2/2'), findsOneWidget);
+    await app.settle();
   });
 
   for (final (width, height) in [(320.0, 568.0), (375.0, 812.0), (1200.0, 700.0)]) {
     testWidgets('every learning page fits ${width.round()}×${height.round()} with large text', (tester) async {
-      final app = await _App.open(tester, AppRoutes.learn('vocabulary'), width: width, textScale: 1.6);
+      final app = await _App.open(
+        tester,
+        AppRoutes.learn('vocabulary'),
+        width: width,
+        textScale: 1.6,
+        words: ['accommodation', 'get along with', 'tea', 'cup', 'jam', 'egg'],
+      );
       tester.view.physicalSize = Size(width, height);
       app.container.read(finishedTalkProvider.notifier).set((
         scenario: Scenario.hobbies,
@@ -355,13 +515,36 @@ void main() {
         chat,
         AppRoutes.conversationReview,
         AppRoutes.learn('grammar'),
-        AppRoutes.comingSoon('flashcards'),
+        AppRoutes.learn('progress'),
+        AppRoutes.flashcards,
+        AppRoutes.flashcardReview(all: true),
       ]) {
         app.router.go(page);
         await app.settle();
-        expect(app.location, page);
+        expect(app.location, Uri.parse(page).path);
         expect(tester.takeException(), isNull, reason: page);
       }
+      await app.tap(find.text('Chạm để xem nghĩa'));
+      expect(tester.takeException(), isNull, reason: 'the back of a card');
+      for (var i = 0; i < 6; i++) {
+        await app.tap(find.text('Chưa nhớ'));
+      }
+      expect(find.text('Nhớ 0 trong 6 từ'), findsOneWidget);
+      expect(tester.takeException(), isNull, reason: 'the end of a review');
+
+      app.router.go(AppRoutes.learn('grammar'));
+      await app.settle();
+      await app.tap(find.text('Bắt đầu 10 câu'));
+      for (var i = 0; i < 10; i++) {
+        final options = find.descendant(of: find.byType(GrammarScreen), matching: find.byType(InkWell));
+        await app.tap(options.first);
+        expect(tester.takeException(), isNull, reason: 'an answered question');
+        final uni = tester.getRect(find.byType(UniSays));
+        expect(uni.bottom, lessThanOrEqualTo(tester.getRect(find.byType(AppButton)).top), reason: 'explained in sight');
+        await app.tap(find.byType(AppButton));
+      }
+      expect(find.textContaining('câu đúng'), findsOneWidget);
+      expect(tester.takeException(), isNull, reason: 'the end of a round');
     });
   }
 }

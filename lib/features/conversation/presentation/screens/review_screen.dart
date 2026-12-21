@@ -10,6 +10,7 @@ import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/cute_icons.dart';
 import '../../../../core/widgets/feedback.dart';
+import '../../../../core/widgets/fix_note.dart';
 import '../../../../core/widgets/page_shell.dart';
 import '../../../../core/widgets/speech_bubble.dart';
 import '../../../../l10n/l10n.dart';
@@ -79,7 +80,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
               ].join('\n'),
             ),
           ),
-          if (wrong.isNotEmpty) ...[_Heading(l.reviewMistakes), for (final t in wrong) _Mistakes(turn: t)],
+          if (wrong.isNotEmpty) ...[SectionHeading(l.reviewMistakes), for (final t in wrong) _Mistakes(turn: t)],
           FutureBuilder(
             future: _review,
             builder: (context, snapshot) {
@@ -111,21 +112,6 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
       ),
     );
   }
-}
-
-class _Heading extends StatelessWidget {
-  const _Heading(this.label);
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: Space.xl, bottom: Space.xs),
-    child: Semantics(
-      header: true,
-      child: Text(label, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: context.colors.textMuted)),
-    ),
-  );
 }
 
 class _Loading extends StatelessWidget {
@@ -169,24 +155,7 @@ class _Mistakes extends StatelessWidget {
           CorrectedText(text: turn.text, corrections: turn.corrections, style: text.bodyLarge?.copyWith(fontSize: 17)),
           for (final Correction(:wrong, :fix, :noteVi) in turn.corrections) ...[
             const SizedBox(height: Space.sm),
-            Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(
-                    text: wrong,
-                    style: TextStyle(color: context.colors.danger, decoration: TextDecoration.lineThrough),
-                  ),
-                  const TextSpan(text: '   '),
-                  TextSpan(
-                    text: fix,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                ],
-              ),
-              semanticsLabel: '$wrong → $fix',
-              style: text.bodyLarge,
-            ),
-            Text(noteVi, style: text.bodyMedium?.copyWith(fontSize: 14)),
+            FixNote(wrong: wrong, fix: fix, noteVi: noteVi),
           ],
         ],
       ),
@@ -207,7 +176,7 @@ class _Feedback extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (phrases.isNotEmpty) _Heading(l.reviewPhrases),
+        if (phrases.isNotEmpty) SectionHeading(l.reviewPhrases),
         for (final (:said, :natural) in phrases)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 6),
@@ -226,7 +195,7 @@ class _Feedback extends StatelessWidget {
               ],
             ),
           ),
-        if (vocab.isNotEmpty) _Heading(l.reviewVocab),
+        if (vocab.isNotEmpty) SectionHeading(l.reviewVocab),
         for (final w in vocab)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 6),

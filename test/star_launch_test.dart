@@ -1,6 +1,6 @@
 import 'package:ai_language/core/motion/star_launch.dart';
 import 'package:ai_language/core/widgets/icon_star.dart';
-import 'package:ai_language/features/home/presentation/coming_soon_screen.dart';
+import 'package:ai_language/features/flashcards/presentation/screens/flashcards_screen.dart';
 import 'package:ai_language/features/home/presentation/home_tab.dart';
 import 'package:ai_language/features/home/presentation/learning_feature.dart';
 import 'package:ai_language/features/home/presentation/widgets/home_nav_bar.dart';
@@ -111,7 +111,7 @@ void main() {
     final from = app.starCenter(LearningFeature.flashcards);
     await tester.tapAt(from);
     await tester.pump();
-    expect(app.location, '/home/soon/flashcards');
+    expect(app.location, '/home/flashcards');
 
     await tester.pump(ms(400));
     final lifted = await app.grab('flashcards_0400');
@@ -121,7 +121,7 @@ void main() {
     await app.grab('flashcards_1500');
     await tester.pump(ms(900));
     await tester.pump(_frame);
-    expect(find.byType(ComingSoonScreen), findsOneWidget);
+    expect(find.byType(FlashcardsScreen), findsOneWidget);
     expect(find.byType(StarLaunchLayer), findsNothing);
     expect(StarLauncher.instance.phase.value, StarLaunchPhase.idle);
     await app.grab('flashcards_2400');

@@ -8,11 +8,12 @@ import 'package:ai_language/core/motion/fade_through_stack.dart';
 import 'package:ai_language/core/motion/motion_scope.dart';
 import 'package:ai_language/core/motion/pointer_tracker.dart';
 import 'package:ai_language/core/motion/star_page.dart';
+import 'package:ai_language/core/result/result.dart';
 import 'package:ai_language/core/theme/app_colors.dart';
 import 'package:ai_language/core/widgets/icon_star.dart';
 import 'package:ai_language/features/activity/domain/entities/activity.dart';
 import 'package:ai_language/features/activity/presentation/activity_providers.dart';
-import 'package:ai_language/features/home/presentation/coming_soon_screen.dart';
+import 'package:ai_language/features/flashcards/presentation/screens/flashcards_screen.dart';
 import 'package:ai_language/features/home/presentation/home_screen.dart';
 import 'package:ai_language/features/home/presentation/home_shell.dart';
 import 'package:ai_language/features/home/presentation/home_tab.dart';
@@ -21,6 +22,7 @@ import 'package:ai_language/features/home/presentation/widgets/home_nav_bar.dart
 import 'package:ai_language/features/home/presentation/widgets/orbit_stage.dart';
 import 'package:ai_language/features/profile/domain/entities/user_profile.dart';
 import 'package:ai_language/features/profile/presentation/profile_providers.dart';
+import 'package:ai_language/features/words/presentation/saved_words_providers.dart';
 import 'package:ai_language/l10n/l10n.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -79,12 +81,9 @@ class HomeApp {
                       pageBuilder: (c, s) => NoTransitionPage(key: s.pageKey, child: const HomeScreen()),
                       routes: [
                         GoRoute(
-                          path: 'soon/:feature',
+                          path: 'flashcards',
                           parentNavigatorKey: root,
-                          pageBuilder: (c, s) => StarPage(
-                            key: s.pageKey,
-                            child: ComingSoonScreen(feature: LearningFeature.fromId(s.pathParameters['feature'])),
-                          ),
+                          pageBuilder: (c, s) => StarPage(key: s.pageKey, child: const FlashcardsScreen()),
                         ),
                       ],
                     )
@@ -111,6 +110,7 @@ class HomeApp {
         sharedPreferencesProvider.overrideWithValue(prefs),
         currentProfileProvider.overrideWith((ref) => profile ?? Stream.value(profileFixture)),
         activitySummaryProvider.overrideWith((ref) => activity),
+        savedWordsProvider.overrideWith((ref) => const Ok([])),
       ],
       child: RepaintBoundary(
         key: boundary,

@@ -18,11 +18,13 @@ import '../features/conversation/presentation/conversation_providers.dart';
 import '../features/conversation/presentation/screens/chat_screen.dart';
 import '../features/conversation/presentation/screens/review_screen.dart';
 import '../features/conversation/presentation/screens/scenario_picker_screen.dart';
+import '../features/flashcards/presentation/screens/flashcard_review_screen.dart';
+import '../features/flashcards/presentation/screens/flashcards_screen.dart';
+import '../features/grammar/presentation/screens/grammar_screen.dart';
 import '../features/home/presentation/coming_soon_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/home/presentation/home_shell.dart';
 import '../features/home/presentation/home_tab.dart';
-import '../features/home/presentation/learning_feature.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/vocabulary/presentation/screens/topic_screen.dart';
@@ -55,10 +57,12 @@ GoRoute _fade(
   String path,
   Widget Function(GoRouterState state) build, {
   List<RouteBase> routes = const [],
+  GlobalKey<NavigatorState>? parent,
   Duration duration = Motion.medium,
 }) {
   return GoRoute(
     path: path,
+    parentNavigatorKey: parent,
     routes: routes,
     pageBuilder: (context, state) => CustomTransitionPage(
       key: state.pageKey,
@@ -145,9 +149,16 @@ final routerProvider = Provider<GoRouter>((ref) {
                     _star('profile', (_) => const ProfileScreen(), parent: root),
                     _star('settings', (_) => const SettingsScreen(), parent: root),
                     _star(
-                      'soon/:feature',
-                      (state) => ComingSoonScreen(feature: LearningFeature.fromId(state.pathParameters['feature'])),
+                      'flashcards',
+                      (_) => const FlashcardsScreen(),
                       parent: root,
+                      routes: [
+                        _fade(
+                          'review',
+                          (state) => FlashcardReviewScreen(all: state.uri.queryParameters['all'] == '1'),
+                          parent: root,
+                        ),
+                      ],
                     ),
                   ])
                 else if (tab == HomeTab.conversation)
@@ -186,8 +197,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                       ],
                     ),
                   ])
+                else if (tab == HomeTab.grammar)
+                  _tab(tab.location, (_) => const GrammarScreen())
                 else
-                  _tab(tab.location, (_) => ComingSoonScreen(feature: tab.feature, inTab: true)),
+                  _tab(tab.location, (_) => const ComingSoonScreen()),
               ],
             ),
         ],

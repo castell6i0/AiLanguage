@@ -58,6 +58,7 @@ abstract final class CuteIcons {
   static const trash = CuteIconData(IconData(0xe4a7, fontFamily: _duo), IconData(0xe4a6, fontFamily: _duo));
   static const user = CuteIconData(IconData(0xe4c3, fontFamily: _duo), IconData(0xe4c2, fontFamily: _duo));
   static const userPlus = CuteIconData(IconData(0xe4d1, fontFamily: _duo), IconData(0xe4d0, fontFamily: _duo));
+  static const x = CuteIconData(IconData(0xe4f6, fontFamily: _bold));
   static const warningCircle = CuteIconData(IconData(0xe4e3, fontFamily: _duo), IconData(0xe4e2, fontFamily: _duo));
 }
 

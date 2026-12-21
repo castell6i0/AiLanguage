@@ -31,6 +31,9 @@ class WordCard {
   /// The same word in any case is saved once.
   String get key => word.toLowerCase();
 
+  /// The word as the example writes it: "commutes" for "commute".
+  String? get usedInExample => RegExp('\\b${RegExp.escape(word)}\\w*', caseSensitive: false).stringMatch(example);
+
   Map<String, dynamic> toJson() => {
     'word': word,
     'ipa': ipa,
