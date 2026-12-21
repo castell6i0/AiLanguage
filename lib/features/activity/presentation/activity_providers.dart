@@ -1,4 +1,4 @@
-// Activity repository per backend, today's summary for Home, and the logger every feature calls.
+// Activity repository per backend, the summary for Home and Progress, and the logger every feature calls.
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
@@ -23,8 +23,8 @@ final activityRepositoryProvider = Provider<ActivityRepository>(
 );
 
 final activitySummaryProvider = FutureProvider<ActivitySummary>((ref) async {
-  if (ref.watch(authStateProvider).value == null) return ActivitySummary.none;
   final now = DateTime.now();
+  if (ref.watch(authStateProvider).value == null) return ActivitySummary.from(const {}, now);
   final midnight = Timer(untilNextVnDay(now), ref.invalidateSelf);
   final lifecycle = AppLifecycleListener(onResume: () {
     if (vnDay(DateTime.now()) != vnDay(now)) ref.invalidateSelf();
@@ -35,8 +35,9 @@ final activitySummaryProvider = FutureProvider<ActivitySummary>((ref) async {
   });
   // shortcut: the streak stops growing past 365 days, ask for more days when someone gets there.
   final counts = await ref.watch(activityRepositoryProvider).dailyCounts(365);
-  return ActivitySummary.from(counts.fold((_) => const {}, (c) => c), now);
-});
+  // Offline is an error, not a day without learning: Home keeps the last summary and Progress says so.
+  return ActivitySummary.from(counts.fold((failure) => throw failure, (c) => c), now);
+}, retry: (_, _) => null);
 
 final logActivityProvider = Provider(
   (ref) => (ActivityKind kind, {String? about}) async {

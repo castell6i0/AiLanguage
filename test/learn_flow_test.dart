@@ -9,11 +9,14 @@ import 'package:ai_language/core/config/backend_mode.dart';
 import 'package:ai_language/core/di/core_providers.dart';
 import 'package:ai_language/core/error/failure.dart';
 import 'package:ai_language/core/result/result.dart';
+import 'package:ai_language/core/theme/app_theme.dart';
 import 'package:ai_language/core/widgets/app_buttons.dart';
 import 'package:ai_language/core/widgets/constellation.dart';
 import 'package:ai_language/core/widgets/learn_row.dart';
 import 'package:ai_language/core/widgets/speech_bubble.dart';
 import 'package:ai_language/core/widgets/uni.dart';
+import 'package:ai_language/features/activity/data/local_activity_repository.dart';
+import 'package:ai_language/features/activity/domain/entities/activity.dart';
 import 'package:ai_language/features/activity/presentation/activity_providers.dart';
 import 'package:ai_language/features/auth/domain/entities/app_user.dart';
 import 'package:ai_language/features/auth/presentation/auth_providers.dart';
@@ -79,13 +82,24 @@ class _Ai extends FakeConversationRepository {
       offline ? Future.value(const Err(NetworkFailure())) : super.review(scenario, history);
 }
 
+class _Activity extends LocalActivityRepository {
+  _Activity(SharedPreferences prefs) : super(prefs, 'u1');
+
+  var offline = false;
+
+  @override
+  Future<Result<Map<DateTime, int>>> dailyCounts(int days) =>
+      offline ? Future.value(const Err(NetworkFailure())) : super.dailyCounts(days);
+}
+
 class _App {
-  _App(this.tester, this.container, this.tts, this.ai, this.auth, this.profile);
+  _App(this.tester, this.container, this.tts, this.ai, this.activity, this.auth, this.profile);
 
   final WidgetTester tester;
   final ProviderContainer container;
   final _Tts tts;
   final _Ai ai;
+  final _Activity activity;
   final StreamController<AppUser?> auth;
   final StreamController<UserProfile?> profile;
 
@@ -103,7 +117,9 @@ class _App {
     double textScale = 1,
     LearnerLevel level = LearnerLevel.beginner,
     List<String> words = const [],
+    Map<int, int> learnt = const {},
     bool motion = true,
+    bool offline = false,
   }) async {
     tester.view.physicalSize = Size(width, 2600);
     tester.view.devicePixelRatio = 1;
@@ -115,6 +131,11 @@ class _App {
     SharedPreferences.setMockInitialValues({
       'settings.locale': 'vi',
       'settings.motion': motion,
+      // Activities by how many days ago.
+      'localActivity.u1': jsonEncode({
+        for (final MapEntry(key: ago, value: n) in learnt.entries)
+          vnDay(DateTime.now()).subtract(Duration(days: ago)).toIso8601String(): n,
+      }),
       'localWords.u1': jsonEncode({
         for (final w in words)
           w: WordCard(
@@ -129,6 +150,7 @@ class _App {
     final prefs = await SharedPreferences.getInstance();
     final tts = _Tts();
     final ai = _Ai();
+    final activity = _Activity(prefs)..offline = offline;
     final auth = StreamController<AppUser?>()..add(user);
     final profile = StreamController<UserProfile?>()..add(profileAt(level));
     final container = ProviderContainer(
@@ -138,6 +160,7 @@ class _App {
         splashDelayProvider.overrideWith((ref) async {}),
         authStateProvider.overrideWith((ref) => auth.stream),
         currentProfileProvider.overrideWith((ref) => profile.stream),
+        activityRepositoryProvider.overrideWithValue(activity),
         textToSpeechProvider.overrideWithValue(tts),
         speechToTextProvider.overrideWithValue(_NoStt()),
         conversationRepositoryProvider.overrideWithValue(ai),
@@ -146,7 +169,7 @@ class _App {
     addTearDown(container.dispose);
     // The app watches the router; only reading it would leave its sign-in stream paused.
     container.listen(routerProvider, (_, _) {});
-    final app = _App(tester, container, tts, ai, auth, profile);
+    final app = _App(tester, container, tts, ai, activity, auth, profile);
     await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const AiLanguageApp()));
     await app.settle();
     app.router.go(location);
@@ -329,6 +352,7 @@ void main() {
         picker,
         chat,
         AppRoutes.learn('grammar'),
+        AppRoutes.learn('progress'),
       ]) {
         app.router.go(page);
         await app.settle();
@@ -483,6 +507,82 @@ void main() {
     expect(find.text('2/2'), findsOneWidget);
     await app.settle();
   });
+
+  testWidgets('progress shows the streak, the goal, five weeks of days and the words of each level', (tester) async {
+    final app = await _App.open(
+      tester,
+      AppRoutes.learn('progress'),
+      words: ['wake up', 'commute', 'inequality', 'not in any topic'],
+      learnt: {0: 3, 1: 10, 2: 12, 5: 1, 40: 9},
+    );
+    expect(find.text('3 ngày liên tiếp'), findsOneWidget);
+    expect(find.text('Hôm nay 3/10'), findsOneWidget);
+    expect(find.bySemanticsLabel('Có học 4 trong 35 ngày, đạt mục tiêu 2 ngày'), findsOneWidget);
+    expect(
+      [
+        for (final n in ['2/200', '0/100', '1/100']) find.text(n).evaluate().length,
+      ],
+      [1, 1, 1],
+    );
+
+    await app.container.read(logActivityProvider)(ActivityKind.turn);
+    await app.settle();
+    expect(find.text('Hôm nay 4/10'), findsOneWidget, reason: 'the open page follows');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a new learner sees an empty calendar, not an error', (tester) async {
+    await _App.open(tester, AppRoutes.learn('progress'));
+    expect(find.text('Chưa có chuỗi ngày'), findsOneWidget);
+    expect(find.bySemanticsLabel('Có học 0 trong 35 ngày, đạt mục tiêu 0 ngày'), findsOneWidget);
+    expect(find.text('0/200'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('offline, progress says so and can be retried; what was loaded before stays', (tester) async {
+    final app = await _App.open(tester, AppRoutes.home, learnt: {0: 3, 1: 1});
+    expect(find.text('2 ngày'), findsOneWidget);
+    app.activity.offline = true;
+    app.container.invalidate(activitySummaryProvider);
+    await app.settle();
+    expect(find.text('2 ngày'), findsOneWidget, reason: 'Home keeps the streak');
+
+    app.router.go(AppRoutes.learn('progress'));
+    await app.settle();
+    expect(find.text('Mất kết nối mạng, thử lại sau nhé'), findsOneWidget);
+    expect(find.text('2 ngày liên tiếp'), findsOneWidget);
+    app.activity.offline = false;
+    await app.tap(find.text('Thử lại'));
+    expect(find.text('Mất kết nối mạng, thử lại sau nhé'), findsNothing);
+    expect(find.text('2 ngày liên tiếp'), findsOneWidget);
+  });
+
+  testWidgets('offline from the start, progress shows no made-up zeros', (tester) async {
+    await _App.open(tester, AppRoutes.learn('progress'), offline: true);
+    expect(find.text('Mất kết nối mạng, thử lại sau nhé'), findsOneWidget);
+    expect(find.text('Chưa có chuỗi ngày'), findsNothing);
+    expect(find.text('Từ đã lưu'), findsOneWidget, reason: 'the words did load');
+  });
+
+  for (final (name, recent, strokes) in [
+    ('today counts', [0, 5, 0, 5, 5, 5], [2.0, 2.0]),
+    ('nothing yet today keeps the streak bright', [5, 5, 0, 5, 5, 0], [1.5, 2.0]),
+    ('a missed day ends it', [0, 5, 5, 5, 0, 0], [1.5, 1.5]),
+  ]) {
+    testWidgets('the calendar joins days in a row: $name', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          home: Scaffold(body: StarDays([...List.filled(29, 0), ...recent], goal: 5, weekday: 1)),
+        ),
+      );
+      final canvas = TestRecordingCanvas();
+      final paint = find.descendant(of: find.byType(StarDays), matching: find.byType(CustomPaint)).first;
+      tester.widget<CustomPaint>(paint).painter!.paint(canvas, tester.getSize(paint));
+      final lines = canvas.invocations.map((i) => i.invocation).where((i) => i.memberName == #drawLine);
+      expect([for (final l in lines) (l.positionalArguments[2] as Paint).strokeWidth], strokes);
+    });
+  }
 
   for (final (width, height) in [(320.0, 568.0), (375.0, 812.0), (1200.0, 700.0)]) {
     testWidgets('every learning page fits ${width.round()}×${height.round()} with large text', (tester) async {

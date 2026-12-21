@@ -187,9 +187,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get featureProgressHint => 'See how you grow';
 
   @override
-  String get comingSoonTitle => 'Uni is still getting this ready';
-
-  @override
   String get navHome => 'Home';
 
   @override
@@ -550,7 +547,23 @@ class AppLocalizationsEn extends AppLocalizations {
       '10 quick questions a round. Uni explains every one you miss.';
 
   @override
-  String get soonProgress => 'Your last five weeks and the words you saved.';
+  String progressToday(int done, int goal) {
+    return 'Today $done/$goal';
+  }
+
+  @override
+  String progressDays(int studied, int total, int met) {
+    return 'Studied on $studied of $total days, goal met on $met';
+  }
+
+  @override
+  String get progressStudied => 'Studied';
+
+  @override
+  String get progressGoalMet => 'Goal met';
+
+  @override
+  String get progressWords => 'Saved words';
 
   @override
   String get flashEmpty =>

@@ -263,10 +263,14 @@ Thứ tự đọc và focus: trái, phải, trái, phải, theo thứ tự trong
 - Một hàng: "5 ngày liên tiếp" (17 đậm) bên trái, "Hôm nay 6/10" (13) bên phải. Dưới là vạch 8 px màu sao Tiến độ.
 - Lịch 35 ngày, 7 cột, ô cuối là hôm nay (Uni 40 đứng đó). Nghỉ: chấm mờ. Có học: sao r 6. Đạt mục tiêu: sao r 10. Ngày học liền nhau được nối; chuỗi hiện tại dùng đường sáng. Sang hàng mới thì đường chạy tới mép rồi vào từ mép kia. Đây là biểu đồ chính duy nhất. Chú giải chỉ có "Có học" và "Đạt mục tiêu".
 - "Từ đã lưu": 3 hàng theo mức, vạch 6 px và số `13/200`. Từ lấy từ buổi nói không thuộc mức nào nên không tính ở đây.
+- Mất mạng: thông báo lỗi và nút "Thử lại" ở đầu trang; phần nào đã tải được vẫn hiện, không hiện số 0 giả. Hôm nay chưa học thì chuỗi tới hôm qua vẫn sáng, Uni đứng riêng.
+- Dựng ở `progress_screen.dart`, lịch là `StarDays` trong `constellation.dart`.
 
 ### 7.4 Chưa mở (`ComingSoonScreen`)
 
-- Giờ chỉ còn trang Tiến độ dùng. Trang tab không có đầu trang.
+> Đã xoá khỏi code ngày 2026-12-21, khi trang cuối cùng (Tiến độ) dựng xong. Giữ mô tả lại để tham khảo.
+
+- Trang tab không có đầu trang.
 - `Constellation` hình của trang đó, toàn sao mờ.
 - "Uni đang chuẩn bị bài này" (17 đậm) và một câu nói rõ trang sẽ có gì:
   - Tiến độ: "Lịch học 5 tuần và số từ bạn đã lưu." / "Your last five weeks and the words you saved."
@@ -279,7 +283,7 @@ Thứ tự đọc và focus: trái, phải, trái, phải, theo thứ tự trong
 |---|---|
 | Đã lưu x/20, tổng từ đã lưu, từ theo mức | Có: `savedWordKeysProvider` giao với `vocabularyProvider` |
 | Streak, hôm nay/mục tiêu, trình độ | Có |
-| Lịch 35 ngày | Repository có `dailyCounts(days)`; **cần thêm** một provider trả cả bảng đếm |
+| Lịch 35 ngày | Có: `activitySummaryProvider`, trường `lastDays` |
 | Danh sách thẻ, `status`, ghi kết quả ôn | Có: `savedWordsProvider`, `reviewWordProvider` |
 | Câu hỏi, điểm lần trước | Có: `grammarQuestionsProvider`, `recentRoundsProvider` |
 
@@ -315,7 +319,7 @@ Trạng thái đã lưu khác nhau cả hình (sao và chấm) lẫn cỡ, khôn
 - Chat: chữ trạng thái ở bệ nói là `liveRegion`. Từ sai là nút: "a orange, có lỗi, bấm để xem cách sửa"; mở ra thì đọc phần giải thích. Đường tín hiệu và sao lượt bị loại khỏi semantics.
 - Ngữ pháp: phím 1 đến 4 chọn đáp án, Enter sang câu. Kết quả đọc qua `liveRegion`.
 - Flashcard: Space lật, mũi tên trái/phải chấm. Mặt sau chỉ có trong semantics khi đã lật.
-- Lịch: một node tóm tắt "Có học 17 trong 35 ngày, chuỗi hiện tại 5 ngày", không phải 35 node.
+- Lịch: một node tóm tắt "Có học 17 trong 35 ngày, đạt mục tiêu 8 ngày", không phải 35 node. Chuỗi ngày đã được đọc ở tiêu đề ngay trên.
 
 ## 11. Chuyển động
 
@@ -350,7 +354,7 @@ Không có hiệu ứng lặp nào khác. `MotionScope` tắt: mọi thứ đổ
 | `convMistake` (chỉ cho trình đọc màn hình) | {word}: có lỗi, bấm để xem cách sửa | {word}: mistake, tap to see the fix |
 | 3 câu ở 7.4 | | |
 
-Sửa: `reviewNoMistakes` bỏ dấu chấm than. Không còn dùng: `convPickTitle`, `convPickSubtitle`, `comingSoonBody`, `reviewTitle`, `reviewTurns`.
+Sửa: `reviewNoMistakes` bỏ dấu chấm than. Không còn dùng: `convPickTitle`, `convPickSubtitle`, `comingSoonBody`, `comingSoonTitle`, `soonProgress`, `reviewTitle`, `reviewTurns`.
 
 ## 13. Xoá được
 

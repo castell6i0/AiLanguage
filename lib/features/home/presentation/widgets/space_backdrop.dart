@@ -339,27 +339,6 @@ void _paintHorizonMoon(Canvas canvas, Size size, SpacePalette palette) {
   );
 }
 
-/// Only the big moon's edge along the bottom, for pages outside Home.
-class HorizonMoon extends StatelessWidget {
-  const HorizonMoon({super.key});
-
-  @override
-  Widget build(BuildContext context) =>
-      CustomPaint(size: Size.infinite, painter: _HorizonMoonPainter(SpacePalette.of(context)));
-}
-
-class _HorizonMoonPainter extends CustomPainter {
-  _HorizonMoonPainter(this.palette);
-
-  final SpacePalette palette;
-
-  @override
-  void paint(Canvas canvas, Size size) => _paintHorizonMoon(canvas, size, palette);
-
-  @override
-  bool shouldRepaint(_HorizonMoonPainter old) => old.palette != palette;
-}
-
 class _TwinklePainter extends CustomPainter {
   _TwinklePainter(this.palette, this.clock) : super(repaint: clock);
 

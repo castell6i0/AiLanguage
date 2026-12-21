@@ -18,7 +18,6 @@ class PageShell extends StatefulWidget {
     this.title,
     this.header,
     this.footer,
-    this.backdrop,
     this.inset = Space.xl,
     this.fill = false,
   });
@@ -41,9 +40,6 @@ class PageShell extends StatefulWidget {
   /// Stays at the bottom while the page scrolls.
   final Widget? footer;
 
-  /// Painted behind the page.
-  final Widget? backdrop;
-
   /// The page's side margins.
   final double inset;
 
@@ -59,15 +55,13 @@ class _PageShellState extends State<PageShell> {
 
   @override
   Widget build(BuildContext context) {
-    final PageShell(:leading, :actions, :child, :dreamy, :scrollable, :title, :header, :footer, :backdrop, :inset, :fill) =
-        widget;
+    final PageShell(:leading, :actions, :child, :dreamy, :scrollable, :title, :header, :footer, :inset, :fill) = widget;
     final hasBar = leading != null || actions.isNotEmpty;
     final edge = EdgeInsets.fromLTRB(inset, Space.lg, inset, Space.xxl);
     final page = Scaffold(
       body: Stack(
         children: [
           if (dreamy) Positioned.fill(child: DreamySky(anchor: _skyCenter)),
-          if (backdrop != null) Positioned.fill(child: backdrop),
           SafeArea(
             child: Center(
               child: ConstrainedBox(

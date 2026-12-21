@@ -209,6 +209,108 @@ class _StarArcPainter extends CustomPainter {
   bool shouldRepaint(_StarArcPainter old) => true;
 }
 
+/// Weeks of learning as rows of stars: a dot for a day off, a small star for a day with learning, a big one once
+/// the goal was met. Days in a row are joined, the current streak brighter, and Uni stands on today.
+class StarDays extends StatelessWidget {
+  const StarDays(this.counts, {super.key, required this.goal, required this.weekday});
+
+  /// Activities per day over whole weeks, today last.
+  final List<int> counts;
+  final int goal;
+
+  /// Today's, as in [DateTime.weekday].
+  final int weekday;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.bodySmall;
+    final names = MaterialLocalizations.of(context).narrowWeekdays;
+    final weeks = counts.length ~/ 7;
+    return Column(
+      children: [
+        Row(
+          children: [
+            for (var i = 0; i < 7; i++)
+              Expanded(
+                child: Text(
+                  names[(weekday + 1 + i) % 7],
+                  textAlign: TextAlign.center,
+                  style: i == 6
+                      ? style?.copyWith(fontWeight: FontWeight.w700, color: context.colors.textPrimary)
+                      : style,
+                ),
+              ),
+          ],
+        ),
+        SizedBox(
+          height: 46.0 * weeks,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              CustomPaint(painter: _StarDaysPainter(counts, goal, context.colors, Theme.of(context).brightness)),
+              Align(
+                alignment: Alignment.bottomRight,
+                child: FractionallySizedBox(
+                  widthFactor: 1 / 7,
+                  heightFactor: 1 / weeks,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Uni(size: 40, orbit: false, face: UniFace(joy: math.min(counts.last / goal, 1))),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _StarDaysPainter extends CustomPainter {
+  _StarDaysPainter(this.counts, this.goal, this.colors, this.brightness);
+
+  final List<int> counts;
+  final int goal;
+  final AppColors colors;
+  final Brightness brightness;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final today = counts.length - 1;
+    final cell = Size(size.width / 7, size.height / (counts.length / 7));
+    Offset at(int i) => Offset((i % 7 + 0.5) * cell.width, (i ~/ 7 + 0.5) * cell.height);
+    // Nothing yet today does not end the streak.
+    var streak = counts[today] > 0 ? today + 1 : today;
+    while (streak > 0 && counts[streak - 1] > 0) {
+      streak--;
+    }
+    final (dimLine, litLine) = _lines(colors, brightness);
+    for (var i = 0; i < today; i++) {
+      if (counts[i] == 0 || counts[i + 1] == 0) continue;
+      final (from, to) = (at(i), at(i + 1));
+      final line = Paint()
+        ..strokeWidth = i >= streak ? 2 : 1.5
+        ..color = i >= streak ? litLine : dimLine;
+      if (from.dy == to.dy) {
+        canvas.drawLine(from, to, line);
+      } else {
+        // Out at the end of the week and in again at the start of the next.
+        canvas.drawLine(from, Offset(size.width, from.dy), line);
+        canvas.drawLine(Offset(0, to.dy), to, line);
+      }
+    }
+    for (var i = 0; i < today; i++) {
+      counts[i] == 0
+          ? canvas.drawCircle(at(i), 2.6, _dim(colors, brightness))
+          : _litStar(canvas, at(i), counts[i] >= goal ? 10 : 6, colors, brightness);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_StarDaysPainter old) => true;
+}
+
 /// The mark in front of a word: a gold star once saved, a small dot before.
 class WordStar extends StatelessWidget {
   const WordStar({super.key, required this.lit, this.size = 16});

@@ -180,9 +180,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get featureProgressHint => 'Xem bạn tiến bộ';
 
   @override
-  String get comingSoonTitle => 'Uni đang chuẩn bị bài này';
-
-  @override
   String get navHome => 'Trang chủ';
 
   @override
@@ -522,7 +519,23 @@ class AppLocalizationsVi extends AppLocalizations {
       'Mỗi lượt 10 câu trắc nghiệm. Sai câu nào, Uni giải thích câu đó bằng tiếng Việt.';
 
   @override
-  String get soonProgress => 'Lịch học 5 tuần và số từ bạn đã lưu.';
+  String progressToday(int done, int goal) {
+    return 'Hôm nay $done/$goal';
+  }
+
+  @override
+  String progressDays(int studied, int total, int met) {
+    return 'Có học $studied trong $total ngày, đạt mục tiêu $met ngày';
+  }
+
+  @override
+  String get progressStudied => 'Có học';
+
+  @override
+  String get progressGoalMet => 'Đạt mục tiêu';
+
+  @override
+  String get progressWords => 'Từ đã lưu';
 
   @override
   String get flashEmpty =>

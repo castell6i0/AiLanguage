@@ -22,6 +22,14 @@ void main() {
     expect(ActivitySummary.from({}, noonVn).streak, 0);
   });
 
+  test('the last 35 days, today last, older ones left out', () {
+    final days = ActivitySummary.from({d(20): 3, d(18): 2, DateTime.utc(2026, 11, 16): 7, DateTime.utc(2026, 11, 15): 9}, noonVn).lastDays;
+    expect(days, hasLength(35));
+    expect(days.sublist(32), [2, 0, 3]);
+    expect(days.first, 7);
+    expect(days.where((n) => n > 0), hasLength(3));
+  });
+
   test('the day turns at midnight in Vietnam, not UTC', () {
     expect(vnDay(DateTime.utc(2026, 12, 19, 16, 59)), d(19));
     expect(vnDay(DateTime.utc(2026, 12, 19, 17)), d(20));

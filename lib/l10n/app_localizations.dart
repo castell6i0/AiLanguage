@@ -410,12 +410,6 @@ abstract class AppLocalizations {
   /// **'See how you grow'**
   String get featureProgressHint;
 
-  /// No description provided for @comingSoonTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Uni is still getting this ready'**
-  String get comingSoonTitle;
-
   /// No description provided for @navHome.
   ///
   /// In en, this message translates to:
@@ -1046,11 +1040,35 @@ abstract class AppLocalizations {
   /// **'10 quick questions a round. Uni explains every one you miss.'**
   String get grammarIntro;
 
-  /// No description provided for @soonProgress.
+  /// No description provided for @progressToday.
   ///
   /// In en, this message translates to:
-  /// **'Your last five weeks and the words you saved.'**
-  String get soonProgress;
+  /// **'Today {done}/{goal}'**
+  String progressToday(int done, int goal);
+
+  /// No description provided for @progressDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Studied on {studied} of {total} days, goal met on {met}'**
+  String progressDays(int studied, int total, int met);
+
+  /// No description provided for @progressStudied.
+  ///
+  /// In en, this message translates to:
+  /// **'Studied'**
+  String get progressStudied;
+
+  /// No description provided for @progressGoalMet.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal met'**
+  String get progressGoalMet;
+
+  /// No description provided for @progressWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved words'**
+  String get progressWords;
 
   /// No description provided for @flashEmpty.
   ///

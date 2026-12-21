@@ -21,11 +21,11 @@ import '../features/conversation/presentation/screens/scenario_picker_screen.dar
 import '../features/flashcards/presentation/screens/flashcard_review_screen.dart';
 import '../features/flashcards/presentation/screens/flashcards_screen.dart';
 import '../features/grammar/presentation/screens/grammar_screen.dart';
-import '../features/home/presentation/coming_soon_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/home/presentation/home_shell.dart';
 import '../features/home/presentation/home_tab.dart';
 import '../features/profile/presentation/profile_screen.dart';
+import '../features/progress/presentation/screens/progress_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/vocabulary/presentation/screens/topic_screen.dart';
 import '../features/vocabulary/presentation/screens/topics_screen.dart';
@@ -200,7 +200,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 else if (tab == HomeTab.grammar)
                   _tab(tab.location, (_) => const GrammarScreen())
                 else
-                  _tab(tab.location, (_) => const ComingSoonScreen()),
+                  _tab(tab.location, (_) => const ProgressScreen()),
               ],
             ),
         ],
