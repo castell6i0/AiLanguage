@@ -5,29 +5,41 @@
 
 ---
 
-## Tiến độ (checkpoint 2026-12-20)
+## Tiến độ (checkpoint 2026-12-21)
 
 Q1–Q6 ở mục 0 đã được duyệt theo đề xuất. Nhánh `feat/streak`, **chưa push**.
 
 | Tính năng | Trạng thái | Ghi chú |
 |---|---|---|
 | A. Hoạt động học + Streak + Mục tiêu ngày | **Xong** | Commit `4761eeb` (plan) và `a5182ca` (tính năng). SQL `activities` + RPC đã chạy trên Supabase nhóm. tester-senior test 2 vòng trên emulator Android: đạt. `flutter analyze` sạch, 90/90 test. |
-| B. Tổng kết hội thoại | Chưa bắt đầu | Phải deploy lại Worker (tài khoản Cloudflare của Minh, người dùng đã được mời). |
-| C. Từ vựng | Chưa bắt đầu | |
-| D. Flashcard | Chưa bắt đầu | |
-| E. Quiz ngữ pháp | Chưa bắt đầu | |
+| B. Tổng kết hội thoại | **Xong, chờ thử Android với AI thật** | Commit `de0f99c` (Worker, SQL) và `294467b` (app). SQL đã chạy trên Supabase nhóm. Worker có `/v1/feedback` đã deploy ngày 2026-12-21 (bản `23a83217`; lùi lại: `npx wrangler rollback bc7dfa23-3bfe-4d8c-818e-4f72218bacd8` trong `worker/`). Đã thử 2 buổi nói với Gemini thật, tổng kết đúng và lưu được. |
+| C. Từ vựng | **Xong, chờ duyệt từ** | Commit `294467b`. 400 từ, 20 chủ đề × 20 từ: Mới bắt đầu 200, Trung cấp 100, Nâng cao 100. Do AI soạn, **chờ người dùng duyệt** (`assets/content/vocabulary.json`). Tab lọc theo trình độ, mở ra ở mức trong Hồ sơ. Lưu từ lên Supabase đã thử được (từ màn tổng kết). |
+| Trình độ người học (thêm ngoài plan) | **Xong** | Commit `294467b`. Chọn Mới bắt đầu / Trung cấp / Nâng cao trong Hồ sơ, gửi cho AI ở cả hội thoại và tổng kết. Cùng 2 câu nói, mức Nâng cao cho câu hỏi dài hơn và từ khó hơn (`pitch` so với `hobby`). |
+| Giao diện mới (thêm ngoài plan) | **Xong** | Commit `294467b`. Đã xem trên web và emulator Android (Từ vựng, danh sách tình huống, chat, mic; chưa mở tổng kết). Uni ở mọi trang theo màu trong Hồ sơ. Từ vựng, Trò chuyện và trang chưa mở theo `docs/design/learning-pages.md`: bỏ tiêu đề lớn, Uni không còn ở giữa, mỗi chủ đề là một chòm sao 20 sao (sao sáng = từ đã lưu). Ngữ pháp, Flashcard, Tiến độ mới có bản vẽ. |
+| D. Flashcard | Chưa bắt đầu | Bản vẽ: mục 7 của spec giao diện |
+| E. Quiz ngữ pháp | Chưa bắt đầu | Bản vẽ: mục 7 của spec giao diện |
 
 Ngoài plan, cùng nhánh: `039c103` header chat hiện "Practice mode: no AI" khi app build không có `AI_WORKER_URL`.
 
-**Còn tồn sau A (không chặn):**
-- Mới ghi hoạt động `turn`. `word`/`card`/`quiz` sẽ được ghi khi làm C, D, E.
-- Chế độ Supabase chưa thử đầu-cuối trong app; mới chạy SQL, kiểm tra quyền/RLS và đối chiếu tên tham số với code. Lần đầu chạy app với `env/supabase.json` nên chat 1 câu rồi xem viên streak.
+**SQL mới đã chạy ngày 2026-12-21 trên Supabase nhóm** (`profiles.level`, `conversations`, `user_words`), đã thử quyền và RLS: chỉ đọc và thêm được dữ liệu của mình, từ trùng bị chặn, trình độ lạ bị chặn. Dựng project Supabase khác thì chạy cả `supabase/schema.sql` trước khi dùng app.
+
+**Lỗi tester-senior tìm ra ngày 2026-12-21, đã sửa và có test:** mở lại cùng tình huống ngay sau khi thoát thì chat đứng và mic còn mở; tổng kết sập khi phiên đăng nhập làm mới; lỗi TLS làm tổng kết chờ mãi; web: kết thúc lúc mic đang mở thì mic không tắt (kiểm bằng Node với mic giả); khen "không có lỗi" khi câu cuối chưa được chấm. Sửa thêm nghĩa của `look like` và ví dụ của `headline`.
+
+**Còn tồn (không chặn):**
+- Từ vựng, tester đề nghị xem lại: `beverage`, `apply for`, `accommodation`, `overtime`, và khoảng 10 ví dụ nối hai câu bằng dấu phẩy ("Get dressed quickly, we are late!").
+- Bấm nhanh hai lần nút "Xong" ở tổng kết thì cú bấm thứ hai trúng thanh tab bên dưới.
+- Mức của từng chủ đề do AI tự xếp, chưa đối chiếu với danh sách từ chuẩn nào (CEFR).
+- Đã ghi hoạt động `turn` và `word`. `card`/`quiz` sẽ được ghi khi làm D, E.
+- Chế độ Supabase đã thử đầu-cuối trên web (đăng nhập, hồ sơ, hội thoại, tổng kết, lưu từ, streak 5/10 đúng); Android thì chưa.
+- Gemini đôi khi bỏ sót lỗi trong lúc nói ("play very good" không bị tô ở một lần thử), phần "cách nói tự nhiên hơn" của tổng kết vẫn sửa thành "very well".
 - Viên streak cắt chữ khi số ngày rất lớn (`365 ng…`).
 - Thanh trượt mục tiêu có 49 vạch chia, trông hơi dày.
 - Chưa nghe TalkBack thật; mới kiểm cây accessibility.
 - Có từ trước: hàng chọn màu Uni trong Hồ sơ tràn 8px ở màn ~320dp.
 
-**Việc tiếp theo:** push `feat/streak`, mở PR vào `main` (merge thì hỏi Minh trước), rồi bắt đầu B1.
+**Kiểm tra lúc commit:** `flutter analyze` sạch, 121/121 test app, 8/8 test Worker, `check_secrets` sạch.
+
+**Việc tiếp theo:** push để Minh có code khớp với server, duyệt 400 từ, thử Android với AI thật và Supabase. Sau đó làm D (cần thêm `grant update` cho `user_words`).
 
 ---
 
@@ -75,7 +87,7 @@ Index: `activities (user_id, created_at)`, `user_words (user_id, status)`.
 
 ### 2.2 Nội dung trong app (`assets/content/`)
 
-- `vocabulary.json`: 5 chủ đề × 20 từ. Mỗi từ: `word`, `ipa`, `part_of_speech`, `definition`, `example`. **Toàn bộ tiếng Anh**, không có nghĩa tiếng Việt.
+- `vocabulary.json`: 20 chủ đề × 20 từ, mỗi chủ đề có `level` (10 beginner, 5 intermediate, 5 advanced). Mỗi từ: `word`, `ipa`, `part_of_speech`, `definition`, `example`. **Toàn bộ tiếng Anh**, không có nghĩa tiếng Việt.
   Chủ đề đề xuất (khớp các tình huống hội thoại): Daily life, School, Food & drinks, Hobbies, Feelings.
 - `grammar.json`: 50 câu. Mỗi câu: `id`, `topic` (tiếng Anh), `question` (tiếng Anh, có chỗ trống `___`), `options` (4 lựa chọn tiếng Anh), `answer` (chỉ số), `explanation_vi` (**tiếng Việt**, dưới 30 từ).
   Chủ điểm: present simple/continuous, past simple, articles, prepositions, comparatives, can/must/should, there is/are, countable/uncountable.
@@ -151,9 +163,9 @@ Giao diện các màn mới: theo `docs/design/home-space.md` và `D:\AI-OS\thie
 ## 5. Tiêu chí nghiệm thu
 
 - [x] Streak và `done/goal` trên Home là số thật, đổi ngày theo giờ VN.
-- [ ] Mọi loại hoạt động (lượt nói, thêm từ, ôn thẻ, câu quiz) đều được đếm; ghi hoạt động lỗi không làm hỏng màn đang dùng. (Lượt nói và ghi lỗi: xong ở A. Còn thêm từ, ôn thẻ, câu quiz.)
+- [ ] Mọi loại hoạt động (lượt nói, thêm từ, ôn thẻ, câu quiz) đều được đếm; ghi hoạt động lỗi không làm hỏng màn đang dùng. (Lượt nói và ghi lỗi: xong ở A. Thêm từ: xong ở C. Còn ôn thẻ, câu quiz.)
 - [ ] Kết thúc hội thoại có tổng kết: lỗi (tiếng Việt) khớp với chỗ tô đỏ, cách nói hay và từ vựng (tiếng Anh); thêm từ vào flashcard được; mất mạng vẫn xem được phần lỗi.
-- [ ] Từ vựng: 5 chủ đề × 20 từ, nghe được, thêm vào kho được, không trùng.
+- [ ] Từ vựng: 20 chủ đề × 20 từ, lọc theo 3 trình độ, nghe được, thêm vào kho được, không trùng.
 - [ ] Flashcard: ôn tất cả / ôn từ chưa nhớ, vuốt và bấm đều được, giảm hiệu ứng vẫn dùng được.
 - [ ] Quiz: 10 câu mỗi lượt, giải thích tiếng Việt khi sai, lưu điểm, hiện điểm lần trước.
 - [ ] Chế độ local chạy đủ 5 tính năng (Feedback dùng Fake).
@@ -171,3 +183,10 @@ Ngoài phạm vi đợt này: màn Tiến độ (chức năng 6; dữ liệu A, 
 | 2026-12-20 | Người dùng đồng ý làm A trước. Một ngày được tính vào streak khi có ít nhất 1 hoạt động (không cần đủ mục tiêu ngày). Chế độ local chỉ lưu số đếm theo ngày, không lưu `kind`/`ref`. | Đơn giản nhất cho streak; màn Tiến độ sau này lấy chi tiết từ Supabase. |
 | 2026-12-20 | A có thêm thanh trượt sửa mục tiêu ngày (1–50) trong Hồ sơ; `UpdateProfile` chặn ngoài khoảng, màn Hồ sơ kẹp giá trị cũ về 1–50. | Trước đó app không có chỗ đổi mục tiêu (tester phát hiện), con số mục tiêu gần như vô nghĩa. |
 | 2026-12-20 | Streak tự tính lại lúc 0h giờ VN và khi app quay lại từ nền mà đã sang ngày; dữ liệu local đọc lỗi thì làm lại từ đầu. | Lỗi tester bắt trên emulator: để app ở nền qua đêm thì Home vẫn hiện số hôm qua. |
+| 2026-12-21 | B1–B2: màn và route tên là `review` (`/learn/conversation/review`). Gọi AI là hàm `review` trong `ConversationRepository`, không tách `FeedbackRepository`. | Worker và bản giả đã có sẵn đường gọi, auth và xử lý lỗi; tách riêng chỉ thêm file. |
+| 2026-12-21 | B3: `SavedWordsRepository` mới có `add` và `keys` (từ nào đã lưu). `list`, `review` và quyền sửa trạng thái để tới D. | Chưa màn nào dùng; không mở quyền ghi khi chưa cần. |
+| 2026-12-21 | B4: chỉ nút Kết thúc mở tổng kết, mũi tên quay lại vẫn thoát thẳng. Kết thúc cũng đóng mic và bỏ câu trả lời đang chờ. | Trước đó câu trả lời về muộn có thể được đọc đè lên màn sau. |
+| 2026-12-21 | Chế độ local giữ 20 buổi nói gần nhất. | `shared_preferences` không hợp để chứa dữ liệu lớn dần. |
+| 2026-12-21 | C2: trang con của Từ vựng dùng hiệu ứng mờ 0,28 giây thay vì ngôi sao. | Ngôi sao mất 2 giây mỗi lần, mở 20 từ thì chờ quá lâu. |
+| 2026-12-21 | Thêm chọn trình độ trong Hồ sơ (cột `profiles.level`, mặc định `beginner`). Không làm bài kiểm tra đầu vào. | Trước đó app luôn báo với AI là người mới bắt đầu, dù Worker đã hỗ trợ 3 mức. |
+| 2026-12-21 | Từ vựng tăng từ 100 lên 400 từ, mức gắn theo chủ đề (không gắn từng từ). Bộ chọn mức trên tab chỉ đổi danh sách đang xem, không đổi trình độ trong Hồ sơ. | Người dùng yêu cầu thêm 100 từ mỗi mức. Gắn theo chủ đề thì màn danh sách từ và chi tiết từ không phải sửa. |
