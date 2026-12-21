@@ -12,7 +12,7 @@ import 'package:ai_language/features/home/presentation/widgets/streak_pill.dart'
 import 'package:ai_language/features/profile/domain/entities/user_profile.dart';
 import 'package:ai_language/features/settings/presentation/widgets/appearance_buttons.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/semantics.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -279,6 +279,23 @@ void main() {
     await HomeApp.pump(tester, activity: const ActivitySummary(streak: 4, doneToday: 3));
     expect(find.text('4 ngày'), findsOneWidget);
     expect(find.text('3/10'), findsOneWidget);
+  });
+
+  testWidgets('TC-14 the pill never cuts its text, whatever the width and text size', (tester) async {
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    for (final (width, scale) in [(412.0, 1.0), (375.0, 1.0), (360.0, 1.6), (320.0, 1.6)]) {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      await HomeApp.pump(tester, size: Size(width, 812), activity: const ActivitySummary(streak: 365, doneToday: 50));
+      final texts = find.descendant(of: find.byKey(StreakPill.pillKey), matching: find.byType(RichText));
+      expect(texts, findsAtLeast(1));
+      for (final t in tester.renderObjectList<RenderParagraph>(texts)) {
+        expect(t.didExceedMaxLines, isFalse, reason: '${t.text.toPlainText()} at $width, text $scale');
+      }
+      expect(tester.takeException(), isNull);
+      final next = tester.getRect(find.byType(ThemeToggleButton));
+      expect(tester.getRect(find.byKey(StreakPill.pillKey)).right, lessThan(next.left));
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets('TC-14 on a 320 px screen the pill keeps only the flame and the days', (tester) async {

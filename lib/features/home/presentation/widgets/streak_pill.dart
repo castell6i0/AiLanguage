@@ -63,34 +63,37 @@ class StreakPill extends StatelessWidget {
                       height: 40,
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: Space.md),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            CuteIcon(CuteIcons.flame, size: 20, color: streak > 0 ? c.sun : c.textMuted),
-                            const SizedBox(width: 6),
-                            Flexible(child: _text(l.streakShort(streak), text?.copyWith(color: c.textPrimary))),
-                            if (!compact) ...[
-                              const SizedBox(width: Space.sm),
-                              SizedBox(width: 1, height: 16, child: ColoredBox(color: c.line)),
-                              const SizedBox(width: Space.sm),
-                              SizedBox.square(
-                                dimension: 16,
-                                child: TweenAnimationBuilder<double>(
-                                  tween: Tween(begin: 0, end: progress),
-                                  duration: const Duration(milliseconds: 900),
-                                  curve: Curves.easeOutCubic,
-                                  builder: (context, value, _) => CircularProgressIndicator(
-                                    value: value,
-                                    strokeWidth: 2.5,
-                                    color: c.primary,
-                                    backgroundColor: c.primarySoft,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              CuteIcon(CuteIcons.flame, size: 20, color: streak > 0 ? c.sun : c.textMuted),
+                              const SizedBox(width: 6),
+                              Text(l.streakShort(streak), style: text?.copyWith(color: c.textPrimary)),
+                              if (!compact) ...[
+                                const SizedBox(width: Space.sm),
+                                SizedBox(width: 1, height: 16, child: ColoredBox(color: c.line)),
+                                const SizedBox(width: Space.sm),
+                                SizedBox.square(
+                                  dimension: 16,
+                                  child: TweenAnimationBuilder<double>(
+                                    tween: Tween(begin: 0, end: progress),
+                                    duration: const Duration(milliseconds: 900),
+                                    curve: Curves.easeOutCubic,
+                                    builder: (context, value, _) => CircularProgressIndicator(
+                                      value: value,
+                                      strokeWidth: 2.5,
+                                      color: c.primary,
+                                      backgroundColor: c.primarySoft,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              const SizedBox(width: 6),
-                              Flexible(child: _text('$done/$goal', text?.copyWith(color: c.textSecondary))),
+                                const SizedBox(width: 6),
+                                Text('$done/$goal', style: text?.copyWith(color: c.textSecondary)),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
                       ),
                     ),
@@ -103,7 +106,4 @@ class StreakPill extends StatelessWidget {
       ),
     );
   }
-
-  Widget _text(String value, TextStyle? style) =>
-      Text(value, style: style, maxLines: 1, overflow: TextOverflow.ellipsis, softWrap: false);
 }
