@@ -43,6 +43,19 @@ class UniPalette {
       UniTone.values.firstWhere((t) => t.name == id, orElse: () => UniTone.lavender);
 }
 
+/// The color of every Uni below that isn't given its own: the one chosen in the profile.
+class UniScope extends InheritedWidget {
+  const UniScope({super.key, required this.tone, required super.child});
+
+  final UniTone tone;
+
+  static UniTone of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<UniScope>()?.tone ?? UniTone.lavender;
+
+  @override
+  bool updateShouldNotify(UniScope old) => old.tone != tone;
+}
+
 /// Uni's expression as blend weights (each 0..1), so Uni can ease from one
 /// feeling to another. The zero face is Uni's usual happy look.
 @immutable
@@ -102,7 +115,7 @@ class Uni extends StatefulWidget {
   const Uni({
     super.key,
     this.size = 120,
-    this.tone = UniTone.lavender,
+    this.tone,
     this.mood = UniMood.happy,
     this.orbit = true,
     this.wink = 0,
@@ -111,7 +124,9 @@ class Uni extends StatefulWidget {
   });
 
   final double size;
-  final UniTone tone;
+
+  /// The learner's own color when null, see [UniScope].
+  final UniTone? tone;
   final UniMood mood;
   final bool orbit;
 
@@ -158,6 +173,7 @@ class _UniState extends State<Uni> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
+    final palette = UniPalette.of(widget.tone ?? UniScope.of(context));
     return Semantics(
       label: widget.semanticLabel,
       image: widget.semanticLabel != null,
@@ -170,7 +186,7 @@ class _UniState extends State<Uni> with SingleTickerProviderStateMixin {
             return CustomPaint(
               size: Size.square(widget.size),
               painter: _UniPainter(
-                palette: UniPalette.of(widget.tone),
+                palette: palette,
                 mood: widget.mood,
                 spin: v * 2 * math.pi,
                 orbit: widget.orbit ? v * 2 * math.pi * 2 : null,

@@ -267,7 +267,7 @@ class _BackdropPainter extends CustomPainter {
 
     _planet(canvas, Offset(0.18 * w, 0.16 * h), 0.045 * m);
     canvas.drawCircle(Offset(0.86 * w, 0.40 * h), 6, Paint()..color = p.smallMoon);
-    _horizonMoon(canvas, size);
+    _paintHorizonMoon(canvas, size, palette);
   }
 
   /// A flat cloud of overlapping circles, filled once so overlaps stay flat.
@@ -306,37 +306,58 @@ class _BackdropPainter extends CustomPainter {
     drawRing(true);
   }
 
-  void _horizonMoon(Canvas canvas, Size size) {
-    final w = size.width, h = size.height;
-    final big = 1.1 * math.max(w, 600.0);
-    final c = Offset(w / 2, h - _moonShows + big);
-    final moon = Path()..addOval(Rect.fromCircle(center: c, radius: big));
-    canvas.drawPath(moon, Paint()..color = palette.moonFace);
-
-    canvas.save();
-    canvas.clipPath(moon);
-    double edgeAt(double x) => c.dy - math.sqrt(big * big - (x - c.dx) * (x - c.dx));
-    const craters = [(0.2, 18.0, 34.0), (0.45, 36.0, 22.0), (0.7, 24.0, 42.0), (0.88, 46.0, 18.0)];
-    for (final (fx, below, width) in craters) {
-      final x = fx * w;
-      canvas.drawOval(
-        Rect.fromCenter(center: Offset(x, edgeAt(x) + below), width: width, height: width * 0.36),
-        Paint()..color = palette.crater,
-      );
-    }
-    canvas.restore();
-
-    canvas.drawPath(
-      moon,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5
-        ..color = palette.moonRim,
-    );
-  }
-
   @override
   bool shouldRepaint(_BackdropPainter old) => old.palette != palette || old.pixelRatio != pixelRatio;
+}
+
+void _paintHorizonMoon(Canvas canvas, Size size, SpacePalette palette) {
+  final w = size.width, h = size.height;
+  final big = 1.1 * math.max(w, 600.0);
+  final c = Offset(w / 2, h - _moonShows + big);
+  final moon = Path()..addOval(Rect.fromCircle(center: c, radius: big));
+  canvas.drawPath(moon, Paint()..color = palette.moonFace);
+
+  canvas.save();
+  canvas.clipPath(moon);
+  double edgeAt(double x) => c.dy - math.sqrt(big * big - (x - c.dx) * (x - c.dx));
+  const craters = [(0.2, 18.0, 34.0), (0.45, 36.0, 22.0), (0.7, 24.0, 42.0), (0.88, 46.0, 18.0)];
+  for (final (fx, below, width) in craters) {
+    final x = fx * w;
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(x, edgeAt(x) + below), width: width, height: width * 0.36),
+      Paint()..color = palette.crater,
+    );
+  }
+  canvas.restore();
+
+  canvas.drawPath(
+    moon,
+    Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5
+      ..color = palette.moonRim,
+  );
+}
+
+/// Only the big moon's edge along the bottom, for pages outside Home.
+class HorizonMoon extends StatelessWidget {
+  const HorizonMoon({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(size: Size.infinite, painter: _HorizonMoonPainter(SpacePalette.of(context)));
+}
+
+class _HorizonMoonPainter extends CustomPainter {
+  _HorizonMoonPainter(this.palette);
+
+  final SpacePalette palette;
+
+  @override
+  void paint(Canvas canvas, Size size) => _paintHorizonMoon(canvas, size, palette);
+
+  @override
+  bool shouldRepaint(_HorizonMoonPainter old) => old.palette != palette;
 }
 
 class _TwinklePainter extends CustomPainter {

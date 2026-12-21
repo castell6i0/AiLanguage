@@ -49,6 +49,7 @@ abstract final class CuteIcons {
   static const signIn = CuteIconData(IconData(0xe429, fontFamily: _duo), IconData(0xe428, fontFamily: _duo));
   static const signOut = CuteIconData(IconData(0xe42b, fontFamily: _duo), IconData(0xe42a, fontFamily: _duo));
   static const smiley = CuteIconData(IconData(0xe437, fontFamily: _duo), IconData(0xe436, fontFamily: _duo));
+  static const speakerHigh = CuteIconData(IconData(0xe44b, fontFamily: _duo), IconData(0xe44a, fontFamily: _duo));
   static const stop = CuteIconData(IconData(0xe46d, fontFamily: _duo), IconData(0xe46c, fontFamily: _duo));
   static const student = CuteIconData(IconData(0xe73f, fontFamily: _duo), IconData(0xe73e, fontFamily: _duo));
   static const sun = CuteIconData(IconData(0xe473, fontFamily: _duo), IconData(0xe472, fontFamily: _duo));
@@ -61,12 +62,23 @@ abstract final class CuteIcons {
 }
 
 class CuteIcon extends StatelessWidget {
-  const CuteIcon(this.icon, {super.key, this.size = 24, this.color, this.backOpacity = 0.25, this.semanticLabel});
+  const CuteIcon(
+    this.icon, {
+    super.key,
+    this.size = 24,
+    this.color,
+    this.backOpacity = 0.25,
+    this.backColor,
+    this.semanticLabel,
+  });
 
   final CuteIconData icon;
   final double size;
   final Color? color;
   final double backOpacity;
+
+  /// Fills the icon's back layer with its own colour instead of a paler [color].
+  final Color? backColor;
   final String? semanticLabel;
 
   @override
@@ -80,7 +92,7 @@ class CuteIcon extends StatelessWidget {
       child: Stack(
         alignment: Alignment.center,
         children: [
-          Icon(back, size: size, color: ink.withValues(alpha: ink.a * backOpacity)),
+          Icon(back, size: size, color: backColor ?? ink.withValues(alpha: ink.a * backOpacity)),
           front,
         ],
       ),

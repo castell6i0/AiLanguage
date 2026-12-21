@@ -20,4 +20,10 @@ abstract final class AppRoutes {
 
   /// A chat with Uni in one situation, full screen over the tab bar.
   static String conversationChat(String scenario) => '/learn/conversation/chat/$scenario';
+
+  /// The review of the talk that just ended.
+  static const conversationReview = '/learn/conversation/review';
+
+  static String vocabularyTopic(String topic) => '/learn/vocabulary/$topic';
+  static String vocabularyWord(String topic, String word) => '${vocabularyTopic(topic)}/${Uri.encodeComponent(word)}';
 }

@@ -18,6 +18,7 @@ import '../../settings/presentation/widgets/appearance_buttons.dart';
 import '../domain/entities/user_profile.dart';
 import 'profile_providers.dart';
 import 'widgets/avatar_editor.dart';
+import 'widgets/level_picker.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -56,6 +57,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> with SubmitState {
   late final _name = TextEditingController(text: widget.profile.displayName);
   late UniTone _tone = UniPalette.toneFromId(widget.profile.avatar);
   late int _goal = widget.profile.dailyGoal.clamp(UserProfile.minDailyGoal, UserProfile.maxDailyGoal);
+  late LearnerLevel _level = widget.profile.level;
 
   @override
   void dispose() {
@@ -65,7 +67,12 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> with SubmitState {
 
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
-    final updated = widget.profile.copyWith(displayName: _name.text, avatar: _tone.name, dailyGoal: _goal);
+    final updated = widget.profile.copyWith(
+      displayName: _name.text,
+      avatar: _tone.name,
+      dailyGoal: _goal,
+      level: _level,
+    );
     final ok = await submit(() => ref.read(updateProfileProvider)(updated));
     if (ok && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.profileSaved)));
@@ -105,6 +112,9 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> with SubmitState {
             },
             onSubmitted: (_) => _save(),
           ),
+          const SizedBox(height: Space.xl),
+          SectionLabel(l.profileLevel),
+          LevelPicker(selected: _level, onChanged: (v) => setState(() => _level = v)),
           const SizedBox(height: Space.xl),
           SoftCard(
             padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.sm),

@@ -5,11 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/motion/motion_scope.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
-import '../../../../core/widgets/uni.dart';
+import '../../../../core/widgets/uni.dart' show UniPalette, UniTone;
 
-/// A message bubble, Messenger style: Uni's on the left with Uni's face on
-/// the last one of a group, the learner's on the right. Bubbles in a group
-/// share tighter corners on their joined side.
+/// A message bubble, Messenger style: Uni's on the left, the learner's on the
+/// right in the talk's sky blue. Bubbles in a group share tighter corners on
+/// their joined side.
 class ChatBubble extends StatelessWidget {
   const ChatBubble({super.key, required this.mine, required this.child, this.first = true, this.last = true});
 
@@ -18,7 +18,8 @@ class ChatBubble extends StatelessWidget {
   final bool last;
   final Widget child;
 
-  static const _avatar = 30.0;
+  /// Dark on the sky blue, which is the same in both themes.
+  static final myInk = AppColors.light.textPrimary;
 
   @override
   Widget build(BuildContext context) {
@@ -30,9 +31,9 @@ class ChatBubble extends StatelessWidget {
         : BorderRadius.only(topRight: big, bottomRight: big, topLeft: near.top, bottomLeft: near.bottom);
     final bubble = Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-      decoration: BoxDecoration(color: mine ? c.primary : c.surfaceSoft, borderRadius: radius),
+      decoration: BoxDecoration(color: mine ? UniPalette.of(UniTone.sky).ocean : c.surfaceSoft, borderRadius: radius),
       child: DefaultTextStyle.merge(
-        style: TextStyle(color: mine ? c.onPrimary : c.textPrimary, fontSize: 16, height: 1.35),
+        style: TextStyle(color: mine ? myInk : c.textPrimary, fontSize: 16, height: 1.35),
         child: child,
       ),
     );
@@ -40,15 +41,7 @@ class ChatBubble extends StatelessWidget {
       padding: EdgeInsets.only(top: first ? Space.md : 2),
       child: Row(
         mainAxisAlignment: mine ? MainAxisAlignment.end : MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          if (!mine) ...[
-            SizedBox.square(
-              dimension: _avatar,
-              child: last ? const ExcludeSemantics(child: Uni(size: _avatar, orbit: false)) : null,
-            ),
-            const SizedBox(width: Space.sm),
-          ],
           Flexible(
             child: FractionallySizedBox(
               widthFactor: 0.82,

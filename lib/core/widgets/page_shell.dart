@@ -15,6 +15,11 @@ class PageShell extends StatefulWidget {
     this.actions = const [],
     this.dreamy = false,
     this.scrollable = true,
+    this.title,
+    this.footer,
+    this.backdrop,
+    this.inset = Space.xl,
+    this.fill = false,
   });
 
   final Widget child;
@@ -26,6 +31,21 @@ class PageShell extends StatefulWidget {
   final bool dreamy;
   final bool scrollable;
 
+  /// Small, on the bar's line, after the back button.
+  final String? title;
+
+  /// Stays at the bottom while the page scrolls.
+  final Widget? footer;
+
+  /// Painted behind the page.
+  final Widget? backdrop;
+
+  /// The page's side margins.
+  final double inset;
+
+  /// Gives [child] at least the height of the screen, so a [Spacer] in it works.
+  final bool fill;
+
   @override
   State<PageShell> createState() => _PageShellState();
 }
@@ -35,13 +55,15 @@ class _PageShellState extends State<PageShell> {
 
   @override
   Widget build(BuildContext context) {
-    final PageShell(:leading, :actions, :child, :dreamy, :scrollable) = widget;
+    final PageShell(:leading, :actions, :child, :dreamy, :scrollable, :title, :footer, :backdrop, :inset, :fill) =
+        widget;
     final hasBar = leading != null || actions.isNotEmpty;
-    const edge = EdgeInsets.fromLTRB(Space.xl, Space.lg, Space.xl, Space.xxl);
+    final edge = EdgeInsets.fromLTRB(inset, Space.lg, inset, Space.xxl);
     final page = Scaffold(
       body: Stack(
         children: [
           if (dreamy) Positioned.fill(child: DreamySky(anchor: _skyCenter)),
+          if (backdrop != null) Positioned.fill(child: backdrop),
           SafeArea(
             child: Center(
               child: ConstrainedBox(
@@ -50,11 +72,18 @@ class _PageShellState extends State<PageShell> {
                   children: [
                     if (hasBar)
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(Space.xl, Space.md, Space.xl, 0),
+                        padding: EdgeInsets.fromLTRB(title == null ? Space.xl : Space.md, Space.md, Space.xl, 0),
                         child: Row(
                           children: [
                             leading ?? const SizedBox.shrink(),
-                            const Spacer(),
+                            Expanded(
+                              child: title == null
+                                  ? const SizedBox.shrink()
+                                  : Semantics(
+                                      header: true,
+                                      child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+                                    ),
+                            ),
                             for (final (i, a) in actions.indexed) ...[
                               if (i > 0) const SizedBox(width: Space.sm),
                               a,
@@ -63,10 +92,20 @@ class _PageShellState extends State<PageShell> {
                         ),
                       ),
                     Expanded(
-                      child: scrollable
+                      child: fill
+                          ? CustomScrollView(
+                              slivers: [
+                                SliverFillRemaining(
+                                  hasScrollBody: false,
+                                  child: Padding(padding: edge, child: child),
+                                ),
+                              ],
+                            )
+                          : scrollable
                           ? SingleChildScrollView(padding: edge, child: child)
                           : Padding(padding: edge, child: child),
                     ),
+                    ?footer,
                   ],
                 ),
               ),
@@ -103,15 +142,19 @@ class _SkyCenterScope extends InheritedWidget {
 }
 
 class AppBackButton extends StatelessWidget {
-  const AppBackButton({super.key, this.fallback = '/'});
+  const AppBackButton({super.key, this.fallback = '/', this.plain = false});
 
   final String fallback;
+
+  /// See [RoundIconButton.plain].
+  final bool plain;
 
   @override
   Widget build(BuildContext context) {
     return RoundIconButton(
       icon: CuteIcons.arrowLeft,
       tooltip: context.l10n.back,
+      plain: plain,
       onPressed: () => context.canPop() ? context.pop() : context.go(fallback),
     );
   }

@@ -59,7 +59,7 @@ class AppColors extends ThemeExtension<AppColors> {
     danger: Color(0xFFC23A69),
     dangerSoft: Color(0xFFFFE6EF),
     onDangerSoft: Color(0xFFB0305C),
-    success: Color(0xFF2E8F72),
+    success: Color(0xFF1C7559),
     blush: Color(0xFFFFB3CF),
     sun: Color(0xFFF2A33A),
     moon: Color(0xFFFFE08A),

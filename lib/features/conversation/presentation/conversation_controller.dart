@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/error/failure.dart';
 import '../../activity/domain/entities/activity.dart';
 import '../../activity/presentation/activity_providers.dart';
+import '../../profile/presentation/profile_providers.dart';
 import '../domain/entities/chat_turn.dart';
 import '../domain/entities/scenario.dart';
 import 'conversation_providers.dart';
@@ -51,23 +52,31 @@ class ConversationState {
 }
 
 final conversationControllerProvider = NotifierProvider.autoDispose
-    .family<ConversationController, ConversationState, Scenario>(ConversationController.new);
+    .family<ConversationController, ConversationState, (Scenario, Object)>(ConversationController.new);
 
 class ConversationController extends Notifier<ConversationState> {
-  ConversationController(this.scenario);
+  ConversationController(this.talk);
 
-  final Scenario scenario;
+  /// The situation, and the screen that talks: a closing chat must not share its talk with the one opened after it.
+  final (Scenario, Object) talk;
+
+  Scenario get scenario => talk.$1;
 
   // Kept apart from `state`, which can't be read on dispose.
   var _listening = false;
+  var _ended = false;
 
   @override
   ConversationState build() {
     final tts = ref.watch(textToSpeechProvider);
     final stt = ref.watch(speechToTextProvider);
+    // The AI takes the learner's level from the profile, and Home stops loading it once it is covered.
+    ref.listen(currentProfileProvider, (_, _) {});
     final silence = stt.silence.listen((_) => stopListening());
     ref.onDispose(() {
       silence.cancel();
+      // An ended talk is already quiet; by now the voice may belong to the next screen.
+      if (_ended) return;
       tts.stop();
       if (_listening) stt.stop();
     });
@@ -80,7 +89,7 @@ class ConversationController extends Notifier<ConversationState> {
   }
 
   Future<void> startListening() async {
-    if (state.phase != MicPhase.waitingUser || state.speechOff) return;
+    if (_ended || state.phase != MicPhase.waitingUser || state.speechOff) return;
     state = state.copyWith(phase: MicPhase.listening);
     try {
       _listening = true;
@@ -92,7 +101,7 @@ class ConversationController extends Notifier<ConversationState> {
   }
 
   Future<void> stopListening() async {
-    if (state.phase != MicPhase.listening) return;
+    if (_ended || state.phase != MicPhase.listening) return;
     state = state.copyWith(phase: MicPhase.transcribing);
     _listening = false;
     try {
@@ -112,7 +121,7 @@ class ConversationController extends Notifier<ConversationState> {
   Future<void> send(String text) async {
     final said = text.trim();
     final phase = state.phase;
-    if (said.isEmpty || (phase != MicPhase.waitingUser && phase != MicPhase.transcribing)) return;
+    if (_ended || said.isEmpty || (phase != MicPhase.waitingUser && phase != MicPhase.transcribing)) return;
     state = state.copyWith(turns: [...state.turns, UserTurn(said)], phase: MicPhase.thinking);
     await _ask();
   }
@@ -123,12 +132,19 @@ class ConversationController extends Notifier<ConversationState> {
     await _ask();
   }
 
-  /// Ends the talk: Uni stops speaking.
-  Future<void> end() => ref.read(textToSpeechProvider).stop();
+  /// Ends the talk: Uni stops speaking, the mic closes, and an answer still on its way is dropped.
+  Future<void> end() async {
+    _ended = true;
+    if (_listening) {
+      _listening = false;
+      ref.read(speechToTextProvider).stop().ignore();
+    }
+    await ref.read(textToSpeechProvider).stop();
+  }
 
   Future<void> _ask() async {
     final result = await ref.read(sendUserTurnProvider)((scenario: scenario, history: state.turns));
-    if (!ref.mounted) return;
+    if (!ref.mounted || _ended) return;
     await result.fold((failure) async => state = state.copyWith(phase: MicPhase.error, failure: failure), (reply) {
       final turns = [...state.turns];
       turns.last = UserTurn(turns.last.text, corrections: reply.corrections);
@@ -139,7 +155,7 @@ class ConversationController extends Notifier<ConversationState> {
   }
 
   Future<void> _speak(AiTurn turn) async {
-    if (!ref.mounted) return;
+    if (!ref.mounted || _ended) return;
     final turns = state.turns.lastOrNull == turn ? state.turns : [...state.turns, turn];
     state = state.copyWith(turns: turns, phase: MicPhase.aiSpeaking);
     await ref.read(textToSpeechProvider).speak(turn.spoken);

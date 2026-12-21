@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import '../core/motion/motion_scope.dart';
 import '../core/motion/pointer_tracker.dart';
 import '../core/theme/app_theme.dart';
+import '../core/widgets/uni.dart';
 import '../features/conversation/presentation/conversation_providers.dart';
+import '../features/profile/presentation/profile_providers.dart';
 import '../features/settings/presentation/settings_controller.dart';
 import '../l10n/l10n.dart';
 import 'router.dart';
@@ -18,6 +20,7 @@ class AiLanguageApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsControllerProvider);
+    final avatar = ref.watch(currentProfileProvider.select((p) => p.value?.avatar));
     // Uni's voice takes a few seconds to load: start at launch so the first chat line already has it.
     ref.watch(textToSpeechProvider);
     return MaterialApp.router(
@@ -37,7 +40,10 @@ class AiLanguageApp extends ConsumerWidget {
       routerConfig: ref.watch(routerProvider),
       builder: (context, child) => MotionScope(
         enabled: settings.motion,
-        child: PointerTrackerScope(child: child ?? const SizedBox.shrink()),
+        child: UniScope(
+          tone: UniPalette.toneFromId(avatar),
+          child: PointerTrackerScope(child: child ?? const SizedBox.shrink()),
+        ),
       ),
     );
   }

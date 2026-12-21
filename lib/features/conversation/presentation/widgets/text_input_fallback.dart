@@ -4,13 +4,16 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/cute_icons.dart';
 import '../../../../l10n/l10n.dart';
+import '../mic_phase.dart';
+import 'turn_dock.dart';
 
-/// Messenger-style "Write a message…" row, for when speaking isn't possible
-/// or the learner prefers typing.
+/// Uni and a "Write a message…" field, for when speaking isn't possible or
+/// the learner prefers typing. While the field is empty its button goes back
+/// to the mic.
 class TextInputFallback extends StatefulWidget {
-  const TextInputFallback({super.key, required this.enabled, required this.onSend, this.onUseMic});
+  const TextInputFallback({super.key, required this.phase, required this.onSend, this.onUseMic});
 
-  final bool enabled;
+  final MicPhase phase;
   final ValueChanged<String> onSend;
 
   /// Back to the mic; null when speech isn't available.
@@ -29,8 +32,10 @@ class _TextInputFallbackState extends State<TextInputFallback> {
     super.dispose();
   }
 
+  bool get _enabled => widget.phase == MicPhase.waitingUser;
+
   void _send() {
-    if (!widget.enabled || _text.text.trim().isEmpty) return;
+    if (!_enabled || _text.text.trim().isEmpty) return;
     widget.onSend(_text.text);
     _text.clear();
   }
@@ -41,12 +46,9 @@ class _TextInputFallbackState extends State<TextInputFallback> {
     final l = context.l10n;
     return Row(
       children: [
-        if (widget.onUseMic != null)
-          IconButton(
-            tooltip: l.convUseMic,
-            onPressed: widget.onUseMic,
-            icon: CuteIcon(CuteIcons.microphone, color: c.primary),
-          ),
+        const SizedBox(width: Space.sm),
+        TalkingUni(phase: widget.phase, size: 44),
+        const SizedBox(width: Space.sm),
         Expanded(
           child: TextField(
             controller: _text,
@@ -70,10 +72,19 @@ class _TextInputFallbackState extends State<TextInputFallback> {
             ),
           ),
         ),
-        IconButton(
-          tooltip: l.convSend,
-          onPressed: widget.enabled ? _send : null,
-          icon: CuteIcon(CuteIcons.paperPlaneTilt, color: widget.enabled ? c.primary : c.textMuted),
+        ValueListenableBuilder(
+          valueListenable: _text,
+          builder: (context, typed, _) => typed.text.trim().isEmpty && widget.onUseMic != null
+              ? IconButton(
+                  tooltip: l.convUseMic,
+                  onPressed: widget.onUseMic,
+                  icon: CuteIcon(CuteIcons.microphone, color: c.primary),
+                )
+              : IconButton(
+                  tooltip: l.convSend,
+                  onPressed: _enabled ? _send : null,
+                  icon: CuteIcon(CuteIcons.paperPlaneTilt, color: _enabled ? c.primary : c.textMuted),
+                ),
         ),
       ],
     );

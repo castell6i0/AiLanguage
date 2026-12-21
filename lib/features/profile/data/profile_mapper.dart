@@ -7,6 +7,7 @@ abstract final class ProfileMapper {
         displayName: (r['display_name'] ?? r['displayName']) as String? ?? '',
         avatar: r['avatar'] as String? ?? UserProfile.defaultAvatar,
         dailyGoal: ((r['daily_goal'] ?? r['dailyGoal']) as num?)?.toInt() ?? UserProfile.defaultDailyGoal,
+        level: LearnerLevel.values.asNameMap()[r['level']] ?? UserProfile.defaultLevel,
         photoPath: r['photo_path'] as String?,
         createdAt: _date(r['created_at'] ?? r['createdAt']),
       );
@@ -16,6 +17,7 @@ abstract final class ProfileMapper {
         'display_name': p.displayName,
         'avatar': p.avatar,
         'daily_goal': p.dailyGoal,
+        'level': p.level.name,
         'photo_path': p.photoPath,
       };
 

@@ -7,6 +7,7 @@ import 'package:ai_language/features/activity/domain/repositories/activity_repos
 import 'package:ai_language/features/activity/presentation/activity_providers.dart';
 import 'package:ai_language/features/conversation/data/fake_conversation_repository.dart';
 import 'package:ai_language/features/conversation/domain/entities/chat_turn.dart';
+import 'package:ai_language/features/conversation/domain/entities/conversation_feedback.dart';
 import 'package:ai_language/features/conversation/domain/entities/scenario.dart';
 import 'package:ai_language/features/conversation/domain/entities/tutor_reply.dart';
 import 'package:ai_language/features/conversation/domain/repositories/conversation_repository.dart';
@@ -15,6 +16,8 @@ import 'package:ai_language/features/conversation/domain/services/text_to_speech
 import 'package:ai_language/features/conversation/presentation/conversation_controller.dart';
 import 'package:ai_language/features/conversation/presentation/conversation_providers.dart';
 import 'package:ai_language/features/conversation/presentation/mic_phase.dart';
+import 'package:ai_language/features/profile/domain/entities/user_profile.dart';
+import 'package:ai_language/features/profile/presentation/profile_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -77,6 +80,10 @@ class FailingRepository implements ConversationRepository {
     calls++;
     return const Err(AiFailure(AiErrorCode.quota));
   }
+
+  @override
+  Future<Result<ConversationFeedback>> review(Scenario scenario, List<ChatTurn> history) async =>
+      const Err(AiFailure(AiErrorCode.quota));
 }
 
 class RecordingActivities implements ActivityRepository {
@@ -109,6 +116,11 @@ void main() {
         activityRepositoryProvider.overrideWithValue(activities),
         textToSpeechProvider.overrideWithValue(tts),
         speechToTextProvider.overrideWithValue(stt),
+        currentProfileProvider.overrideWith(
+          (ref) => Stream.value(
+            const UserProfile(uid: 'u1', email: 'an@example.com', displayName: 'An', level: LearnerLevel.advanced),
+          ),
+        ),
         conversationRepositoryProvider.overrideWithValue(
           repo ?? const FakeConversationRepository(delay: Duration.zero),
         ),
@@ -118,7 +130,14 @@ void main() {
     return c;
   }
 
-  final provider = conversationControllerProvider(Scenario.orderingCoffee);
+  final provider = conversationControllerProvider((Scenario.orderingCoffee, 'first screen'));
+
+  test('a talk loads the profile, so the AI knows the level even when no other screen has', () async {
+    final c = make();
+    c.listen(provider, (_, _) {});
+    await pumpEventQueue();
+    expect(c.read(currentProfileProvider).value?.level, LearnerLevel.advanced);
+  });
 
   test('AI speaks -> waits -> listens -> thinks -> AI speaks, never overlapping', () async {
     final c = make();
@@ -250,6 +269,76 @@ void main() {
     await pumpEventQueue();
     expect(c.read(provider).phase, MicPhase.waitingUser);
     expect(c.read(provider).failure, isNull);
+  });
+
+  test('ending the talk closes the mic and drops an answer still on its way', () async {
+    final c = make();
+    final sub = c.listen(provider, (_, _) {});
+    addTearDown(sub.close);
+    final ctrl = c.read(provider.notifier);
+    await pumpEventQueue();
+    tts.finish();
+    await pumpEventQueue();
+
+    await ctrl.startListening();
+    expect(stt.listening, isTrue);
+    await ctrl.end();
+    expect(stt.listening, isFalse);
+    await ctrl.stopListening();
+    expect(c.read(provider).turns, hasLength(1), reason: 'nothing is sent after the end');
+  });
+
+  test('an answer that arrives after the end is neither shown nor spoken', () async {
+    final c = make();
+    final sub = c.listen(provider, (_, _) {});
+    addTearDown(sub.close);
+    final ctrl = c.read(provider.notifier);
+    await pumpEventQueue();
+    tts.finish();
+    await pumpEventQueue();
+
+    unawaited(ctrl.send('I like tea'));
+    await ctrl.end();
+    await pumpEventQueue();
+    expect(c.read(provider).turns, hasLength(2));
+    expect(tts.said, hasLength(1));
+  });
+
+  test('the same situation opened again while the old chat is still closing starts a talk of its own', () async {
+    final c = make();
+    final closing = c.listen(provider, (_, _) {});
+    await pumpEventQueue();
+    tts.finish();
+    await pumpEventQueue();
+    await c.read(provider.notifier).end();
+
+    final again = conversationControllerProvider((Scenario.orderingCoffee, 'second screen'));
+    c.listen(again, (_, _) {});
+    await pumpEventQueue();
+    expect(tts.talking, isTrue);
+    closing.close();
+    await pumpEventQueue();
+    expect(tts.talking, isTrue, reason: 'the closed chat must not cut the new greeting');
+
+    tts.finish();
+    await pumpEventQueue();
+    await c.read(again.notifier).startListening();
+    expect(stt.listening, isTrue);
+    unawaited(c.read(again.notifier).stopListening());
+    await pumpEventQueue();
+    expect(stt.listening, isFalse);
+    expect(c.read(again).turns.whereType<UserTurn>(), hasLength(1));
+  });
+
+  test('the mic stays shut once the talk has ended', () async {
+    final c = make();
+    c.listen(provider, (_, _) {});
+    await pumpEventQueue();
+    tts.finish();
+    await pumpEventQueue();
+    await c.read(provider.notifier).end();
+    await c.read(provider.notifier).startListening();
+    expect(stt.listening, isFalse);
   });
 
   test('an AI error shows the error phase and retry asks again', () async {

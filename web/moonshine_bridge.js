@@ -10,6 +10,7 @@ let meter = null;
 let silenceTimer = null;
 let heard = [];
 let partial = "";
+let turn = 0; // bumped by every start and stop, so a start that was stopped while opening gives the mic back
 const handlers = { level: null, silence: null };
 
 function fail(code) {
@@ -54,19 +55,25 @@ window.aiLanguageStt = {
   warmUp: load,
 
   async start() {
+    const mine = ++turn;
     await load();
+    if (mine !== turn) return;
+    let mic;
     try {
-      stream = await navigator.mediaDevices.getUserMedia({
+      mic = await navigator.mediaDevices.getUserMedia({
         audio: { channelCount: 1, echoCancellation: true, autoGainControl: true, noiseSuppression: true },
       });
     } catch (e) {
       throw fail("micDenied");
     }
+    if (mine !== turn) return mic.getTracks().forEach((t) => t.stop());
+    stream = mic;
     heard = [];
     partial = "";
     transcriber.speechBuffer?.flush(); // drop anything left from a turn stopped mid-word
     transcriber.attachStream(stream);
     await transcriber.start();
+    if (mine !== turn) return;
 
     const ctx = transcriber.audioContext;
     const analyser = ctx.createAnalyser();
@@ -82,6 +89,7 @@ window.aiLanguageStt = {
   },
 
   async stop() {
+    turn++;
     clearTimeout(silenceTimer);
     stopMeter();
     if (!transcriber || !stream) return "";

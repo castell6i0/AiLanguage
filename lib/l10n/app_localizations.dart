@@ -416,18 +416,6 @@ abstract class AppLocalizations {
   /// **'Uni is still getting this ready'**
   String get comingSoonTitle;
 
-  /// No description provided for @comingSoonBody.
-  ///
-  /// In en, this message translates to:
-  /// **'This part opens in an upcoming update'**
-  String get comingSoonBody;
-
-  /// No description provided for @backHome.
-  ///
-  /// In en, this message translates to:
-  /// **'Back home'**
-  String get backHome;
-
   /// No description provided for @navHome.
   ///
   /// In en, this message translates to:
@@ -493,6 +481,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 activity} other{{count} activities}}'**
   String profileGoalValue(int count);
+
+  /// No description provided for @profileLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your English level'**
+  String get profileLevel;
+
+  /// No description provided for @levelBeginner.
+  ///
+  /// In en, this message translates to:
+  /// **'Beginner'**
+  String get levelBeginner;
+
+  /// No description provided for @levelIntermediate.
+  ///
+  /// In en, this message translates to:
+  /// **'Intermediate'**
+  String get levelIntermediate;
+
+  /// No description provided for @levelAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get levelAdvanced;
 
   /// No description provided for @profileJoined.
   ///
@@ -872,29 +884,11 @@ abstract class AppLocalizations {
   /// **'Uni didn\'t catch that. Tap the mic and try again'**
   String get errSpeechNotHeard;
 
-  /// No description provided for @convPickTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Talk with Uni'**
-  String get convPickTitle;
-
-  /// No description provided for @convPickSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick a situation to practise speaking'**
-  String get convPickSubtitle;
-
   /// No description provided for @convEnd.
   ///
   /// In en, this message translates to:
   /// **'End'**
   String get convEnd;
-
-  /// No description provided for @convStatusOnline.
-  ///
-  /// In en, this message translates to:
-  /// **'Active now'**
-  String get convStatusOnline;
 
   /// No description provided for @convStatusNoAi.
   ///
@@ -902,23 +896,11 @@ abstract class AppLocalizations {
   /// **'Practice mode: no AI'**
   String get convStatusNoAi;
 
-  /// No description provided for @convStatusSpeaking.
-  ///
-  /// In en, this message translates to:
-  /// **'Speaking…'**
-  String get convStatusSpeaking;
-
   /// No description provided for @convStatusThinking.
   ///
   /// In en, this message translates to:
   /// **'Thinking…'**
   String get convStatusThinking;
-
-  /// No description provided for @convStatusListening.
-  ///
-  /// In en, this message translates to:
-  /// **'Listening…'**
-  String get convStatusListening;
 
   /// No description provided for @convMicStart.
   ///
@@ -973,6 +955,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get convRetry;
+
+  /// No description provided for @reviewMistakes.
+  ///
+  /// In en, this message translates to:
+  /// **'Things to fix'**
+  String get reviewMistakes;
+
+  /// No description provided for @reviewNoMistakes.
+  ///
+  /// In en, this message translates to:
+  /// **'No mistakes, well done'**
+  String get reviewNoMistakes;
+
+  /// No description provided for @reviewPhrases.
+  ///
+  /// In en, this message translates to:
+  /// **'More natural ways to say it'**
+  String get reviewPhrases;
+
+  /// No description provided for @reviewVocab.
+  ///
+  /// In en, this message translates to:
+  /// **'Words worth learning'**
+  String get reviewVocab;
+
+  /// No description provided for @reviewLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uni is writing your review…'**
+  String get reviewLoading;
+
+  /// No description provided for @reviewDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get reviewDone;
+
+  /// No description provided for @listenTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen: {text}'**
+  String listenTo(String text);
+
+  /// No description provided for @wordSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to flashcards'**
+  String get wordSave;
+
+  /// No description provided for @wordSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get wordSaved;
+
+  /// No description provided for @reviewSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{ok} of {total} sentences correct'**
+  String reviewSummary(int ok, int total);
+
+  /// No description provided for @reviewFixes.
+  ///
+  /// In en, this message translates to:
+  /// **'{fixes, plural, =1{1 thing to fix} other{{fixes} things to fix}}'**
+  String reviewFixes(int fixes);
+
+  /// No description provided for @reviewUnchecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Uni didn\'t get to check the last sentence'**
+  String get reviewUnchecked;
+
+  /// No description provided for @convMistake.
+  ///
+  /// In en, this message translates to:
+  /// **'{word}: mistake, tap to see the fix'**
+  String convMistake(String word);
+
+  /// No description provided for @wordsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'{saved} of {total} words saved'**
+  String wordsSaved(int saved, int total);
+
+  /// No description provided for @soonGrammar.
+  ///
+  /// In en, this message translates to:
+  /// **'10 quick questions a round. Uni explains every one you miss.'**
+  String get soonGrammar;
+
+  /// No description provided for @soonFlashcards.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved words are kept, ready to review when this opens.'**
+  String get soonFlashcards;
+
+  /// No description provided for @soonProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Your last five weeks and the words you saved.'**
+  String get soonProgress;
 }
 
 class _AppLocalizationsDelegate

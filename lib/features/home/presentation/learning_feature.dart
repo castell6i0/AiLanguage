@@ -38,4 +38,12 @@ enum LearningFeature {
         progress => l.featureProgressHint,
         conversation => l.featureConversationHint,
       };
+
+  /// What the section will do, while it is not open yet.
+  String soon(AppLocalizations l) => switch (this) {
+        flashcards => l.soonFlashcards,
+        grammar => l.soonGrammar,
+        progress => l.soonProgress,
+        vocabulary || conversation => hint(l),
+      };
 }

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/motion/fade_through_stack.dart';
 import '../core/motion/star_page.dart';
+import '../core/theme/app_tokens.dart';
 import '../features/auth/presentation/auth_providers.dart';
 import '../features/auth/presentation/screens/forgot_password_screen.dart';
 import '../features/auth/presentation/screens/hello_screen.dart';
@@ -13,7 +14,9 @@ import '../features/auth/presentation/screens/splash_screen.dart';
 import '../features/auth/presentation/screens/verify_email_screen.dart';
 import '../features/auth/presentation/screens/welcome_screen.dart';
 import '../features/conversation/domain/entities/scenario.dart';
+import '../features/conversation/presentation/conversation_providers.dart';
 import '../features/conversation/presentation/screens/chat_screen.dart';
+import '../features/conversation/presentation/screens/review_screen.dart';
 import '../features/conversation/presentation/screens/scenario_picker_screen.dart';
 import '../features/home/presentation/coming_soon_screen.dart';
 import '../features/home/presentation/home_screen.dart';
@@ -22,6 +25,9 @@ import '../features/home/presentation/home_tab.dart';
 import '../features/home/presentation/learning_feature.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
+import '../features/vocabulary/presentation/screens/topic_screen.dart';
+import '../features/vocabulary/presentation/screens/topics_screen.dart';
+import '../features/vocabulary/presentation/screens/word_screen.dart';
 import 'routes.dart';
 
 final splashDelayProvider = FutureProvider<void>(
@@ -33,12 +39,37 @@ GoRoute _star(
   Widget Function(GoRouterState state) build, {
   List<RouteBase> routes = const [],
   GlobalKey<NavigatorState>? parent,
+  GoRouterRedirect? redirect,
 }) {
   return GoRoute(
     path: path,
+    redirect: redirect,
     parentNavigatorKey: parent,
     routes: routes,
     pageBuilder: (context, state) => StarPage(key: state.pageKey, name: state.name, child: build(state)),
+  );
+}
+
+/// A quick fade, for pages opened many times in a row, where the star would be a wait.
+GoRoute _fade(
+  String path,
+  Widget Function(GoRouterState state) build, {
+  List<RouteBase> routes = const [],
+  Duration duration = Motion.medium,
+}) {
+  return GoRoute(
+    path: path,
+    routes: routes,
+    pageBuilder: (context, state) => CustomTransitionPage(
+      key: state.pageKey,
+      name: state.name,
+      transitionDuration: duration,
+      transitionsBuilder: (context, animation, _, child) => FadeTransition(
+        opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+        child: child,
+      ),
+      child: build(state),
+    ),
   );
 }
 
@@ -91,18 +122,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         _star('sign-up', (_) => const SignUpScreen()),
         _star('verify', (state) => VerifyEmailScreen(email: state.extra is String ? state.extra! as String : null)),
       ]),
-      GoRoute(
-        path: AppRoutes.hello,
-        // A soft fade in, so the star transition is saved for opening Home.
-        pageBuilder: (context, state) => CustomTransitionPage(
-          key: state.pageKey,
-          transitionDuration: const Duration(milliseconds: 500),
-          transitionsBuilder: (context, animation, _, child) => FadeTransition(
-            opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
-            child: child,
-          ),
-          child: HelloScreen(firstTime: state.uri.queryParameters['first'] == '1'),
-        ),
+      // A soft fade in, so the star transition is saved for opening Home.
+      _fade(
+        AppRoutes.hello,
+        (state) => HelloScreen(firstTime: state.uri.queryParameters['first'] == '1'),
+        duration: const Duration(milliseconds: 500),
       ),
       StatefulShellRoute(
         pageBuilder: (context, state, shell) => StarPage(
@@ -134,6 +158,32 @@ final routerProvider = Provider<GoRouter>((ref) {
                         scenario: Scenario.fromId(state.pathParameters['scenario']) ?? Scenario.freeTalk,
                       ),
                       parent: root,
+                    ),
+                    _star(
+                      'review',
+                      (_) => switch (ref.read(finishedTalkProvider)) {
+                        final talk? => ReviewScreen(talk: talk),
+                        null => const SizedBox.shrink(),
+                      },
+                      parent: root,
+                      // Reloading the page loses the talk.
+                      redirect: (_, _) => ref.read(finishedTalkProvider) == null ? tab.location : null,
+                    ),
+                  ])
+                else if (tab == HomeTab.vocabulary)
+                  _tab(tab.location, (_) => const TopicsScreen(), routes: [
+                    _fade(
+                      ':topic',
+                      (state) => TopicScreen(topicId: state.pathParameters['topic']!),
+                      routes: [
+                        _fade(
+                          ':word',
+                          (state) => WordScreen(
+                            topicId: state.pathParameters['topic']!,
+                            word: state.pathParameters['word']!,
+                          ),
+                        ),
+                      ],
                     ),
                   ])
                 else

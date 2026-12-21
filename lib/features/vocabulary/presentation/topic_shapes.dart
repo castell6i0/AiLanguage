@@ -1,0 +1,23 @@
+// The picture of each vocabulary topic, drawn with 20 stars, one per word in the order of the file; see StarShape.parse.
+const topicShapes = {
+  'daily_life': '1b 6b 78 a6 e6 h8 ib nb/c1 c3/53 75/j3 h5/27 48/m7 k8/7e he',
+  'school': 'c4 92 52 13 18 1d 5c 9c ce fc jc nd n8 n3 j2 f2*/c7 cb/46 86',
+  'food_drinks': '35 a5 h5 h9 fd ad 5d 39*/j6 m7 ma ib/2f af if/73 62 70/c3 d1',
+  'hobbies': '73 a4 e4 h3 k5 m9 md je gb cb 8b 5e 2d 29 45*/68 98/f8 h6 j8',
+  'feelings': 'c1 g2 i5 j8 ib ge cf 8e 6b 58 65 82*/95 97/f5 f7/8a ac ec ga',
+  'family_friends': '61 83 65 43*/2e 2a 47 87 aa ae/h1 j3 h5 f3*/de da f7 j7 la le',
+  'home': 'c0 h3 m7 j7 jb jf ef ea ca aa af 5f 5b 57 27 73*/b5 d5 d7 b7*',
+  'weather_nature': '4a 28 35 64 82 c1 f2 h5 k5 m8 ka ca*/6c 5f/ac 9f/ec df/ic hf',
+  'getting_around': '22 82 e2 j2 m6 mb eb 8b 2b 26*/56 i6/5d 6f 8f 9d/fd gf if jd',
+  'phone_internet': '31 71 b1 b6 ba bf 7f 3f 3a 36*/6d 8d/e6 f8 ea/h3 j5 k8 jb hd',
+  'travel': 'm8 j7 e7 c5 91 61 97 47 24 04 18 0c 2c 49 99 6f 9f cb e9 j9*',
+  'work': '85 82 f2 f5 i5 l5 la lf ff 8f 2f 2a 25 55*/5a aa ac dc da ia',
+  'health': 'cf 8c 59 36 33 61 91 c4 f1 i1 l3 l6 j9 gc*/77 a7 ba d6 e8 h8',
+  'technology': '51 91 e1 i1 i5 ia ea 9a 5a 55*/1e 6e ce he me/84 a6 88/c8 f8',
+  'environment': '39 46 64 92 e1 k1 l5 j9 hb ed 9e 6d*/1f 8a d7 h4/85 a8/g9 f6',
+  'education': 'c1 h3 m5 h7 c9 77 25 73*/69 6c 9e cf fe ic i9/m7 m9 mb le ne',
+  'arts_media': '6b 4c 3e 6f 8d 89 85 82 e1 k0 k4 k8 kb id fc ga i9/a5 e4 i3',
+  'communication': '21 81 e1 e5 e9 89 5c 59 29 25*/h5 k5 n5 n9 nd kd kf hd dd 9d',
+  'mind_emotions': 'c0 g1 i4 i7 fa fc 9c 9a 67 64 81*/9e fe/a6 c8 e6/22 43/m2 k3',
+  'society': '1f 19 59 54 82 b4 bb eb e6 j6 ja ma mf*/86 89 8c/g9 gc/3b 3d',
+};

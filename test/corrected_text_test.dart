@@ -2,11 +2,13 @@ import 'package:ai_language/core/theme/app_colors.dart';
 import 'package:ai_language/features/conversation/domain/entities/correction.dart';
 import 'package:ai_language/features/conversation/presentation/widgets/corrected_text.dart';
 import 'package:ai_language/features/conversation/presentation/widgets/recast_text.dart';
+import 'package:ai_language/l10n/l10n.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 Widget _wrap(Widget child) => MaterialApp(
   theme: ThemeData(extensions: const [AppColors.light]),
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
   home: Scaffold(body: Center(child: child)),
 );
 
@@ -28,27 +30,45 @@ void main() {
     });
   });
 
-  testWidgets('a mistake is marked and tapping it shows the fix and the Vietnamese note', (tester) async {
-    await tester.pumpWidget(_wrap(const CorrectedText(text: 'I wants a hot chocolate', corrections: [_wants])));
+  testWidgets('a mistake is marked, and tapping it opens and closes the fix with its Vietnamese note', (tester) async {
+    await tester.pumpWidget(
+      _wrap(const CorrectedText(text: 'I wants a hot chocolate', corrections: [_wants], explains: true)),
+    );
 
     final word = find.text('wants');
-    expect(word, findsOneWidget);
     final style = tester.widget<Text>(word).style!;
     expect(style.decorationStyle, TextDecorationStyle.wavy);
     expect(style.color, AppColors.light.onDangerSoft);
+    expect(find.text('want'), findsNothing);
 
     await tester.tap(word);
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.textContaining('want\n', findRichText: true), findsOneWidget);
-    expect(find.textContaining('Chủ ngữ I', findRichText: true), findsOneWidget);
-    await tester.pump(const Duration(seconds: 7));
+    await tester.pumpAndSettle();
+    expect(find.text('want'), findsOneWidget);
+    expect(find.textContaining('Chủ ngữ I'), findsOneWidget);
+
+    await tester.tap(word);
+    await tester.pumpAndSettle();
+    expect(find.text('want'), findsNothing);
+  });
+
+  testWidgets('large text makes a marked word as big as the words around it, not bigger', (tester) async {
+    Future<double> height(double scale, List<Correction> corrections) async {
+      await tester.pumpWidget(
+        MediaQuery(
+          data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+          child: _wrap(CorrectedText(text: 'wants', corrections: corrections)),
+        ),
+      );
+      return tester.getRect(find.text('wants', findRichText: true).last).height;
+    }
+
+    expect(await height(2, const [_wants]), moreOrLessEquals(await height(2, const []), epsilon: 1));
   });
 
   testWidgets('a mistake the AI got wrong (not in the sentence) does not crash or mark anything', (tester) async {
     const ghost = Correction(wrong: 'goed', fix: 'went', noteVi: 'x');
-    await tester.pumpWidget(_wrap(const CorrectedText(text: 'I went home', corrections: [ghost])));
+    await tester.pumpWidget(_wrap(const CorrectedText(text: 'I went home', corrections: [ghost], explains: true)));
     expect(tester.takeException(), isNull);
-    expect(find.byType(Tooltip), findsNothing);
     expect(find.text('I went home', findRichText: true), findsOneWidget);
   });
 

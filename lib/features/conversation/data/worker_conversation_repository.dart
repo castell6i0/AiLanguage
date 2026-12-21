@@ -6,7 +6,9 @@ import 'package:http/http.dart' as http;
 
 import '../../../core/error/failure.dart';
 import '../../../core/result/result.dart';
+import '../../profile/domain/entities/user_profile.dart';
 import '../domain/entities/chat_turn.dart';
+import '../domain/entities/conversation_feedback.dart';
 import '../domain/entities/correction.dart';
 import '../domain/entities/scenario.dart';
 import '../domain/entities/tutor_reply.dart';
@@ -15,26 +17,43 @@ import '../domain/repositories/conversation_repository.dart';
 /// Uni with real AI: the app's Cloudflare Worker, which calls Gemini.
 /// The Gemini key lives only in the Worker; the app sends the user's Supabase token.
 class WorkerConversationRepository implements ConversationRepository {
-  WorkerConversationRepository({required this.baseUrl, required this.token, http.Client? client})
+  WorkerConversationRepository({required this.baseUrl, required this.token, required this.level, http.Client? client})
     : _client = client ?? http.Client();
 
   final String baseUrl;
 
   /// The signed-in user's access token, or null in local dev (Worker with DEV_SKIP_AUTH).
   final String? Function() token;
+  final LearnerLevel Function() level;
   final http.Client _client;
 
   @override
-  Future<Result<TutorReply>> reply(Scenario scenario, List<ChatTurn> history) async {
+  Future<Result<TutorReply>> reply(Scenario scenario, List<ChatTurn> history) =>
+      _post('/v1/chat', scenario, history, parseTutorReply);
+
+  @override
+  Future<Result<ConversationFeedback>> review(Scenario scenario, List<ChatTurn> history) =>
+      _post('/v1/feedback', scenario, history, (body) {
+        final feedback = ConversationFeedback.fromJson(jsonDecode(body) as Map<String, dynamic>);
+        if (feedback.phrases.isEmpty && feedback.vocab.isEmpty) throw const FormatException('empty feedback');
+        return feedback;
+      });
+
+  Future<Result<T>> _post<T>(
+    String path,
+    Scenario scenario,
+    List<ChatTurn> history,
+    T Function(String body) parse,
+  ) async {
     final t = token();
     try {
       final res = await _client
           .post(
-            Uri.parse('$baseUrl/v1/chat'),
+            Uri.parse('$baseUrl$path'),
             headers: {'Content-Type': 'application/json', 'Authorization': ?(t == null ? null : 'Bearer $t')},
             body: jsonEncode({
               'scenario': scenario.id,
-              'level': 'beginner',
+              'level': level().name,
               'history': [
                 for (final turn in history) {'role': turn is AiTurn ? 'ai' : 'user', 'text': turn.text},
               ],
@@ -42,20 +61,20 @@ class WorkerConversationRepository implements ConversationRepository {
           )
           .timeout(const Duration(seconds: 30));
       if (res.statusCode != 200) debugPrint('worker ${res.statusCode}: ${res.body}');
-      return switch (res.statusCode) {
-        200 => Ok(parseTutorReply(utf8.decode(res.bodyBytes))),
+      final Result<T> result = switch (res.statusCode) {
+        200 => Ok(parse(utf8.decode(res.bodyBytes))),
         401 => const Err(AiFailure(AiErrorCode.unauthorized)),
         429 => const Err(AiFailure(AiErrorCode.quota)),
         _ => Err(AiFailure(AiErrorCode.badResponse, 'worker ${res.statusCode}')),
       };
+      return result;
     } on FormatException catch (e) {
       return Err(AiFailure(AiErrorCode.badResponse, e.message));
     } on TypeError catch (e) {
       return Err(AiFailure(AiErrorCode.badResponse, '$e'));
-    } on TimeoutException {
-      return const Err(NetworkFailure());
-    } on http.ClientException catch (e) {
-      return Err(NetworkFailure(e.message));
+    } on Exception catch (e) {
+      // Not only ClientException: a TLS error or a timeout must end the wait too.
+      return Err(NetworkFailure('$e'));
     }
   }
 }

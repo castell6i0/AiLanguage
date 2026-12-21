@@ -77,8 +77,6 @@
   "featureProgress": "Progress",
   "featureProgressHint": "See how you grow",
   "comingSoonTitle": "Uni is still getting this ready",
-  "comingSoonBody": "This part opens in an upcoming update",
-  "backHome": "Back home",
   "navHome": "Home",
   "navConversation": "Talk",
   "streakShort": "{count, plural, =1{1 day} other{{count} days}}",
@@ -104,6 +102,10 @@
       }
     }
   },
+  "profileLevel": "Your English level",
+  "levelBeginner": "Beginner",
+  "levelIntermediate": "Intermediate",
+  "levelAdvanced": "Advanced",
   "profileJoined": "Joined {date}",
   "@profileJoined": {
     "placeholders": {
@@ -183,14 +185,9 @@
   "errSpeechUnsupported": "Speaking isn't available here yet, so you can type instead",
   "errSpeechModel": "The mic couldn't get ready, so you can type instead",
   "errSpeechNotHeard": "Uni didn't catch that. Tap the mic and try again",
-  "convPickTitle": "Talk with Uni",
-  "convPickSubtitle": "Pick a situation to practise speaking",
   "convEnd": "End",
-  "convStatusOnline": "Active now",
   "convStatusNoAi": "Practice mode: no AI",
-  "convStatusSpeaking": "Speaking…",
   "convStatusThinking": "Thinking…",
-  "convStatusListening": "Listening…",
   "convMicStart": "Tap to speak",
   "convMicStop": "Tap to stop",
   "convMicLocked": "Wait for Uni",
@@ -199,5 +196,63 @@
   "convSend": "Send",
   "convUseKeyboard": "Type instead",
   "convUseMic": "Speak instead",
-  "convRetry": "Try again"
+  "convRetry": "Try again",
+  "reviewMistakes": "Things to fix",
+  "reviewNoMistakes": "No mistakes, well done",
+  "reviewPhrases": "More natural ways to say it",
+  "reviewVocab": "Words worth learning",
+  "reviewLoading": "Uni is writing your review…",
+  "reviewDone": "Done",
+  "listenTo": "Listen: {text}",
+  "@listenTo": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "wordSave": "Add to flashcards",
+  "wordSaved": "Added",
+  "reviewSummary": "{ok} of {total} sentences correct",
+  "@reviewSummary": {
+    "placeholders": {
+      "ok": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewFixes": "{fixes, plural, =1{1 thing to fix} other{{fixes} things to fix}}",
+  "@reviewFixes": {
+    "placeholders": {
+      "fixes": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewUnchecked": "Uni didn't get to check the last sentence",
+  "convMistake": "{word}: mistake, tap to see the fix",
+  "@convMistake": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "wordsSaved": "{saved} of {total} words saved",
+  "@wordsSaved": {
+    "placeholders": {
+      "saved": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "soonGrammar": "10 quick questions a round. Uni explains every one you miss.",
+  "soonFlashcards": "Your saved words are kept, ready to review when this opens.",
+  "soonProgress": "Your last five weeks and the words you saved."
 }

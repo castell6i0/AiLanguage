@@ -1,7 +1,8 @@
-// Changing the daily goal on the profile screen: saving, out-of-range data, screen reader and wording.
+// Changing the daily goal and the English level on the profile screen: saving, bad data, screen reader and wording.
 import 'package:ai_language/core/di/core_providers.dart';
 import 'package:ai_language/core/theme/app_colors.dart';
 import 'package:ai_language/features/profile/data/local_profile_repository.dart';
+import 'package:ai_language/features/profile/data/profile_mapper.dart';
 import 'package:ai_language/features/profile/domain/entities/user_profile.dart';
 import 'package:ai_language/features/profile/presentation/profile_providers.dart';
 import 'package:ai_language/features/profile/presentation/profile_screen.dart';
@@ -73,6 +74,23 @@ void main() {
     );
     expect(find.bySemanticsLabel('Mục tiêu mỗi ngày'), findsOneWidget);
     semantics.dispose();
+  });
+
+  testWidgets('picking a level and saving stores it', (tester) async {
+    final repo = await _pump(tester, _profile);
+    await tester.tap(find.text('Trung cấp'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect((await repo.watch('u1').first)?.level, LearnerLevel.beginner, reason: 'nothing saved before Save');
+
+    await tester.tap(find.text('Lưu thay đổi'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect((await repo.watch('u1').first)?.level, LearnerLevel.intermediate);
+  });
+
+  test('a profile saved before levels existed, or with an unknown one, is a beginner', () {
+    expect(ProfileMapper.fromRow(const {'id': 'u1'}).level, LearnerLevel.beginner);
+    expect(ProfileMapper.fromRow(const {'id': 'u1', 'level': 'expert'}).level, LearnerLevel.beginner);
+    expect(ProfileMapper.fromRow(const {'id': 'u1', 'level': 'advanced'}).level, LearnerLevel.advanced);
   });
 
   test('English counts one activity in the singular', () {

@@ -1,9 +1,11 @@
 import '../../../core/result/result.dart';
 import '../domain/entities/chat_turn.dart';
+import '../domain/entities/conversation_feedback.dart';
 import '../domain/entities/correction.dart';
 import '../domain/entities/scenario.dart';
 import '../domain/entities/tutor_reply.dart';
 import '../domain/repositories/conversation_repository.dart';
+import '../../words/domain/entities/word_card.dart';
 
 /// Uni without the AI: a few fixed grammar rules and canned questions.
 /// Used in local mode (no Supabase/Worker) and in tests.
@@ -94,6 +96,43 @@ class FakeConversationRepository implements ConversationRepository {
         corrected: corrected,
         recast: corrections.isEmpty ? null : 'So you mean: "$corrected"?',
         reply: corrections.isEmpty ? 'Nice! $question' : 'Got it! $question',
+      ),
+    );
+  }
+
+  @override
+  Future<Result<ConversationFeedback>> review(Scenario scenario, List<ChatTurn> history) async {
+    await Future<void>.delayed(delay);
+    return const Ok(
+      ConversationFeedback(
+        phrases: [
+          (said: 'I want a hot chocolate.', natural: 'Could I get a hot chocolate, please?'),
+          (said: 'I very like music.', natural: "I'm really into music."),
+          (said: 'I don\'t know.', natural: "I'm not sure, to be honest."),
+        ],
+        vocab: [
+          WordCard(
+            word: 'actually',
+            ipa: '/ˈæktʃuəli/',
+            partOfSpeech: 'adverb',
+            definition: 'Used to say what is really true.',
+            example: "Actually, I don't drink coffee.",
+          ),
+          WordCard(
+            word: 'be into',
+            ipa: '/bi ˈɪntuː/',
+            partOfSpeech: 'phrase',
+            definition: 'To like something a lot.',
+            example: 'She is into Korean music.',
+          ),
+          WordCard(
+            word: 'prefer',
+            ipa: '/prɪˈfɜːr/',
+            partOfSpeech: 'verb',
+            definition: 'To like one thing more than another.',
+            example: 'I prefer tea to coffee.',
+          ),
+        ],
       ),
     );
   }

@@ -190,12 +190,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get comingSoonTitle => 'Uni is still getting this ready';
 
   @override
-  String get comingSoonBody => 'This part opens in an upcoming update';
-
-  @override
-  String get backHome => 'Back home';
-
-  @override
   String get navHome => 'Home';
 
   @override
@@ -243,6 +237,18 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get profileLevel => 'Your English level';
+
+  @override
+  String get levelBeginner => 'Beginner';
+
+  @override
+  String get levelIntermediate => 'Intermediate';
+
+  @override
+  String get levelAdvanced => 'Advanced';
 
   @override
   String profileJoined(String date) {
@@ -446,28 +452,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Uni didn\'t catch that. Tap the mic and try again';
 
   @override
-  String get convPickTitle => 'Talk with Uni';
-
-  @override
-  String get convPickSubtitle => 'Pick a situation to practise speaking';
-
-  @override
   String get convEnd => 'End';
-
-  @override
-  String get convStatusOnline => 'Active now';
 
   @override
   String get convStatusNoAi => 'Practice mode: no AI';
 
   @override
-  String get convStatusSpeaking => 'Speaking…';
-
-  @override
   String get convStatusThinking => 'Thinking…';
-
-  @override
-  String get convStatusListening => 'Listening…';
 
   @override
   String get convMicStart => 'Tap to speak';
@@ -495,4 +486,73 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get convRetry => 'Try again';
+
+  @override
+  String get reviewMistakes => 'Things to fix';
+
+  @override
+  String get reviewNoMistakes => 'No mistakes, well done';
+
+  @override
+  String get reviewPhrases => 'More natural ways to say it';
+
+  @override
+  String get reviewVocab => 'Words worth learning';
+
+  @override
+  String get reviewLoading => 'Uni is writing your review…';
+
+  @override
+  String get reviewDone => 'Done';
+
+  @override
+  String listenTo(String text) {
+    return 'Listen: $text';
+  }
+
+  @override
+  String get wordSave => 'Add to flashcards';
+
+  @override
+  String get wordSaved => 'Added';
+
+  @override
+  String reviewSummary(int ok, int total) {
+    return '$ok of $total sentences correct';
+  }
+
+  @override
+  String reviewFixes(int fixes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      fixes,
+      locale: localeName,
+      other: '$fixes things to fix',
+      one: '1 thing to fix',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewUnchecked => 'Uni didn\'t get to check the last sentence';
+
+  @override
+  String convMistake(String word) {
+    return '$word: mistake, tap to see the fix';
+  }
+
+  @override
+  String wordsSaved(int saved, int total) {
+    return '$saved of $total words saved';
+  }
+
+  @override
+  String get soonGrammar =>
+      '10 quick questions a round. Uni explains every one you miss.';
+
+  @override
+  String get soonFlashcards =>
+      'Your saved words are kept, ready to review when this opens.';
+
+  @override
+  String get soonProgress => 'Your last five weeks and the words you saved.';
 }

@@ -14,7 +14,7 @@ class SupabaseProfileRepository implements ProfileRepository {
   SupabaseProfileRepository(this._client);
 
   static const _table = 'profiles';
-  static const _columns = 'id, email, display_name, avatar, daily_goal, photo_path, created_at';
+  static const _columns = 'id, email, display_name, avatar, daily_goal, level, photo_path, created_at';
 
   final SupabaseClient _client;
   final _changes = StreamController<UserProfile>.broadcast();
@@ -52,6 +52,7 @@ class SupabaseProfileRepository implements ProfileRepository {
               'display_name': p.displayName,
               'avatar': p.avatar,
               'daily_goal': p.dailyGoal,
+              'level': p.level.name,
               'photo_path': p.photoPath,
             })
             .eq('id', p.uid)

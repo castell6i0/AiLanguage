@@ -73,7 +73,7 @@ class _AppButtonState extends State<AppButton> {
                       CuteIcon(widget.icon!, size: 22, color: fg),
                     if (widget.busy || widget.icon != null) const SizedBox(width: 10),
                     Flexible(
-                      child: Text(widget.label, style: label, overflow: TextOverflow.ellipsis),
+                      child: FittedBox(fit: BoxFit.scaleDown, child: Text(widget.label, style: label)),
                     ),
                   ],
                 ),
@@ -117,13 +117,17 @@ class RoundIconButton extends StatefulWidget {
     required this.onPressed,
     this.iconColor,
     this.child,
+    this.plain = false,
   });
 
   final CuteIconData icon;
   final String tooltip;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
   final Color? iconColor;
   final Widget? child;
+
+  /// No circle around the icon.
+  final bool plain;
 
   @override
   State<RoundIconButton> createState() => _RoundIconButtonState();
@@ -135,7 +139,7 @@ class _RoundIconButtonState extends State<RoundIconButton> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final shape = CircleBorder(side: BorderSide(color: c.line, width: 1.5));
+    final shape = CircleBorder(side: widget.plain ? BorderSide.none : BorderSide(color: c.line, width: 1.5));
     return Tooltip(
       message: widget.tooltip,
       child: Semantics(
@@ -147,7 +151,7 @@ class _RoundIconButtonState extends State<RoundIconButton> {
           duration: Motion.quick,
           curve: Curves.easeOut,
           child: Material(
-            color: c.surface,
+            color: widget.plain ? Colors.transparent : c.surface,
             shape: shape,
             clipBehavior: Clip.antiAlias,
             child: InkWell(

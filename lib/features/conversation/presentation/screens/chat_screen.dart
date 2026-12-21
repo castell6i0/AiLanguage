@@ -8,7 +8,6 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/cute_icons.dart';
-import '../../../../core/widgets/uni.dart';
 import '../../../../l10n/l10n.dart';
 import '../../domain/entities/chat_turn.dart';
 import '../../domain/entities/scenario.dart';
@@ -17,9 +16,9 @@ import '../conversation_providers.dart';
 import '../mic_phase.dart';
 import '../widgets/chat_bubble.dart';
 import '../widgets/corrected_text.dart';
-import '../widgets/mic_button.dart';
 import '../widgets/recast_text.dart';
 import '../widgets/text_input_fallback.dart';
+import '../widgets/turn_dock.dart';
 
 /// The chat with Uni, full screen over the tab bar.
 class ChatScreen extends ConsumerStatefulWidget {
@@ -32,20 +31,29 @@ class ChatScreen extends ConsumerStatefulWidget {
 }
 
 class _ChatScreenState extends ConsumerState<ChatScreen> {
-  final _opened = TimeOfDay.now();
   var _typing = false;
 
+  NotifierProvider<ConversationController, ConversationState> get _talk =>
+      conversationControllerProvider((widget.scenario, this));
+
   void _leave() {
-    ref.read(conversationControllerProvider(widget.scenario).notifier).end();
+    ref.read(_talk.notifier).end();
     context.canPop() ? context.pop() : context.go(AppRoutes.learn('conversation'));
+  }
+
+  void _finish() {
+    final turns = ref.read(_talk).turns;
+    if (!turns.any((t) => t is UserTurn)) return _leave();
+    ref.read(_talk.notifier).end();
+    ref.read(finishedTalkProvider.notifier).set((scenario: widget.scenario, history: turns));
+    context.pushReplacement(AppRoutes.conversationReview);
   }
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final provider = conversationControllerProvider(widget.scenario);
-    final s = ref.watch(provider);
-    final ctrl = ref.read(provider.notifier);
+    final s = ref.watch(_talk);
+    final ctrl = ref.read(_talk.notifier);
     final typing = _typing || s.speechOff;
 
     return Scaffold(
@@ -55,24 +63,24 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             constraints: const BoxConstraints(maxWidth: kContentMaxWidth),
             child: Column(
               children: [
-                _Header(scenario: widget.scenario, phase: s.phase, onBack: _leave),
+                _Header(title: widget.scenario.title, onBack: _leave, onEnd: _finish),
                 Divider(height: 1, thickness: 1, color: c.line),
-                Expanded(
-                  child: _Messages(scenario: widget.scenario, opened: _opened, state: s),
-                ),
+                Expanded(child: _Messages(state: s)),
                 if (s.phase == MicPhase.error && s.failure != null)
                   _Notice(message: context.l10n.failure(s.failure!), onRetry: ctrl.retry)
                 else if (s.failure is SpeechFailure)
                   _Notice(message: context.l10n.failure(s.failure!)),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(Space.sm, Space.xs, Space.sm, Space.sm),
+                  padding: typing
+                      ? const EdgeInsets.all(Space.sm)
+                      : const EdgeInsets.fromLTRB(Space.lg, Space.xs, Space.lg, Space.sm),
                   child: typing
                       ? TextInputFallback(
-                          enabled: s.phase == MicPhase.waitingUser,
+                          phase: s.phase,
                           onSend: ctrl.send,
                           onUseMic: s.speechOff ? null : () => setState(() => _typing = false),
                         )
-                      : _MicRow(
+                      : TurnDock(
                           phase: s.phase,
                           preparing: !s.micReady,
                           level: ref.watch(speechToTextProvider).level,
@@ -95,47 +103,35 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.scenario, required this.phase, required this.onBack});
+  const _Header({required this.title, required this.onBack, required this.onEnd});
 
-  final Scenario scenario;
-  final MicPhase phase;
+  final String title;
   final VoidCallback onBack;
+  final VoidCallback onEnd;
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final l = context.l10n;
     final text = Theme.of(context).textTheme;
-    final status = switch (phase) {
-      MicPhase.aiSpeaking => l.convStatusSpeaking,
-      MicPhase.listening => l.convStatusListening,
-      MicPhase.transcribing || MicPhase.thinking => l.convStatusThinking,
-      _ => aiWorkerUrl.isEmpty ? l.convStatusNoAi : l.convStatusOnline,
-    };
     return Padding(
-      padding: const EdgeInsets.fromLTRB(Space.xs, Space.sm, Space.md, Space.sm),
+      padding: const EdgeInsets.fromLTRB(Space.md, Space.sm, Space.md, Space.sm),
       child: Row(
         children: [
-          IconButton(
-            tooltip: l.back,
-            onPressed: onBack,
-            icon: CuteIcon(CuteIcons.arrowLeft, color: c.primary),
-          ),
-          const ExcludeSemantics(child: Uni(size: 42, orbit: false)),
-          const SizedBox(width: Space.md),
+          RoundIconButton(plain: true, icon: CuteIcons.arrowLeft, tooltip: l.back, onPressed: onBack),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Uni', style: text.titleMedium),
                 Semantics(
-                  liveRegion: true,
-                  child: Text(status, style: text.bodySmall?.copyWith(color: c.textMuted)),
+                  header: true,
+                  child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: text.titleMedium),
                 ),
+                if (aiWorkerUrl.isEmpty)
+                  Text(l.convStatusNoAi, maxLines: 2, overflow: TextOverflow.ellipsis, style: text.bodySmall),
               ],
             ),
           ),
-          AppLinkButton(label: l.convEnd, onPressed: onBack),
+          AppLinkButton(label: l.convEnd, onPressed: onEnd),
         ],
       ),
     );
@@ -143,28 +139,15 @@ class _Header extends StatelessWidget {
 }
 
 class _Messages extends StatelessWidget {
-  const _Messages({required this.scenario, required this.opened, required this.state});
+  const _Messages({required this.state});
 
-  final Scenario scenario;
-  final TimeOfDay opened;
   final ConversationState state;
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
-    final l = context.l10n;
     final turns = state.turns;
     final style = Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 16, height: 1.35);
-    final items = <Widget>[
-      Padding(
-        padding: const EdgeInsets.only(top: Space.sm, bottom: Space.xs),
-        child: Text(
-          '${scenario.title} · ${MaterialLocalizations.of(context).formatTimeOfDay(opened)}',
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(color: c.textMuted),
-        ),
-      ),
-    ];
+    final items = <Widget>[];
     for (final (i, turn) in turns.indexed) {
       final sameBefore = i > 0 && turns[i - 1].runtimeType == turn.runtimeType;
       final sameAfter = i + 1 < turns.length && turns[i + 1].runtimeType == turn.runtimeType;
@@ -172,13 +155,16 @@ class _Messages extends StatelessWidget {
         case UserTurn():
           items.add(
             ChatBubble(
+              // New messages come in at index 0; the key keeps an opened explanation on its own message.
+              key: ValueKey(i),
               mine: true,
               first: !sameBefore,
               last: !sameAfter,
               child: CorrectedText(
                 text: turn.text,
                 corrections: turn.corrections,
-                style: style?.copyWith(color: c.onPrimary),
+                style: style?.copyWith(color: ChatBubble.myInk),
+                explains: true,
               ),
             ),
           );
@@ -203,7 +189,7 @@ class _Messages extends StatelessWidget {
           );
       }
     }
-    if (state.phase == MicPhase.thinking) items.add(TypingBubble(label: l.convStatusThinking));
+    if (state.phase == MicPhase.thinking) items.add(TypingBubble(label: context.l10n.convStatusThinking));
 
     // Reversed, so the newest message stays at the bottom like any chat.
     return ListView(
@@ -240,56 +226,6 @@ class _Notice extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _MicRow extends StatelessWidget {
-  const _MicRow({
-    required this.phase,
-    required this.preparing,
-    required this.level,
-    required this.onMic,
-    required this.onKeyboard,
-  });
-
-  final MicPhase phase;
-
-  /// The speech model is still loading (first time only).
-  final bool preparing;
-  final Stream<double> level;
-  final VoidCallback onMic;
-  final VoidCallback onKeyboard;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final l = context.l10n;
-    final hint = switch (phase) {
-      MicPhase.waitingUser || MicPhase.listening when preparing => l.convPreparingMic,
-      MicPhase.waitingUser => l.convMicStart,
-      MicPhase.listening => l.convMicStop,
-      MicPhase.error => l.convRetry,
-      MicPhase.aiSpeaking => l.convMicLocked,
-      MicPhase.transcribing || MicPhase.thinking => l.convStatusThinking,
-    };
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Row(
-          children: [
-            const SizedBox(width: Space.lg),
-            RoundIconButton(icon: CuteIcons.keyboard, tooltip: l.convUseKeyboard, onPressed: onKeyboard),
-            Expanded(
-              child: Center(
-                child: MicButton(phase: phase, level: level, onPressed: onMic, label: hint),
-              ),
-            ),
-            const SizedBox(width: 48 + Space.lg),
-          ],
-        ),
-        Text(hint, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: c.textSecondary)),
-      ],
     );
   }
 }

@@ -183,12 +183,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get comingSoonTitle => 'Uni đang chuẩn bị bài này';
 
   @override
-  String get comingSoonBody => 'Phần này sẽ mở trong bản cập nhật tới';
-
-  @override
-  String get backHome => 'Về trang chủ';
-
-  @override
   String get navHome => 'Trang chủ';
 
   @override
@@ -224,6 +218,18 @@ class AppLocalizationsVi extends AppLocalizations {
   String profileGoalValue(int count) {
     return '$count hoạt động';
   }
+
+  @override
+  String get profileLevel => 'Trình độ tiếng Anh';
+
+  @override
+  String get levelBeginner => 'Mới bắt đầu';
+
+  @override
+  String get levelIntermediate => 'Trung cấp';
+
+  @override
+  String get levelAdvanced => 'Nâng cao';
 
   @override
   String profileJoined(String date) {
@@ -424,28 +430,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get errSpeechNotHeard => 'Uni chưa nghe rõ, bạn bấm mic nói lại nhé';
 
   @override
-  String get convPickTitle => 'Trò chuyện cùng Uni';
-
-  @override
-  String get convPickSubtitle => 'Chọn một tình huống để luyện nói';
-
-  @override
   String get convEnd => 'Kết thúc';
-
-  @override
-  String get convStatusOnline => 'Đang hoạt động';
 
   @override
   String get convStatusNoAi => 'Chế độ luyện: chưa nối AI';
 
   @override
-  String get convStatusSpeaking => 'Đang nói…';
-
-  @override
   String get convStatusThinking => 'Đang nghĩ…';
-
-  @override
-  String get convStatusListening => 'Đang nghe…';
 
   @override
   String get convMicStart => 'Bấm để nói';
@@ -473,4 +464,67 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get convRetry => 'Thử lại';
+
+  @override
+  String get reviewMistakes => 'Chỗ cần sửa';
+
+  @override
+  String get reviewNoMistakes => 'Không có lỗi nào, giỏi lắm';
+
+  @override
+  String get reviewPhrases => 'Cách nói tự nhiên hơn';
+
+  @override
+  String get reviewVocab => 'Từ vựng nên học';
+
+  @override
+  String get reviewLoading => 'Uni đang viết nhận xét…';
+
+  @override
+  String get reviewDone => 'Xong';
+
+  @override
+  String listenTo(String text) {
+    return 'Nghe: $text';
+  }
+
+  @override
+  String get wordSave => 'Thêm vào flashcard';
+
+  @override
+  String get wordSaved => 'Đã thêm';
+
+  @override
+  String reviewSummary(int ok, int total) {
+    return 'Đúng $ok trong $total câu';
+  }
+
+  @override
+  String reviewFixes(int fixes) {
+    return 'Có $fixes chỗ cần sửa';
+  }
+
+  @override
+  String get reviewUnchecked => 'Uni chưa kịp chấm câu cuối';
+
+  @override
+  String convMistake(String word) {
+    return '$word: có lỗi, bấm để xem cách sửa';
+  }
+
+  @override
+  String wordsSaved(int saved, int total) {
+    return '$saved/$total từ đã lưu';
+  }
+
+  @override
+  String get soonGrammar =>
+      'Mỗi lượt 10 câu trắc nghiệm. Sai câu nào, Uni giải thích câu đó bằng tiếng Việt.';
+
+  @override
+  String get soonFlashcards =>
+      'Từ bạn đã lưu vẫn được giữ. Mở ra là ôn được ngay.';
+
+  @override
+  String get soonProgress => 'Lịch học 5 tuần và số từ bạn đã lưu.';
 }
