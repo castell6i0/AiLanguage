@@ -89,6 +89,7 @@ void main() {
         ((await repo(status, body).reply(Scenario.freeTalk, history)) as Err).failure;
     expect((await fail(401) as AiFailure).code, AiErrorCode.unauthorized);
     expect((await fail(429) as AiFailure).code, AiErrorCode.quota);
+    expect((await fail(429, '{"error":"daily_limit"}') as AiFailure).code, AiErrorCode.dailyLimit);
     expect((await fail(502) as AiFailure).code, AiErrorCode.badResponse);
     expect((await fail(200, 'not json') as AiFailure).code, AiErrorCode.badResponse);
     expect((await fail(200, '{"reply": 3}') as AiFailure).code, AiErrorCode.badResponse);

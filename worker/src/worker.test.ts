@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { askFeedback, parseFeedback, parseReply } from "./gemini.ts";
-import worker, { validate, type Env } from "./index.ts";
+import worker, { AiLimiter, validate, type Env } from "./index.ts";
+import { spend, type Usage } from "./limiter.ts";
 
 const env: Env = {
   GEMINI_API_KEY: "test",
@@ -10,6 +11,7 @@ const env: Env = {
   SUPABASE_URL: "",
   SUPABASE_PUBLISHABLE_KEY: "",
   ALLOWED_ORIGINS: "http://127.0.0.1:5181",
+  AI_LIMITER: undefined as any,
 };
 
 const chat = (body: unknown, headers: Record<string, string> = {}, host = "https://w.example.workers.dev") =>
@@ -103,4 +105,60 @@ test("askFeedback sends the talk as one transcript", async () => {
   assert.deepEqual(f.vocab, [word]);
   assert.equal(sent.contents.length, 1);
   assert.equal(sent.contents[0].parts[0].text, "Uni: Hi\nLearner: Tea");
+});
+
+test("spend: 15 calls a minute, 100 a day, a new day at midnight in Vietnam", () => {
+  const start = Date.UTC(2026, 11, 22, 3);
+  let usage: Usage | undefined;
+  const call = (now: number) => {
+    const next = spend(usage, now);
+    if (typeof next === "string") return next;
+    usage = next;
+    return "ok";
+  };
+  for (let i = 0; i < 15; i++) assert.equal(call(start), "ok");
+  assert.equal(call(start + 59_000), "quota");
+  for (let i = 15; i < 100; i++) assert.equal(call(start + i * 60_000), "ok");
+  assert.equal(call(start + 5 * 3_600_000), "daily_limit");
+  assert.equal(call(Date.UTC(2026, 11, 22, 16, 59)), "daily_limit");
+  assert.equal(call(Date.UTC(2026, 11, 22, 17)), "ok");
+});
+
+test("each user has their own limit, and a refused call never reaches Gemini", async (t) => {
+  const reply = JSON.stringify({ corrections: [], corrected: "Hi", recast: null, reply: "Hi! How are you?" });
+  let asked = 0;
+  t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
+    if (url.startsWith("https://db.example/")) {
+      const token = new Headers(init.headers).get("Authorization")!.slice(7);
+      return token === "expired" ? new Response("{}", { status: 401 }) : Response.json({ id: `id-of-${token}` });
+    }
+    asked++;
+    return Response.json({ candidates: [{ content: { parts: [{ text: reply }] } }] });
+  });
+  const limiters = new Map<string, AiLimiter>();
+  const limited: Env = {
+    ...env,
+    SUPABASE_URL: "https://db.example",
+    SUPABASE_PUBLISHABLE_KEY: "k",
+    AI_LIMITER: {
+      idFromName: (name: string) => name,
+      get: (name: string) => {
+        const kv = new Map();
+        const storage = { kv: { get: (k: string) => kv.get(k), put: (k: string, v: unknown) => kv.set(k, v) } };
+        if (!limiters.has(name)) limiters.set(name, new AiLimiter({ storage } as any));
+        return limiters.get(name);
+      },
+    } as any,
+  };
+  const as = (token: string) => worker.fetch(chat(good, { Authorization: `Bearer ${token}` }), limited);
+
+  t.mock.timers.enable({ apis: ["Date"], now: Date.UTC(2026, 11, 22, 3) });
+  assert.equal((await as("expired")).status, 401);
+  const statuses = (await Promise.all(Array.from({ length: 20 }, () => as("an")))).map((r) => r.status);
+  assert.equal(statuses.filter((s) => s === 200).length, 15);
+  assert.equal(statuses.filter((s) => s === 429).length, 5);
+  assert.equal(asked, 15);
+  assert.deepEqual(await (await as("an")).json(), { error: "quota" });
+  assert.equal((await as("minh")).status, 200);
+  assert.deepEqual([...limiters.keys()], ["id-of-an", "id-of-minh"]);
 });

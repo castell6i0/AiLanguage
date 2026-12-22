@@ -151,5 +151,14 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
     await watchUni();
     expect(face().pout, closeTo(0, 0.01), reason: 'Uni calms down again');
+
+    expect(find.text('Nhập mật khẩu của bạn'), findsOneWidget);
+    await tester.enterText(fields.at(1), 'abc123');
+    await tester.tap(find.text('Đăng nhập').last);
+    await watchUni();
+    expect(find.text('Email chưa đúng định dạng'), findsOneWidget);
+    expect(find.text('Nhập mật khẩu của bạn'), findsNothing, reason: 'a password from before the 8-character rule');
+    expect(find.textContaining('8 ký tự'), findsNothing);
+    await tester.pump(const Duration(seconds: 3));
   });
 }

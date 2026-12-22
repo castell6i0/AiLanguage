@@ -275,8 +275,14 @@ abstract class AppLocalizations {
   /// No description provided for @passwordShort.
   ///
   /// In en, this message translates to:
-  /// **'Use at least 6 characters'**
+  /// **'Use at least 8 characters'**
   String get passwordShort;
+
+  /// No description provided for @passwordEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password'**
+  String get passwordEmpty;
 
   /// No description provided for @errInvalidEmail.
   ///
@@ -841,6 +847,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Uni is a bit tired. Try again in a few seconds'**
   String get errAiQuota;
+
+  /// No description provided for @errAiDailyLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You have used all of today\'s turns with Uni. Come back tomorrow'**
+  String get errAiDailyLimit;
 
   /// No description provided for @errAiUnauthorized.
   ///

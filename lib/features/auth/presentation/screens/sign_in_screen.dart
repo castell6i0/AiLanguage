@@ -103,7 +103,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> with SubmitState {
                 onRevealChanged: _uni.revealed,
                 textInputAction: TextInputAction.done,
                 autofillHints: const [AutofillHints.password],
-                validator: (v) => Validators.isPassword(v ?? '') ? null : l.passwordShort,
+                // Passwords from before the 8-character rule must still get in.
+                validator: (v) => (v ?? '').isEmpty ? l.passwordEmpty : null,
                 onSubmitted: (_) => _signIn(),
               ),
               Align(

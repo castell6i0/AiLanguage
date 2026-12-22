@@ -100,7 +100,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emailInvalid => 'That email doesn\'t look right';
 
   @override
-  String get passwordShort => 'Use at least 6 characters';
+  String get passwordShort => 'Use at least 8 characters';
+
+  @override
+  String get passwordEmpty => 'Enter your password';
 
   @override
   String get errInvalidEmail => 'That email doesn\'t look right';
@@ -426,6 +429,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errAiQuota => 'Uni is a bit tired. Try again in a few seconds';
+
+  @override
+  String get errAiDailyLimit =>
+      'You have used all of today\'s turns with Uni. Come back tomorrow';
 
   @override
   String get errAiUnauthorized => 'Please sign in again to talk with Uni';

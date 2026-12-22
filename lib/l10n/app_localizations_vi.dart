@@ -100,7 +100,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get emailInvalid => 'Email chưa đúng định dạng';
 
   @override
-  String get passwordShort => 'Mật khẩu cần ít nhất 6 ký tự';
+  String get passwordShort => 'Mật khẩu cần ít nhất 8 ký tự';
+
+  @override
+  String get passwordEmpty => 'Nhập mật khẩu của bạn';
 
   @override
   String get errInvalidEmail => 'Email chưa đúng định dạng';
@@ -407,6 +410,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get errAiQuota => 'Uni hơi mệt, thử lại sau ít giây nhé';
+
+  @override
+  String get errAiDailyLimit =>
+      'Hôm nay bạn đã dùng hết lượt nói với Uni, mai nói tiếp nhé';
 
   @override
   String get errAiUnauthorized => 'Bạn đăng nhập lại để nói chuyện với Uni nhé';

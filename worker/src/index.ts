@@ -1,6 +1,8 @@
-import { verifySupabaseUser } from "./auth.ts";
+import { supabaseUserId } from "./auth.ts";
 import { askFeedback, askGemini, GeminiError, type Turn } from "./gemini.ts";
 import { LEVELS, SCENARIOS, type Level } from "./prompt.ts";
+
+export { AiLimiter } from "./limiter.ts";
 
 export interface Env {
   GEMINI_API_KEY: string;
@@ -8,6 +10,7 @@ export interface Env {
   SUPABASE_URL: string;
   SUPABASE_PUBLISHABLE_KEY: string;
   ALLOWED_ORIGINS: string;
+  AI_LIMITER: DurableObjectNamespace;
   /** Local dev without Supabase only (worker/.dev.vars). Never set when deployed. */
   DEV_SKIP_AUTH?: string;
 }
@@ -26,19 +29,20 @@ export default {
 
     const token = req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "") ?? "";
     const devSkip = env.DEV_SKIP_AUTH === "1" && isLocal(url);
-    if (!devSkip && !(await verifySupabaseUser(token, env.SUPABASE_URL, env.SUPABASE_PUBLISHABLE_KEY))) {
-      return json({ error: "unauthorized" }, 401, cors);
-    }
+    const user = devSkip ? "local" : await supabaseUserId(token, env.SUPABASE_URL, env.SUPABASE_PUBLISHABLE_KEY);
+    if (!user) return json({ error: "unauthorized" }, 401, cors);
 
     const input = validate(await req.json().catch(() => null), feedback);
     if (typeof input === "string") return json({ error: input }, 400, cors);
 
     try {
+      const limit = await env.AI_LIMITER.get(env.AI_LIMITER.idFromName(user)).fetch(req.url);
+      if (!limit.ok) return json({ error: await limit.text() }, limit.status, cors);
       const ask = feedback ? askFeedback : askGemini;
       return json(await ask({ apiKey: env.GEMINI_API_KEY, model: env.GEMINI_MODEL, ...input }), 200, cors);
     } catch (e) {
       const status = e instanceof GeminiError ? e.status : 502;
-      console.error("gemini:", e instanceof Error ? e.message : e);
+      console.error("ai:", e instanceof Error ? e.message : e);
       return json({ error: status === 429 ? "quota" : "ai_failed" }, status, cors);
     }
   },

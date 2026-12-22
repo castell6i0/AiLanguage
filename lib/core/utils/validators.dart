@@ -6,7 +6,7 @@ abstract final class Validators {
 
   static bool isEmail(String value) => _email.hasMatch(value.trim());
 
-  static bool isPassword(String value) => value.length >= 6;
+  static bool isPassword(String value) => value.length >= 8;
 
   static bool isName(String value) => value.trim().isNotEmpty;
 

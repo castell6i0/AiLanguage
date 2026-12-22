@@ -26,6 +26,7 @@ extension FailureMessage on AppLocalizations {
         DataFailure() => errData,
         UnexpectedFailure() => errUnknown,
         AiFailure(code: AiErrorCode.quota) => errAiQuota,
+        AiFailure(code: AiErrorCode.dailyLimit) => errAiDailyLimit,
         AiFailure(code: AiErrorCode.unauthorized) => errAiUnauthorized,
         AiFailure(code: AiErrorCode.badResponse) => errAiBadResponse,
         SpeechFailure(error: SpeechError.micDenied) => errMicDenied,

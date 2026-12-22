@@ -48,7 +48,7 @@ final class UnexpectedFailure extends Failure {
   const UnexpectedFailure([super.debugMessage]);
 }
 
-enum AiErrorCode { quota, unauthorized, badResponse }
+enum AiErrorCode { quota, dailyLimit, unauthorized, badResponse }
 
 final class AiFailure extends Failure {
   const AiFailure(this.code, [super.debugMessage]);

@@ -64,7 +64,7 @@ class WorkerConversationRepository implements ConversationRepository {
       final Result<T> result = switch (res.statusCode) {
         200 => Ok(parse(utf8.decode(res.bodyBytes))),
         401 => const Err(AiFailure(AiErrorCode.unauthorized)),
-        429 => const Err(AiFailure(AiErrorCode.quota)),
+        429 => Err(AiFailure(res.body.contains('daily_limit') ? AiErrorCode.dailyLimit : AiErrorCode.quota)),
         _ => Err(AiFailure(AiErrorCode.badResponse, 'worker ${res.statusCode}')),
       };
       return result;

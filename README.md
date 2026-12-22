@@ -17,9 +17,7 @@ Khi chưa nối Supabase, app tự chạy ở **chế độ trên máy**: tài k
 
 1. Tạo project trên [supabase.com](https://supabase.com/dashboard).
 2. Vào **SQL Editor**, dán toàn bộ [`supabase/schema.sql`](supabase/schema.sql) rồi bấm Run. File này tạo bảng `profiles`, luật bảo mật (RLS) và bucket ảnh `avatars` riêng tư.
-3. Vào **Authentication → Email Templates**, sửa 2 mẫu (Supabase chỉ cho sửa khi đã nối SMTP riêng, xem phần Giới hạn bên dưới; chưa có thì tắt *Confirm email* để đăng ký vào thẳng) để gửi **mã số** thay vì link (app nhập mã ngay trong app):
-   - *Confirm signup*: thêm dòng `Mã xác nhận của bạn: {{ .Token }}`
-   - *Reset password*: thêm dòng `Mã đặt lại mật khẩu: {{ .Token }}`
+3. Vào **Authentication → Sign In / Providers → Email**: đặt *Minimum password length* là **8** (khớp với app). Chưa nối mail thì tắt *Confirm email* để đăng ký vào thẳng; nối rồi thì bật lại, xem [Gửi mail thật](#gửi-mail-thật-quên-mật-khẩu-xác-nhận-email).
 4. Vào **Project Settings → API Keys**, chép **Project URL** và **Publishable key**.
 5. Tạo file `env/supabase.json` (đã nằm trong `.gitignore`) theo mẫu `env/supabase.example.json`:
    ```json
@@ -42,7 +40,21 @@ Khi chưa nối Supabase, app tự chạy ở **chế độ trên máy**: tài k
 
 - 50.000 người dùng/tháng, database 500 MB, lưu file 1 GB, băng thông 5 GB/tháng.
 - Project **tự tạm dừng sau 1 tuần không có hoạt động**. Khi đó vào dashboard bấm *Restore*.
-- Email mặc định của Supabase chỉ gửi được vài thư mỗi giờ. Trước khi phát hành, nối SMTP miễn phí (ví dụ Brevo hoặc Resend) ở **Authentication → SMTP Settings**. Khi đang phát triển có thể tắt *Confirm email* ở **Authentication → Sign In / Providers → Email** để đăng ký vào thẳng.
+- Email mặc định của Supabase chỉ gửi được vài thư mỗi giờ và không cho sửa mẫu thư, nên phải nối SMTP riêng (phần dưới).
+
+### Gửi mail thật (quên mật khẩu, xác nhận email)
+
+Cần tài khoản Supabase có quyền sửa cài đặt đăng nhập (chủ project có sẵn); thiếu quyền thì các ô chỉ đọc được.
+
+Nhóm chưa có tên miền riêng nên dùng **SMTP của một Gmail chung** (500 thư/ngày, miễn phí). Resend cần tên miền mới gửi được cho người khác; Brevo đổi địa chỉ người gửi `@gmail.com` thành một địa chỉ lạ của họ. Dùng Gmail lập riêng cho app, đừng dùng Gmail cá nhân: ai có mật khẩu ứng dụng là đọc được hộp thư đó.
+
+1. Trên Gmail chung: bật **Xác minh 2 bước**, rồi tạo **mật khẩu ứng dụng** ở <https://myaccount.google.com/apppasswords>. Chỉ dán nó vào ô ở bước 2, không lưu vào file, chat hay git.
+2. Supabase → **Authentication → Emails → SMTP Settings**, bật *Custom SMTP*: Host `smtp.gmail.com`, Port `587`, Username và Sender email là địa chỉ Gmail chung, Sender name `AiLanguage`, Password là mật khẩu ứng dụng viết liền không dấu cách.
+3. **Authentication → Emails → Templates**, sửa 2 mẫu để gửi **mã số** thay vì link (app nhập mã ngay trong app):
+   - *Confirm signup*: `Mã xác nhận của bạn: {{ .Token }}`
+   - *Reset password*: `Mã đặt lại mật khẩu: {{ .Token }}`
+4. Trong app, thử **Quên mật khẩu** với một tài khoản của mình. Nhận được mã và đổi được mật khẩu thì mới sang bước 5.
+5. **Authentication → Sign In / Providers → Email**: bật *Confirm email*. Bật trước khi mail chạy thì không ai đăng ký được nữa.
 
 ## Nói chuyện với Uni (tab Talk)
 
@@ -94,6 +106,8 @@ npx wrangler deploy
 npx wrangler secret put GEMINI_API_KEY
 npx wrangler secret put SUPABASE_PUBLISHABLE_KEY
 ```
+
+Mỗi tài khoản được gọi AI tối đa 15 lần/phút và 100 lần/ngày (tính theo giờ Việt Nam), chung cho chat và tổng kết. Đổi hai số này ở đầu `worker/src/limiter.ts` rồi deploy lại. Bộ đếm là Durable Object, có trong gói Free.
 
 Hai secret chỉ cần đặt một lần, deploy lại không mất. Khi có địa chỉ web thật, thêm nó vào `ALLOWED_ORIGINS` trong `worker/wrangler.toml`. **Không** đặt `DEV_SKIP_AUTH` trên Worker thật.
 
