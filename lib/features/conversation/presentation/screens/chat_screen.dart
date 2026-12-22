@@ -8,6 +8,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/cute_icons.dart';
+import '../../../../core/widgets/uni.dart';
 import '../../../../l10n/l10n.dart';
 import '../../domain/entities/chat_turn.dart';
 import '../../domain/entities/scenario.dart';
@@ -73,7 +74,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 Padding(
                   padding: typing
                       ? const EdgeInsets.all(Space.sm)
-                      : const EdgeInsets.fromLTRB(Space.lg, Space.xs, Space.lg, Space.sm),
+                      : const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.sm),
                   child: typing
                       ? TextInputFallback(
                           phase: s.phase,
@@ -147,6 +148,8 @@ class _Messages extends StatelessWidget {
   Widget build(BuildContext context) {
     final turns = state.turns;
     final style = Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 16, height: 1.35);
+    final thinking = state.phase == MicPhase.thinking;
+    final latest = thinking ? -1 : turns.lastIndexWhere((t) => t is AiTurn);
     final items = <Widget>[];
     for (final (i, turn) in turns.indexed) {
       final sameBefore = i > 0 && turns[i - 1].runtimeType == turn.runtimeType;
@@ -155,7 +158,7 @@ class _Messages extends StatelessWidget {
         case UserTurn():
           items.add(
             ChatBubble(
-              // New messages come in at index 0; the key keeps an opened explanation on its own message.
+              // New messages come in at index 0; the key keeps an opened explanation, and Uni, on its own message.
               key: ValueKey(i),
               mine: true,
               first: !sameBefore,
@@ -175,21 +178,31 @@ class _Messages extends StatelessWidget {
                 mine: false,
                 first: !sameBefore,
                 last: false,
+                avatar: const SizedBox(width: _Speaker.size),
                 child: RecastText(recast: recast, fixedWords: turn.fixedWords, style: style),
               ),
             );
           }
           items.add(
             ChatBubble(
+              key: ValueKey(i),
               mine: false,
               first: !sameBefore && recast == null,
               last: !sameAfter,
+              avatar: _Speaker(phase: i == latest ? state.phase : null),
               child: Text(turn.text, style: style),
             ),
           );
       }
     }
-    if (state.phase == MicPhase.thinking) items.add(TypingBubble(label: context.l10n.convStatusThinking));
+    if (thinking) {
+      items.add(
+        TypingBubble(
+          label: context.l10n.convStatusThinking,
+          avatar: _Speaker(phase: state.phase),
+        ),
+      );
+    }
 
     // Reversed, so the newest message stays at the bottom like any chat.
     return ListView(
@@ -198,6 +211,30 @@ class _Messages extends StatelessWidget {
       children: items.reversed.toList(),
     );
   }
+}
+
+/// Uni beside its messages. Only the newest one moves: cheerful while speaking, eyes shut while thinking, worried
+/// when something failed.
+class _Speaker extends StatelessWidget {
+  const _Speaker({required this.phase});
+
+  static const size = 36.0;
+
+  /// Null on older messages.
+  final MicPhase? phase;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: TickerMode(
+      enabled: phase != null,
+      child: Uni(
+        size: size,
+        orbit: false,
+        mood: phase?.busy ?? false ? UniMood.sleepy : UniMood.happy,
+        face: UniFace(joy: phase == MicPhase.aiSpeaking ? 0.6 : 0, sorrow: phase == MicPhase.error ? 0.6 : 0),
+      ),
+    ),
+  );
 }
 
 class _Notice extends StatelessWidget {

@@ -17,6 +17,8 @@ abstract final class Radii {
 abstract final class Motion {
   static const Duration quick = Duration(milliseconds: 160);
   static const Duration medium = Duration(milliseconds: 280);
+  /// A star just earned: grows, turns once, then settles into its place.
+  static const Duration starEarned = Duration(milliseconds: 900);
   /// The moe star page transition: pop, a short rest, then an unhurried zoom.
   static const Duration star = Duration(milliseconds: 2000);
   static const Duration starReverse = Duration(milliseconds: 1200);

@@ -6,24 +6,13 @@ import '../theme/app_tokens.dart';
 import 'uni.dart';
 
 class UniSays extends StatelessWidget {
-  const UniSays({
-    super.key,
-    required this.child,
-    this.size = 72,
-    this.joy = 0,
-    this.orbit = false,
-    this.fill,
-    this.onTap,
-    this.tooltip,
-  });
+  const UniSays({super.key, required this.child, this.size = 72, this.joy = 0, this.onTap, this.tooltip});
 
   final Widget child;
   final double size;
 
   /// 0..1, see [UniFace.joy].
   final double joy;
-  final bool orbit;
-  final Color? fill;
 
   /// Makes the whole bubble a button.
   final VoidCallback? onTap;
@@ -31,7 +20,7 @@ class UniSays extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = fill ?? context.colors.surfaceSoft;
+    final color = context.colors.surfaceSoft;
     Widget bubble = Material(
       color: color,
       borderRadius: BorderRadius.circular(Radii.control),
@@ -54,7 +43,7 @@ class UniSays extends StatelessWidget {
         ExcludeSemantics(
           child: Uni(
             size: size,
-            orbit: orbit,
+            orbit: false,
             face: UniFace(joy: joy),
           ),
         ),

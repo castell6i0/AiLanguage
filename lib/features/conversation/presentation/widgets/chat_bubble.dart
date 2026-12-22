@@ -11,12 +11,22 @@ import '../../../../core/widgets/uni.dart' show UniPalette, UniTone;
 /// right in the talk's sky blue. Bubbles in a group share tighter corners on
 /// their joined side.
 class ChatBubble extends StatelessWidget {
-  const ChatBubble({super.key, required this.mine, required this.child, this.first = true, this.last = true});
+  const ChatBubble({
+    super.key,
+    required this.mine,
+    required this.child,
+    this.first = true,
+    this.last = true,
+    this.avatar,
+  });
 
   final bool mine;
   final bool first;
   final bool last;
   final Widget child;
+
+  /// Who is speaking, at the left of the bubble's foot.
+  final Widget? avatar;
 
   /// Dark on the sky blue, which is the same in both themes.
   static final myInk = AppColors.light.textPrimary;
@@ -41,7 +51,9 @@ class ChatBubble extends StatelessWidget {
       padding: EdgeInsets.only(top: first ? Space.md : 2),
       child: Row(
         mainAxisAlignment: mine ? MainAxisAlignment.end : MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
+          if (avatar case final who?) ...[who, const SizedBox(width: Space.sm)],
           Flexible(
             child: FractionallySizedBox(
               widthFactor: 0.82,
@@ -57,9 +69,10 @@ class ChatBubble extends StatelessWidget {
 
 /// Uni's "typing…" bubble while the answer is on its way.
 class TypingBubble extends StatefulWidget {
-  const TypingBubble({super.key, required this.label});
+  const TypingBubble({super.key, required this.label, this.avatar});
 
   final String label;
+  final Widget? avatar;
 
   @override
   State<TypingBubble> createState() => _TypingBubbleState();
@@ -88,6 +101,7 @@ class _TypingBubbleState extends State<TypingBubble> with SingleTickerProviderSt
       liveRegion: true,
       child: ChatBubble(
         mine: false,
+        avatar: widget.avatar,
         child: SizedBox(
           height: 22,
           child: AnimatedBuilder(

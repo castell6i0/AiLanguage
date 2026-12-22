@@ -151,22 +151,34 @@ class _ConstellationPainter extends CustomPainter {
 
 /// A round of questions as an arc of stars: gold for right, an empty ring for wrong, a dot for still to come.
 class StarArc extends StatelessWidget {
-  const StarArc(this.marks, {super.key});
+  const StarArc(this.marks, {super.key, this.here});
 
   final List<bool?> marks;
+
+  /// The question on screen: its star spins in when the answer is right.
+  final int? here;
 
   @override
   Widget build(BuildContext context) => SizedBox(
     height: 42,
     width: double.infinity,
-    child: CustomPaint(painter: _StarArcPainter(marks, context.colors, Theme.of(context).brightness)),
+    child: TweenAnimationBuilder<double>(
+      tween: Tween(end: here != null && marks[here!] == true ? 1 : 0),
+      duration: MotionScope.of(context) ? Motion.starEarned : Duration.zero,
+      builder: (context, earned, _) =>
+          CustomPaint(painter: _StarArcPainter(marks, here, earned, context.colors, Theme.of(context).brightness)),
+    ),
   );
 }
 
 class _StarArcPainter extends CustomPainter {
-  _StarArcPainter(this.marks, this.colors, this.brightness);
+  _StarArcPainter(this.marks, this.here, this.earned, this.colors, this.brightness);
 
   final List<bool?> marks;
+  final int? here;
+
+  /// 0..1: how far the star at [here] is through its spin.
+  final double earned;
   final AppColors colors;
   final Brightness brightness;
 
@@ -174,19 +186,29 @@ class _StarArcPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final last = marks.length - 1;
     Offset at(int i) => Offset(10 + i * (size.width - 20) / last, 30 - 18 * math.sin(math.pi * i / last));
+    final grown = const Interval(0, 0.3, curve: Curves.easeOut).transform(earned);
+    final settled = const Interval(0.6, 1, curve: Curves.easeInOutCubic).transform(earned);
     final (dimLine, litLine) = _lines(colors, brightness);
     for (var i = 0; i < last; i++) {
       final lit = marks[i] == true && marks[i + 1] == true;
+      final glow = i == here || i + 1 == here ? settled : 1.0;
       canvas.drawLine(
         at(i),
         at(i + 1),
         Paint()
           ..strokeWidth = 1.5
-          ..color = lit ? litLine : dimLine,
+          ..color = lit ? Color.lerp(dimLine, litLine, glow)! : dimLine,
       );
     }
     for (final (i, mark) in marks.indexed) {
       switch (mark) {
+        case true when i == here:
+          canvas
+            ..save()
+            ..translate(at(i).dx, at(i).dy)
+            ..rotate(2 * math.pi * Curves.easeInOutCubic.transform(earned));
+          _litStar(canvas, Offset.zero, 9 * (2 * grown - settled), colors, brightness);
+          canvas.restore();
         case true:
           _litStar(canvas, at(i), 9, colors, brightness);
         case false:

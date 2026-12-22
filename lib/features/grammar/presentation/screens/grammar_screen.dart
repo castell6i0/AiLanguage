@@ -166,7 +166,7 @@ class _GrammarScreenState extends ConsumerState<GrammarScreen> {
       children: [
         Semantics(
           label: l.quizProgress(_at + 1, _round.length),
-          child: StarArc([for (var i = 0; i < _round.length; i++) _answers.elementAtOrNull(i)?.right]),
+          child: StarArc([for (var i = 0; i < _round.length; i++) _answers.elementAtOrNull(i)?.right], here: _at),
         ),
         const SizedBox(height: Space.xl),
         _Sentence(question, filled: _answered),

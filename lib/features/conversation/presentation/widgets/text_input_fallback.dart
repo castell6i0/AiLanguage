@@ -5,9 +5,8 @@ import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/cute_icons.dart';
 import '../../../../l10n/l10n.dart';
 import '../mic_phase.dart';
-import 'turn_dock.dart';
 
-/// Uni and a "Write a message…" field, for when speaking isn't possible or
+/// The "Write a message…" field, for when speaking isn't possible or
 /// the learner prefers typing. While the field is empty its button goes back
 /// to the mic.
 class TextInputFallback extends StatefulWidget {
@@ -46,8 +45,6 @@ class _TextInputFallbackState extends State<TextInputFallback> {
     final l = context.l10n;
     return Row(
       children: [
-        const SizedBox(width: Space.sm),
-        TalkingUni(phase: widget.phase, size: 44),
         const SizedBox(width: Space.sm),
         Expanded(
           child: TextField(

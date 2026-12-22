@@ -36,6 +36,7 @@ import 'package:ai_language/features/grammar/presentation/grammar_providers.dart
 import 'package:ai_language/features/grammar/presentation/screens/grammar_screen.dart';
 import 'package:ai_language/features/profile/domain/entities/user_profile.dart';
 import 'package:ai_language/features/profile/presentation/profile_providers.dart';
+import 'package:ai_language/features/conversation/presentation/widgets/chat_bubble.dart';
 import 'package:ai_language/features/conversation/presentation/widgets/recast_text.dart';
 import 'package:ai_language/features/words/domain/entities/word_card.dart';
 import 'package:flutter/services.dart';
@@ -237,6 +238,30 @@ void main() {
     expect(find.byType(ReviewScreen), findsNothing);
   });
 
+  testWidgets('Uni stands beside each of its messages, and only the newest one moves', (tester) async {
+    final app = await _App.open(tester, chat);
+    await app.say('I likes music');
+    await app.say('I play chess');
+    final unis = find.descendant(of: find.byType(ChatBubble), matching: find.byType(Uni));
+    expect(find.byType(Uni), findsNWidgets(3), reason: 'one a turn: the opening and two answers, none by the field');
+    expect(unis, findsNWidgets(3));
+    for (final (text, uni) in [('What do you like to do in your free time?', 2), ('I like music', 1)]) {
+      final bubble = tester.getRect(find.textContaining(text, findRichText: true).first);
+      expect(tester.getRect(unis.at(uni)).right, lessThan(bubble.left), reason: text);
+    }
+    expect([for (final uni in unis.evaluate()) TickerMode.valuesOf(uni).enabled], [true, false, false]);
+  });
+
+  testWidgets('Free talk is the last situation and opens like the others', (tester) async {
+    final app = await _App.open(tester, picker);
+    final titles = [for (final row in tester.widgetList<LearnRow>(find.byType(LearnRow))) row.title];
+    expect(titles, [for (final s in Scenario.values) s.title]);
+    expect(titles.last, 'Free talk');
+    expect(find.byType(Uni), findsNothing);
+    await app.tap(find.text('Free talk'));
+    expect(app.location, AppRoutes.conversationChat('free_talk'));
+  });
+
   testWidgets('ending before saying anything just leaves', (tester) async {
     final app = await _App.open(tester, chat);
     await app.tap(find.text('Kết thúc'));
@@ -349,7 +374,6 @@ void main() {
         AppRoutes.learn('vocabulary'),
         AppRoutes.vocabularyTopic('daily_life'),
         AppRoutes.vocabularyWord('daily_life', 'commute'),
-        picker,
         chat,
         AppRoutes.learn('grammar'),
         AppRoutes.learn('progress'),
@@ -427,6 +451,43 @@ void main() {
     expect(find.textContaining('câu đúng'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  for (final motion in [true, false]) {
+    testWidgets('a right answer spins its star in once, ${motion ? 'then it rests' : 'or at once without motion'}', (
+      tester,
+    ) async {
+      final app = await _App.open(tester, AppRoutes.learn('grammar'), motion: motion);
+      final questions = await loadGrammar(rootBundle);
+      GrammarQuestion asked() => questions.firstWhere(
+        (q) => find.bySemanticsLabel(q.question.replaceFirst('___', 'blank')).evaluate().isNotEmpty,
+      );
+      double earned() =>
+          (tester
+                      .widget<CustomPaint>(
+                        find.descendant(of: find.byType(StarArc), matching: find.byType(CustomPaint)).hitTestable(),
+                      )
+                      .painter
+                  as dynamic)
+              .earned;
+      Future<void> press(int option) async {
+        await tester.sendKeyEvent(LogicalKeyboardKey(0x31 + option), character: '${option + 1}');
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+
+      await app.tap(find.text('Bắt đầu 10 câu'));
+      expect(earned(), 0);
+      await press(asked().answer);
+      expect(earned(), motion ? allOf(greaterThan(0), lessThan(1)) : 1);
+      await app.settle();
+      expect(earned(), 1);
+
+      await app.tap(find.text('Câu tiếp'));
+      expect(earned(), 0, reason: 'the next star waits for its own answer');
+      await press((asked().answer + 1) % 4);
+      expect(earned(), 0, reason: 'a wrong answer earns nothing');
+    });
+  }
 
   testWidgets('the grammar tab shows the last score', (tester) async {
     final app = await _App.open(tester, AppRoutes.home);

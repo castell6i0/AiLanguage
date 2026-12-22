@@ -28,9 +28,9 @@ Phạm vi: Từ vựng (3 màn), Trò chuyện (3 màn), khuôn cho Ngữ pháp,
 - **Character:** tò mò, gần gũi, kiên nhẫn.
 - **World:** bản đồ sao trên trời đêm của Uni, tiếp nối Home. Trang học là lúc nhìn gần vào bầu trời đó.
 - **Moments:** (1) mỗi chủ đề là một chòm sao đúng 20 ngôi, vẽ thành hình của chủ đề; (2) mỗi trang tính năng có một vật mang màu của ngôi sao tương ứng ở Home: bong bóng xanh trời ở Trò chuyện, thẻ bạc hà ở Flashcard, ô trống vàng chanh ở Ngữ pháp, vạch hồng ở Tiến độ.
-- **Signature:** **sao vàng = thứ bạn đã giành được.** Một từ đã lưu, một câu trả lời đúng, một ngày có học. Sao vàng không dùng để trang trí ở bất kỳ đâu. Ngoại lệ có chủ ý: ở chat, sao vàng là lượt nói.
+- **Signature:** **sao vàng = thứ bạn đã giành được.** Một từ đã lưu, một câu trả lời đúng, một ngày có học. Sao vàng không dùng để trang trí ở bất kỳ đâu. (Ở chat từng có sao vàng chỉ lượt nói, đã bỏ ngày 2026-12-22.)
 
-Template check: bỏ chữ "Uni" đi thì vẫn còn 20 từ = 20 sao, tín hiệu qua lại giữa Uni và mic, chuỗi ngày là đường nối sao. Không app nào khác dùng lại được nguyên xi.
+Template check: bỏ chữ "Uni" đi thì vẫn còn 20 từ = 20 sao, chuỗi ngày là đường nối sao. Không app nào khác dùng lại được nguyên xi.
 
 ## 3. Khuôn trang chung
 
@@ -61,15 +61,14 @@ Không còn thẻ bọc nhóm nội dung ở các trang học.
 
 ### 3.4 Uni ở đâu và làm gì
 
-Mỗi màn chỉ một Uni, và Uni luôn có việc.
+Mỗi màn chỉ một Uni, và Uni luôn có việc. Riêng chat có một Uni cạnh mỗi lượt nói của Uni.
 
 | Màn | Vị trí | Việc |
 |---|---|---|
 | Chủ đề | Cạnh ngôi sao kế tiếp của chủ đề đang học dở, 42 px | Đánh dấu "đang học tới đây" |
 | 20 từ | Cạnh từ chưa lưu đầu tiên trên chòm sao, 56 px | Như trên. Lưu xong một từ thì nhảy sang sao kế |
 | Một từ | Trái, cạnh câu ví dụ, 88 px | Đọc câu ví dụ. Vui lên trong lúc đọc |
-| Chọn tình huống | Trái dưới, 128 px | Chính là mục "Free talk": mời nói tự do |
-| Chat | Trái dưới, đối diện mic, 72 px | Người đối thoại, nét mặt theo pha |
+| Chat | Trái, cạnh bong bóng cuối của mỗi lượt Uni nói, 36 px | Người đang nói, như Messenger. Chỉ Uni ở tin mới nhất cử động, nét mặt theo pha |
 | Tổng kết | Trái trên, cạnh câu nhận xét, 72 px | Báo kết quả |
 | Ngữ pháp | Trái, trên nút "Câu tiếp", 72 px, chỉ hiện sau khi trả lời | Giải thích bằng tiếng Việt |
 | Kho thẻ | Ngồi trên chồng "Đã nhớ", 88 px | Chồng càng dày, Uni càng cao |
@@ -103,7 +102,7 @@ Mỗi màn chỉ một Uni, và Uni luôn có việc.
 
 **`LearnRow`** (`lib/core/widgets/learn_row.dart`), thay `NavCard`: `leading` (rộng cố định), `title`, `body` (không cắt dòng), `trailing`, `onTap`. Đệm dọc 10 đến 12, cao tối thiểu 56. Không vạch ngăn, không mũi tên, không viền, không nền; hover và nhấn dùng `InkWell` với `surfaceSoft`.
 
-**`UniSays`** (`lib/core/widgets/speech_bubble.dart`, thay `SpeechBubble` cũ không ai dùng): Uni và bong bóng đuôi trái cạnh nhau. Tham số `size`, `joy`, `orbit`, `fill`, `child`, `onTap`, `tooltip`. Dùng ở: một từ, chọn tình huống, tổng kết, ngữ pháp, trạng thái rỗng và lỗi.
+**`UniSays`** (`lib/core/widgets/speech_bubble.dart`, thay `SpeechBubble` cũ không ai dùng): Uni và bong bóng đuôi trái cạnh nhau. Tham số `size`, `joy`, `child`, `onTap`, `tooltip`. Dùng ở: một từ, chọn tình huống, tổng kết, ngữ pháp, trạng thái rỗng và lỗi.
 
 **`TurnDock`** (`lib/features/conversation/presentation/widgets/turn_dock.dart`), thay `_MicRow`: xem 6.2.
 
@@ -114,7 +113,7 @@ Mỗi màn chỉ một Uni, và Uni luôn có việc.
 - `CuteIcon`: thêm `backColor` để tô riêng lớp sau của icon duotone.
 - `CorrectedText`: xem 6.2.
 - `WordCardView`: chỉ còn là hàng gọn cho trang tổng kết. Nút lưu tách ra `SaveWordButton`, dùng chung với trang một từ.
-- `MicButton`: bỏ nhịp thở và ba vòng sóng (đã có đường tín hiệu), cỡ 72.
+- `MicButton`: bỏ nhịp thở và ba vòng sóng, cỡ 72. Lúc nghe có một vòng đỏ nở theo độ to của giọng.
 
 ### 4.3 Dùng lại nguyên
 
@@ -195,31 +194,30 @@ Thứ tự đọc và focus: trái, phải, trái, phải, theo thứ tự trong
 ### 6.1 Chọn tình huống
 
 - Không có đầu trang. Trạng thái "chưa nối AI" (`convStatusNoAi`) chỉ hiện trong màn chat.
-- 4 tình huống có bối cảnh: `LearnRow`, icon duotone 32 (nét `textPrimary`, lớp sau màu sao Trò chuyện), tên, **trọn câu mở đầu** của Uni. Bấm là vào chat như cũ.
-- "Free talk" khác bản chất nên khác hình: Uni 128 (có quỹ đạo) ở trái dưới, tự nói câu mở đầu trong bong bóng xanh trời `#B6D7FF`, chữ `#2B2147`. Vẫn là mục cuối, bấm một lần là vào chat.
+- 5 tình huống, "Free talk" ở cuối, đều là `LearnRow`: icon duotone 32 (nét `textPrimary`, lớp sau màu sao Trò chuyện), tên, **trọn câu mở đầu** của Uni. Bấm là vào chat. Trang này không có Uni.
 
 ### 6.2 Chat
 
-**Đầu trang** cao 64: quay lại, tên tình huống, "Kết thúc". Lượt nói đã thấy ở bệ nói nên không nhắc lại ở đây. Ngoại lệ: bản không có AI thì dưới tên có dòng `convStatusNoAi`. Không còn mặt Uni ở đây.
+**Đầu trang** cao 64: quay lại, tên tình huống, "Kết thúc". Lượt nói đã thấy ở dưới mic nên không nhắc lại ở đây. Ngoại lệ: bản không có AI thì dưới tên có dòng `convStatusNoAi`. Không còn mặt Uni ở đây.
 
-**Tin nhắn:** bỏ avatar cạnh bong bóng, vì Uni đứng ngay bên dưới. Bong bóng Uni: `surfaceSoft`. Bong bóng người học: xanh trời `#B6D7FF`, chữ `#2B2147` ở cả hai giao diện. Góc dưới phía người nói bo 6. Bỏ dòng giờ.
+**Tin nhắn:** Uni 36 đứng bên trái, ngang chân bong bóng cuối của mỗi lượt Uni nói; các bong bóng trên trong cùng lượt thụt vào cho thẳng hàng. Bong bóng Uni: `surfaceSoft`. Bong bóng người học: xanh trời `#B6D7FF`, chữ `#2B2147` ở cả hai giao diện. Góc dưới phía người nói bo 6. Bỏ dòng giờ.
 
 **Từ sai:** nền `#FFE6EF`, chữ `#B0305C`, gạch sóng (cặp `dangerSoft`/`onDangerSoft` của bản sáng, dùng ở cả hai giao diện vì bong bóng luôn sáng). Bấm vào thì **phần giải thích mở ngay trong bong bóng**, dưới một vạch mờ: cách sửa in đậm, rồi ghi chú tiếng Việt 14/20. Bấm lại hoặc bấm lỗi khác thì đóng. Bấm vào chỗ trống của bong bóng mở lỗi đầu tiên, nên vùng bấm thật luôn ≥ 48. Lý do bỏ tooltip: tự tắt sau 6 giây, che tin bên dưới, khó dùng với trình đọc màn hình.
 
-**`TurnDock`** (cao khoảng 108, đệm 16): `Uni 72 | đường tín hiệu + chữ + "Gõ chữ" | mic 72`. Nhìn vào biết ngay đang tới lượt ai. Chữ trạng thái là 14 `textSecondary` và là vùng đọc trực tiếp; "Gõ chữ" không kèm icon.
+**`TurnDock`**: xếp dọc, giữa màn: mic 72, chữ trạng thái, "Gõ chữ". Chữ trạng thái là 14 `textSecondary` và là vùng đọc trực tiếp; "Gõ chữ" không kèm icon.
 
-| Pha | Uni | Đường tín hiệu | Sao lượt | Mic | Chữ (vi / en) |
-|---|---|---|---|---|---|
-| `aiSpeaking` | joy 0,6 | sóng `primary`, cao ở phía Uni | trái | mờ, khoá | Chờ Uni nói xong / Wait for Uni |
-| `waitingUser` | happy | phẳng | phải | `primary` | Bấm để nói / Tap to speak |
-| `waitingUser`, chưa `micReady` | happy | phẳng | phải | mờ | Đang chuẩn bị mic… / Getting the mic ready… |
-| `listening` | happy | sóng `danger` theo `level`, cao ở phía mic | phải | `danger`, icon dừng | Bấm để dừng / Tap to stop |
-| `transcribing`, `thinking` | sleepy (nhắm mắt) | phẳng | giữa | mờ, khoá | Đang nghĩ… / Thinking… |
-| `error` | sorrow 0,6 | phẳng | giữa | `primary`, icon thử lại | Thử lại / Try again |
+| Pha | Uni ở tin mới nhất | Mic | Chữ (vi / en) |
+|---|---|---|---|
+| `aiSpeaking` | joy 0,6 | mờ, khoá | Chờ Uni nói xong / Wait for Uni |
+| `waitingUser` | happy | `primary` | Bấm để nói / Tap to speak |
+| `waitingUser`, chưa `micReady` | happy | mờ | Đang chuẩn bị mic… / Getting the mic ready… |
+| `listening` | happy | `danger`, icon dừng, vòng đỏ nở theo `level` (tới 12 px) | Bấm để dừng / Tap to stop |
+| `transcribing`, `thinking` | sleepy (nhắm mắt), cạnh ba chấm | mờ, khoá | Đang nghĩ… / Thinking… |
+| `error` | sorrow 0,6 | `primary`, icon thử lại | Thử lại / Try again |
 
-- Lỗi AI: dải `_Notice` như cũ nằm ngay trên bệ.
+- Lỗi AI: dải `_Notice` như cũ nằm ngay trên mic.
 - Mic mờ khi đang chuẩn bị chỉ là hình; bấm vẫn như logic hiện tại.
-- **Gõ chữ:** `Uni 44 | ô nhập | nút 48`. Nút là mic khi ô trống và mic dùng được, là Gửi khi có chữ. Mic hỏng hẳn (`speechOff`) thì luôn là Gửi, lời báo nằm ở `_Notice`.
+- **Gõ chữ:** `ô nhập | nút 48`. Nút là mic khi ô trống và mic dùng được, là Gửi khi có chữ. Mic hỏng hẳn (`speechOff`) thì luôn là Gửi, lời báo nằm ở `_Notice`.
 
 ### 6.3 Tổng kết
 
@@ -238,7 +236,7 @@ Thứ tự đọc và focus: trái, phải, trái, phải, theo thứ tự trong
 ### 7.1 Ngữ pháp
 
 - Không có đầu trang. Đang ở câu mấy thì nhìn cung sao; trình đọc màn hình đọc "Câu 4/10".
-- `Constellation.arc(10)` cao 42: đúng là sao vàng, sai là vòng rỗng `danger`, chưa làm là chấm mờ.
+- `Constellation.arc(10)` cao 42: đúng là sao vàng, sai là vòng rỗng `danger`, chưa làm là chấm mờ. Vừa trả lời đúng thì sao mới phóng gấp đôi, xoay một vòng rồi thu vào chỗ, đường nối sáng lên khi sao đã vào chỗ (900 ms; tắt hiệu ứng thì hiện ngay).
 - Câu hỏi `titleLarge` (22) dòng 36. Chỗ trống là ô vàng chanh `#FFE9A6`, chữ `#2B2147`, bo 10; trả lời xong thì điền đáp án đúng. Ô rộng bằng đáp án dài nhất để lúc điền không có gì xê dịch.
 - 4 đáp án: ô viền 1,5 `line`, cao 56, bo 18, cách nhau 8. Sau khi chọn: đúng có viền 2 `success` + dấu tích, chọn sai có viền 2 `danger` + dấu x, còn lại mờ chữ. Kết quả luôn có icon, không chỉ dựa vào màu.
 - Uni chỉ hiện sau khi trả lời (chừa sẵn chỗ để trang không nhảy): đúng thì `joy`, "Đúng rồi"; sai thì đọc `explanation_vi`.
@@ -307,7 +305,7 @@ Trạng thái đã lưu khác nhau cả hình (sao và chấm) lẫn cỡ, khôn
 
 ## 9. Cỡ màn
 
-- **320 px:** chủ đề giữ 2 cột khi `(rộng − 16)/2 ≥ 116 × textScale`, không thì 1 cột, chòm sao 128 bên trái, chữ bên phải. Bệ nói: Uni 56, mic 64. Hai nút phiên ôn xếp dọc nếu chữ không vừa.
+- **320 px:** chủ đề giữ 2 cột khi `(rộng − 16)/2 ≥ 116 × textScale`, không thì 1 cột, chòm sao 128 bên trái, chữ bên phải. Hai nút phiên ôn xếp dọc nếu chữ không vừa.
 - **Chữ 1,3 lần:** không khoá chiều cao hàng nào, chữ xuống dòng, trang cuộn. Nút ghim đáy giữ nguyên. Màn thấp dưới 640: chòm sao ở màn một từ co còn 180 rộng, bỏ khoảng trống co giãn.
 - **Web rộng:** trang chủ đề `maxWidth` 720, 3 cột từ 640 trở lên. Các trang còn lại giữ 480 vì là một luồng đọc hoặc một việc duy nhất; nới ra chỉ làm dòng chữ dài khó đọc.
 
@@ -316,7 +314,7 @@ Trạng thái đã lưu khác nhau cả hình (sao và chấm) lẫn cỡ, khôn
 - Thứ tự: quay lại, tab mức, nội dung, nút đáy, thanh tab. Vòng focus 2 px `primary`, bo theo hình (lưới chòm sao: bo 18 quanh cả ô).
 - Chủ đề đọc: "Travel, 7/20 từ đã lưu, nút". Hình và Uni không có node riêng.
 - Hàng từ đọc: "Đã thêm, itinerary, A plan of the places…". Tiêu đề trang và tên mục có `header: true`.
-- Chat: chữ trạng thái ở bệ nói là `liveRegion`. Từ sai là nút: "a orange, có lỗi, bấm để xem cách sửa"; mở ra thì đọc phần giải thích. Đường tín hiệu và sao lượt bị loại khỏi semantics.
+- Chat: chữ trạng thái ở bệ nói là `liveRegion`. Từ sai là nút: "a orange, có lỗi, bấm để xem cách sửa"; mở ra thì đọc phần giải thích.
 - Ngữ pháp: phím 1 đến 4 chọn đáp án, Enter sang câu. Kết quả đọc qua `liveRegion`.
 - Flashcard: Space lật, mũi tên trái/phải chấm. Mặt sau chỉ có trong semantics khi đã lật.
 - Lịch: một node tóm tắt "Có học 17 trong 35 ngày, đạt mục tiêu 8 ngày", không phải 35 node. Chuỗi ngày đã được đọc ở tiêu đề ngay trên.
