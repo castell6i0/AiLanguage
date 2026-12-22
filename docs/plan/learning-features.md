@@ -7,12 +7,12 @@
 
 ## Tiến độ (checkpoint 2026-12-21)
 
-Q1–Q6 ở mục 0 đã được duyệt theo đề xuất. Nhánh `feat/streak`: đủ 5 tính năng, đã commit và push, chưa gộp vào `main`. Trang Tiến độ đã commit, **chưa push**. Cả 5 ngôi sao ở Home giờ đều mở ra trang thật.
+Q1–Q6 ở mục 0 đã được duyệt theo đề xuất. Nhánh `feat/streak`: đủ 5 tính năng, đã commit và push, chưa gộp vào `main`. Trang Tiến độ đã commit và push. Cả 5 ngôi sao ở Home giờ đều mở ra trang thật.
 
 | Tính năng | Trạng thái | Ghi chú |
 |---|---|---|
 | A. Hoạt động học + Streak + Mục tiêu ngày | **Xong** | Commit `4761eeb` (plan) và `a5182ca` (tính năng). SQL `activities` + RPC đã chạy trên Supabase nhóm. tester-senior test 2 vòng trên emulator Android: đạt. `flutter analyze` sạch, 90/90 test. |
-| B. Tổng kết hội thoại | **Xong, chờ thử Android với AI thật** | Commit `de0f99c` (Worker, SQL) và `294467b` (app). SQL đã chạy trên Supabase nhóm. Worker có `/v1/feedback` đã deploy ngày 2026-12-21 (bản `23a83217`; lùi lại: `npx wrangler rollback bc7dfa23-3bfe-4d8c-818e-4f72218bacd8` trong `worker/`). Đã thử 2 buổi nói với Gemini thật, tổng kết đúng và lưu được. |
+| B. Tổng kết hội thoại | **Xong, chờ thử Android với AI thật** | Commit `de0f99c` (Worker, SQL) và `294467b` (app). SQL đã chạy trên Supabase nhóm. Worker có `/v1/feedback` đã deploy ngày 2026-12-21 (bản `23a83217`). Đã thử 2 buổi nói với Gemini thật, tổng kết đúng và lưu được. |
 | C. Từ vựng | **Xong, chờ duyệt từ** | Commit `294467b`. 400 từ, 20 chủ đề × 20 từ: Mới bắt đầu 200, Trung cấp 100, Nâng cao 100. Do AI soạn, **chờ người dùng duyệt** (`assets/content/vocabulary.json`). Tab lọc theo trình độ, mở ra ở mức trong Hồ sơ. Lưu từ lên Supabase đã thử được (từ màn tổng kết). |
 | Trình độ người học (thêm ngoài plan) | **Xong** | Commit `294467b`. Chọn Mới bắt đầu / Trung cấp / Nâng cao trong Hồ sơ, gửi cho AI ở cả hội thoại và tổng kết. Cùng 2 câu nói, mức Nâng cao cho câu hỏi dài hơn và từ khó hơn (`pitch` so với `hobby`). |
 | Giao diện mới (thêm ngoài plan) | **Xong** | Commit `294467b`. Đã xem trên web và emulator Android (Từ vựng, danh sách tình huống, chat, mic; chưa mở tổng kết). Uni ở mọi trang theo màu trong Hồ sơ. Từ vựng, Trò chuyện và trang chưa mở theo `docs/design/learning-pages.md`: bỏ tiêu đề lớn, Uni không còn ở giữa, mỗi chủ đề là một chòm sao 20 sao (sao sáng = từ đã lưu). Ngữ pháp, Flashcard, Tiến độ làm sau theo cùng bản vẽ. |
@@ -44,7 +44,14 @@ Ngoài plan, cùng nhánh: `70b08c1` viên streak trên Home không cắt chữ 
 **Kiểm tra lúc commit D, E:** `flutter analyze` sạch, 130/130 test app, `check_secrets` sạch. Worker không đụng tới.
 **Kiểm tra lúc commit trang Tiến độ:** `flutter analyze` sạch, 138/138 test app, `check_secrets` sạch. Worker không đụng tới.
 
-**Việc tiếp theo:** push; chấm thử một thẻ và làm một lượt quiz bằng tài khoản thật; duyệt 50 câu ngữ pháp và 400 từ; thử Android với AI thật và Supabase; gộp `feat/streak` vào `main`.
+**Bảo mật trước release (2026-12-22, code xong):**
+- Giới hạn gọi AI theo từng tài khoản trong Worker: 15 lần/phút, 100 lần/ngày. Đã thử bằng `wrangler dev`: gửi 20 lượt cùng lúc thì đúng 15 lượt qua. Đã deploy ngày 2026-12-22 (bản `78240312`); đã thử trên server thật bằng tài khoản thật: chat, sửa lỗi và tổng kết đều chạy; yêu cầu không đăng nhập bị từ chối. Mức chặn 15/100 mới chỉ thử trên máy.
+- Mật khẩu mới cần 8 ký tự trong app; người có mật khẩu cũ ngắn hơn vẫn đăng nhập được. **Chưa đổi** trên Supabase (đang là 6): tài khoản Kien không có quyền sửa cài đặt đăng nhập, Minh phải làm hoặc nâng quyền.
+- Quên mật khẩu và xác nhận email: app có đủ màn hình, còn chờ nối mail trên Supabase (README, mục "Gửi mail thật"). Server đang tắt *Confirm email*.
+- Kiểm tra: 139/139 test app, 10/10 test Worker, `flutter analyze` và `check_secrets` sạch.
+- Release (đưa web lên mạng, phát hành APK) chỉ làm khi người dùng bấm nút xác nhận.
+
+**Việc tiếp theo:** Minh đổi mức mật khẩu và nối mail trên Supabase theo README; chấm thử một thẻ và làm một lượt quiz bằng tài khoản thật; duyệt 50 câu ngữ pháp và 400 từ; thử Android với AI thật và Supabase; gộp `feat/streak` vào `main`.
 
 ---
 
@@ -205,3 +212,6 @@ Ngoài phạm vi đợt này: màn Tiến độ (chức năng 6; đã làm ngay 
 | 2026-12-21 | Tiến độ: làm theo bản vẽ 7.3, không có số thẻ đã nhớ/đang học, điểm quiz gần nhất và số buổi nói như plan cũ. Lịch 35 ngày thay vì 30. | Hai số đầu đã có ở trang Flashcard và Ngữ pháp; 35 ngày thì vừa đúng 5 tuần. |
 | 2026-12-21 | Tiến độ: `ActivitySummary` có thêm `lastDays` thay vì thêm provider trả cả bảng đếm. Mất mạng thì `activitySummaryProvider` báo lỗi, không trả về số 0. | Dùng lại đồng hồ 0h và chỗ làm mới sẵn có. Trước đó mất mạng trông như chưa học ngày nào; giờ Home giữ số cũ, Tiến độ hiện thông báo và nút Thử lại. |
 | 2026-12-21 | Xoá `coming_soon_screen.dart`, hai chuỗi `comingSoonTitle`, `soonProgress`, và những gì chỉ trang đó dùng: `HorizonMoon`, tham số `backdrop` của `PageShell`. | Cả 5 mục đều đã là trang thật; người dùng đồng ý xoá. |
+| 2026-12-22 | Bộ đếm lượt gọi AI là Durable Object, không dùng rate limiting binding của Cloudflare. | Binding đó chỉ đếm gần đúng theo từng vùng và chỉ có chu kỳ 10 hoặc 60 giây, không chặn được theo ngày. Từ bản `78240312`, `wrangler rollback` không lùi về bản cũ hơn được; muốn bỏ giới hạn thì sửa code rồi deploy lại. |
+| 2026-12-22 | Hết lượt trong ngày báo riêng "mai nói tiếp nhé", không dùng chung câu "thử lại sau ít giây". | Thử lại sau vài giây không giúp được gì khi đã hết lượt ngày. |
+| 2026-12-22 | Gửi mail qua SMTP của Gmail chung, không dùng Brevo hay Resend. | Nhóm chưa có tên miền: Resend không gửi được cho người khác, Brevo thay địa chỉ người gửi. |
