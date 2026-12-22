@@ -5,7 +5,7 @@
 
 ---
 
-## Tiến độ (checkpoint 2026-12-21)
+## Tiến độ (checkpoint 2026-12-22)
 
 Q1–Q6 ở mục 0 đã được duyệt theo đề xuất. Nhánh `feat/streak`: đủ 5 tính năng, đã commit và push, chưa gộp vào `main`. Trang Tiến độ đã commit và push. Cả 5 ngôi sao ở Home giờ đều mở ra trang thật.
 
@@ -19,6 +19,7 @@ Q1–Q6 ở mục 0 đã được duyệt theo đề xuất. Nhánh `feat/streak
 | D. Flashcard | **Xong** | Commit `e0dbbba`, người dùng đã duyệt. Trang kho (hai chồng thẻ), phiên ôn (lật, vuốt, nút, phím), trang cuối phiên. Đã thử trên web và emulator Android ở chế độ local; với Supabase mới thử đọc. |
 | E. Quiz ngữ pháp | **Xong, chờ duyệt câu hỏi** | Commit `e0dbbba`, người dùng đã duyệt màn hình. 50 câu, 8 chủ điểm, do AI soạn (`assets/content/grammar.json`). Đã thử trên web và emulator Android ở chế độ local; với Supabase mới thử đọc. |
 | Trang Tiến độ (ngoài đợt này, chức năng 6 của plan cũ) | **Xong** | Commit `59fec84`, người dùng đã duyệt. Streak, mục tiêu hôm nay, lịch 35 ngày, số từ đã lưu theo mức. Không cần SQL mới. Đã xem trên web (320, 375, 1280 px, sáng/tối, vi/en), emulator Android ở chế độ local, và trên web với dữ liệu Supabase thật. |
+| Chỉnh giao diện chat, Trò chuyện, quiz (thêm ngoài plan) | **Xong** | Commit `54b8896`, người dùng đã duyệt. Uni đứng cạnh mỗi lượt nói như Messenger, mic ra giữa, Free talk ở cuối danh sách, sao xoay một vòng khi trả lời đúng. Đã xem trên web. **Chưa thử nói bằng mic** (vòng đỏ quanh mic) và chưa xem trên Android. |
 
 Ngoài plan, cùng nhánh: `70b08c1` viên streak trên Home không cắt chữ nữa; `039c103` header chat hiện "Practice mode: no AI" khi app build không có `AI_WORKER_URL`.
 
@@ -43,15 +44,16 @@ Ngoài plan, cùng nhánh: `70b08c1` viên streak trên Home không cắt chữ 
 **Kiểm tra lúc commit B, C:** `flutter analyze` sạch, 121/121 test app, 8/8 test Worker, `check_secrets` sạch.
 **Kiểm tra lúc commit D, E:** `flutter analyze` sạch, 130/130 test app, `check_secrets` sạch. Worker không đụng tới.
 **Kiểm tra lúc commit trang Tiến độ:** `flutter analyze` sạch, 138/138 test app, `check_secrets` sạch. Worker không đụng tới.
+**Kiểm tra lúc commit chỉnh giao diện (`54b8896`):** `flutter analyze` sạch, 143/143 test app, `check_secrets` sạch. Worker không đụng tới.
 
-**Bảo mật trước release (2026-12-22, code xong):**
+**Bảo mật trước release (2026-12-22, code xong, commit `8249479`):**
 - Giới hạn gọi AI theo từng tài khoản trong Worker: 15 lần/phút, 100 lần/ngày. Đã thử bằng `wrangler dev`: gửi 20 lượt cùng lúc thì đúng 15 lượt qua. Đã deploy ngày 2026-12-22 (bản `78240312`); đã thử trên server thật bằng tài khoản thật: chat, sửa lỗi và tổng kết đều chạy; yêu cầu không đăng nhập bị từ chối. Mức chặn 15/100 mới chỉ thử trên máy.
 - Mật khẩu mới cần 8 ký tự trong app; người có mật khẩu cũ ngắn hơn vẫn đăng nhập được. **Chưa đổi** trên Supabase (đang là 6): tài khoản Kien không có quyền sửa cài đặt đăng nhập, Minh phải làm hoặc nâng quyền.
 - Quên mật khẩu và xác nhận email: app có đủ màn hình, còn chờ nối mail trên Supabase (README, mục "Gửi mail thật"). Server đang tắt *Confirm email*.
 - Kiểm tra: 139/139 test app, 10/10 test Worker, `flutter analyze` và `check_secrets` sạch.
 - Release (đưa web lên mạng, phát hành APK) chỉ làm khi người dùng bấm nút xác nhận.
 
-**Việc tiếp theo:** Minh đổi mức mật khẩu và nối mail trên Supabase theo README; chấm thử một thẻ và làm một lượt quiz bằng tài khoản thật; duyệt 50 câu ngữ pháp và 400 từ; thử Android với AI thật và Supabase; gộp `feat/streak` vào `main`.
+**Việc tiếp theo:** nói thử bằng mic trên Chrome; Minh đổi mức mật khẩu và nối mail trên Supabase theo README; chấm thử một thẻ và làm một lượt quiz bằng tài khoản thật; duyệt 50 câu ngữ pháp và 400 từ; thử Android với AI thật và Supabase; gộp `feat/streak` vào `main`.
 
 ---
 
@@ -215,3 +217,4 @@ Ngoài phạm vi đợt này: màn Tiến độ (chức năng 6; đã làm ngay 
 | 2026-12-22 | Bộ đếm lượt gọi AI là Durable Object, không dùng rate limiting binding của Cloudflare. | Binding đó chỉ đếm gần đúng theo từng vùng và chỉ có chu kỳ 10 hoặc 60 giây, không chặn được theo ngày. Từ bản `78240312`, `wrangler rollback` không lùi về bản cũ hơn được; muốn bỏ giới hạn thì sửa code rồi deploy lại. |
 | 2026-12-22 | Hết lượt trong ngày báo riêng "mai nói tiếp nhé", không dùng chung câu "thử lại sau ít giây". | Thử lại sau vài giây không giúp được gì khi đã hết lượt ngày. |
 | 2026-12-22 | Gửi mail qua SMTP của Gmail chung, không dùng Brevo hay Resend. | Nhóm chưa có tên miền: Resend không gửi được cho người khác, Brevo thay địa chỉ người gửi. |
+| 2026-12-22 | Chat: Uni đứng cạnh mỗi lượt nói của mình như Messenger; mic ra giữa, bỏ đường sóng và sao chỉ lượt nói. "Free talk" thành mục cuối trong danh sách tình huống. Quiz: sao của câu vừa đúng xoay một vòng rồi vào chỗ. | Người dùng khoanh trên màn hình. Độ to của giọng giờ hiện thành vòng đỏ quanh mic, để vẫn biết mic đang nghe thấy. |
