@@ -20,7 +20,7 @@ Q1–Q6 ở mục 0 đã được duyệt theo đề xuất. Nhánh `feat/streak
 | E. Quiz ngữ pháp | **Xong, chờ duyệt câu hỏi** | Commit `e0dbbba`, người dùng đã duyệt màn hình. 50 câu, 8 chủ điểm, do AI soạn (`assets/content/grammar.json`). Đã thử trên web và emulator Android ở chế độ local; với Supabase mới thử đọc. |
 | Trang Tiến độ (ngoài đợt này, chức năng 6 của plan cũ) | **Xong** | Commit `59fec84`, người dùng đã duyệt. Streak, mục tiêu hôm nay, lịch 35 ngày, số từ đã lưu theo mức. Không cần SQL mới. Đã xem trên web (320, 375, 1280 px, sáng/tối, vi/en), emulator Android ở chế độ local, và trên web với dữ liệu Supabase thật. |
 | Chỉnh giao diện chat, Trò chuyện, quiz (thêm ngoài plan) | **Xong** | Commit `54b8896`, người dùng đã duyệt. Uni đứng cạnh mỗi lượt nói như Messenger, mic ra giữa, sao xoay một vòng khi trả lời đúng. Đã xem trên web và emulator Android ở chế độ local (danh sách, chat, mic bật/tắt, gõ chữ, sao xoay). **Chưa thử nói ra tiếng** (vòng đỏ quanh mic nở theo giọng). |
-| Ngôi sao chủ đề, vào thẳng chat, nút bàn phím (thêm ngoài plan) | **Xong** | Commit `7f26d64`, người dùng đã duyệt trên web. Mỗi chủ đề Từ vựng là một ngôi sao vàng có icon, vàng đậm dâng từ đáy lên theo số từ đã lưu (bỏ 20 hình chòm sao vẽ tay). Bỏ màn chọn tình huống và 4 tình huống, chỉ còn Free talk: tab Trò chuyện và ngôi sao ở Home mở thẳng chat toàn màn hình `/talk`, quay lại về đúng tab cũ. Chữ "Type instead" thành nút bàn phím bên trái mic. Đã xem trên web; **chưa xem trên Android**. Worker vẫn giữ 4 tình huống cũ (app không gửi nữa), dọn ở lần deploy sau. |
+| Ngôi sao chủ đề, vào thẳng chat, nút bàn phím (thêm ngoài plan) | **Xong** | Commit `7f26d64`, người dùng đã duyệt trên web. Mỗi chủ đề Từ vựng là một ngôi sao vàng có icon, vàng đậm dâng từ đáy lên theo số từ đã lưu (bỏ 20 hình chòm sao vẽ tay). Bỏ màn chọn tình huống và 4 tình huống, chỉ còn Free talk: tab Trò chuyện và ngôi sao ở Home mở thẳng chat toàn màn hình `/talk`, quay lại về đúng tab cũ. Chữ "Type instead" thành nút bàn phím bên trái mic. Đã xem trên web và emulator Android bản Supabase (2026-12-23): lưới sao, trang chủ đề, trang một từ, tab Trò chuyện vào thẳng chat, nút bàn phím mở ô gõ, quay lại về đúng trang cũ; logcat không lỗi. Sau đó bỏ Uni đứng cạnh ngôi sao chủ đề (vướng mắt), đã xem lại trên Android. Worker vẫn giữ 4 tình huống cũ (app không gửi nữa), dọn ở lần deploy sau. |
 
 Ngoài plan, cùng nhánh: `70b08c1` viên streak trên Home không cắt chữ nữa; `039c103` header chat hiện "Practice mode: no AI" khi app build không có `AI_WORKER_URL`.
 
@@ -55,7 +55,7 @@ Ngoài plan, cùng nhánh: `70b08c1` viên streak trên Home không cắt chữ 
 - Kiểm tra: 139/139 test app, 10/10 test Worker, `flutter analyze` và `check_secrets` sạch.
 - Release (đưa web lên mạng, phát hành APK) chỉ làm khi người dùng bấm nút xác nhận.
 
-**Việc tiếp theo:** xem ngôi sao chủ đề, tab Trò chuyện và nút bàn phím trên Android; nói thử bằng mic trên Chrome; Minh đổi mức mật khẩu và nối mail trên Supabase theo README; chấm thử một thẻ và làm một lượt quiz bằng tài khoản thật; duyệt 50 câu ngữ pháp và 400 từ; nói thử ra tiếng trên điện thoại thật; dọn 4 tình huống cũ trong Worker ở lần deploy sau; gộp `feat/streak` vào `main`.
+**Việc tiếp theo:** nói thử bằng mic trên Chrome; Minh đổi mức mật khẩu và nối mail trên Supabase theo README; chấm thử một thẻ và làm một lượt quiz bằng tài khoản thật; duyệt 50 câu ngữ pháp và 400 từ; nói thử ra tiếng trên điện thoại thật; dọn 4 tình huống cũ trong Worker ở lần deploy sau; gộp `feat/streak` vào `main`.
 
 ---
 

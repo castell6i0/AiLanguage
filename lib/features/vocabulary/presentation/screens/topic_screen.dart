@@ -47,7 +47,7 @@ class TopicScreen extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: Space.md),
               child: Center(
-                child: TopicStar(topicId: topicId, saved: lit.length, total: words.length, radius: 64, uniSize: 48),
+                child: TopicStar(topicId: topicId, saved: lit.length, total: words.length, radius: 64),
               ),
             ),
           for (final (i, w) in words.indexed)

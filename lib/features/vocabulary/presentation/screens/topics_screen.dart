@@ -80,12 +80,6 @@ class _Topics extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final done = {for (final t in topics) t.id: t.words.where((w) => saved.contains(w.key)).length};
-    // Uni waits at the topic closest to done, or at the first one.
-    VocabularyTopic? current;
-    for (final t in topics) {
-      if (done[t.id] == t.words.length) continue;
-      if (current == null || done[t.id]! > done[current.id]!) current = t;
-    }
     return LayoutBuilder(
       builder: (context, box) {
         final width = box.maxWidth - 2 * Space.lg;
@@ -105,7 +99,6 @@ class _Topics extends StatelessWidget {
                   child: _Topic(
                     topic: t,
                     done: done[t.id]!,
-                    current: t == current,
                     radius: math.min(width / columns * 0.3, 52),
                   ),
                 ),
@@ -118,11 +111,10 @@ class _Topics extends StatelessWidget {
 }
 
 class _Topic extends StatelessWidget {
-  const _Topic({required this.topic, required this.done, required this.current, required this.radius});
+  const _Topic({required this.topic, required this.done, required this.radius});
 
   final VocabularyTopic topic;
   final int done;
-  final bool current;
   final double radius;
 
   @override
@@ -139,7 +131,7 @@ class _Topic extends StatelessWidget {
             padding: const EdgeInsets.all(Space.sm),
             child: Column(
               children: [
-                TopicStar(topicId: topic.id, saved: done, total: total, radius: radius, uniSize: current ? 36 : null),
+                TopicStar(topicId: topic.id, saved: done, total: total, radius: radius),
                 const SizedBox(height: Space.sm),
                 Text(topic.title, style: text.titleMedium, textAlign: TextAlign.center),
                 if (done > 0)

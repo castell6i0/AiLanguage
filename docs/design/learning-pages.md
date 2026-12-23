@@ -82,13 +82,13 @@ Mỗi màn chỉ một Uni, và Uni luôn có việc. Riêng chat có một Uni 
 
 ### 4.1 Mới (4 cái dùng ngay)
 
-**`TopicStar`** (`lib/features/vocabulary/presentation/widgets/topic_star.dart`, từ 2026-12-23): ngôi sao `IconStar` của Home, nền vàng nhạt `#FFF0BF`, icon chủ đề ở giữa, phần vàng đậm `UniPalette.stars.first` (`#FFCF4D`) dâng từ đáy lên theo `đã lưu / tổng` (chạy `Motion.medium` khi đổi). Tham số: `topicId`, `saved`, `total`, `radius`, `uniSize?`. Bảng `topicIcons` (id → icon Phosphor) nằm cùng file: thêm chủ đề mới chỉ cần thêm một dòng, thiếu thì hiện cuốn sách mở.
+**`TopicStar`** (`lib/features/vocabulary/presentation/widgets/topic_star.dart`, từ 2026-12-23): ngôi sao `IconStar` của Home, nền vàng nhạt `#FFF0BF`, icon chủ đề ở giữa, phần vàng đậm `UniPalette.stars.first` (`#FFCF4D`) dâng từ đáy lên theo `đã lưu / tổng` (chạy `Motion.medium` khi đổi). Tham số: `topicId`, `saved`, `total`, `radius`. Không có Uni đứng cạnh (bỏ ngày 2026-12-23, vướng mắt). Bảng `topicIcons` (id → icon Phosphor) nằm cùng file: thêm chủ đề mới chỉ cần thêm một dòng, thiếu thì hiện cuốn sách mở.
 
-| Trang | Bán kính | Uni |
-|---|---|---|
-| Lưới chủ đề | `min(rộng cột × 0,3; 52)` | 36, chỉ ở chủ đề đang học dở |
-| 20 từ | 64 | 48 |
-| Một từ | 56 | không |
+| Trang | Bán kính |
+|---|---|
+| Lưới chủ đề | `min(rộng cột × 0,3; 52)` |
+| 20 từ | 64 |
+| Một từ | 56 |
 
 **`constellation.dart`** còn `StarArc` (dãy 10 câu ngữ pháp), `StarDays` (lịch học ở Tiến độ) và `WordStar(lit)` 16 px cho đầu hàng từ. Sao vàng: `moeStarPath`, màu `moon`; giao diện sáng thêm viền 1,1 px `UniPalette.outline` để đủ tương phản.
 
@@ -145,7 +145,7 @@ Thứ tự đọc và focus: trái, phải, trái, phải, theo thứ tự trong
 |---|---|
 | Đang tải danh sách từ | Hàng tab hiện ngay, dưới để trống (đọc từ asset, dưới 1 khung hình) |
 | Đang tải từ đã lưu | Sao chưa có vàng, chưa hiện số để không báo sai |
-| Chưa lưu từ nào | Sao chưa có vàng, Uni ló ra ở chủ đề đầu tiên |
+| Chưa lưu từ nào | Sao chưa có vàng |
 | Lỗi đọc danh sách | `UniSays(sorrow)`: "Có lỗi xảy ra, thử lại nhé" + nút "Thử lại" |
 | Lưu lỗi | SnackBar như hiện tại, sao giữ nguyên rỗng |
 | Đủ 20/20 | Hình sáng trọn, "20/20", Uni `joy` |
@@ -287,7 +287,6 @@ Trạng thái đã lưu khác nhau cả hình (sao và chấm) lẫn cỡ, khôn
 | Khi | Hiệu ứng | Thời lượng |
 |---|---|---|
 | Lưu một từ | Sao từ rỗng sang đầy, co giãn 0,6 → 1, hai đường kề sáng dần | 280 ms `easeOutCubic` |
-| Quay lại trang 20 từ | Uni trượt sang sao kế | 280 ms |
 | Đổi lượt trong chat | Sao lượt trượt giữa Uni, giữa đường và mic | 280 ms |
 | Đang nói / đang nghe | Sóng chạy, chỉ khi có tiếng thật | theo pha |
 | Uni đọc câu ví dụ | `joy` 0 → 0,6 tới khi `speak()` xong | 160 ms |

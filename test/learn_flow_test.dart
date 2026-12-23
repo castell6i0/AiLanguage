@@ -372,8 +372,6 @@ void main() {
     for (final tone in [UniTone.peach, UniTone.mint]) {
       app.profile.add(_App.profileAt(LearnerLevel.beginner).copyWith(avatar: tone.name));
       for (final page in [
-        AppRoutes.learn('vocabulary'),
-        AppRoutes.vocabularyTopic('daily_life'),
         AppRoutes.vocabularyWord('daily_life', 'commute'),
         chat,
         AppRoutes.learn('grammar'),

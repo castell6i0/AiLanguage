@@ -5,7 +5,6 @@ import '../../../../core/motion/motion_scope.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/cute_icons.dart';
 import '../../../../core/widgets/icon_star.dart';
-import '../../../../core/widgets/uni.dart';
 
 /// A new topic takes one line here; without one it shows the open book.
 const topicIcons = {
@@ -38,16 +37,12 @@ class TopicStar extends StatelessWidget {
     required this.saved,
     required this.total,
     required this.radius,
-    this.uniSize,
   });
 
   final String topicId;
   final int saved;
   final int total;
   final double radius;
-
-  /// Shows Uni peeking from the star's left side.
-  final double? uniSize;
 
   static const _fill = Color(0xFFFFF0BF);
 
@@ -60,25 +55,6 @@ class TopicStar extends StatelessWidget {
       builder: (context, rise, _) =>
           IconStar(radius: radius, fill: _fill, icon: topicIcons[topicId] ?? CuteIcons.bookOpenText, rise: rise),
     );
-    return ExcludeSemantics(
-      child: switch (uniSize) {
-        null => star,
-        final uni => Stack(
-          clipBehavior: Clip.none,
-          children: [
-            star,
-            Positioned(
-              left: -uni * 0.6,
-              top: radius * 1.1 - uni / 2,
-              child: Uni(
-                size: uni,
-                orbit: false,
-                face: UniFace(joy: saved == total ? 1 : 0),
-              ),
-            ),
-          ],
-        ),
-      },
-    );
+    return ExcludeSemantics(child: star);
   }
 }
