@@ -7,7 +7,7 @@
 
 ## Tiến độ (checkpoint 2026-12-23)
 
-Q1–Q6 ở mục 0 đã được duyệt theo đề xuất. Nhánh `feat/streak`: đủ 5 tính năng, đã commit và push, chưa gộp vào `main`. Trang Tiến độ đã commit và push. Cả 5 ngôi sao ở Home giờ đều mở ra trang thật.
+Q1–Q6 ở mục 0 đã được duyệt theo đề xuất. Nhánh `feat/streak`: đủ 5 tính năng, đã commit, push và gộp vào `main` ngày 2026-12-23 (fast-forward tới `7f5feda`). Trang Tiến độ đã commit và push. Cả 5 ngôi sao ở Home giờ đều mở ra trang thật.
 
 | Tính năng | Trạng thái | Ghi chú |
 |---|---|---|
@@ -55,7 +55,7 @@ Ngoài plan, cùng nhánh: `70b08c1` viên streak trên Home không cắt chữ 
 - Kiểm tra: 139/139 test app, 10/10 test Worker, `flutter analyze` và `check_secrets` sạch.
 - Release (đưa web lên mạng, phát hành APK) chỉ làm khi người dùng bấm nút xác nhận.
 
-**Việc tiếp theo:** nói thử bằng mic trên Chrome; Minh đổi mức mật khẩu và nối mail trên Supabase theo README; chấm thử một thẻ và làm một lượt quiz bằng tài khoản thật; duyệt 50 câu ngữ pháp và 400 từ; nói thử ra tiếng trên điện thoại thật; dọn 4 tình huống cũ trong Worker ở lần deploy sau; gộp `feat/streak` vào `main`.
+**Việc tiếp theo:** nói thử bằng mic trên Chrome; Minh đổi mức mật khẩu và nối mail trên Supabase theo README; chấm thử một thẻ và làm một lượt quiz bằng tài khoản thật; duyệt 50 câu ngữ pháp và 400 từ; nói thử ra tiếng trên điện thoại thật; dọn 4 tình huống cũ trong Worker ở lần deploy sau.
 
 ---
 
