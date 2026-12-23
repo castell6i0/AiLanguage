@@ -5,21 +5,22 @@
 
 ---
 
-## Tiến độ (checkpoint 2026-12-22)
+## Tiến độ (checkpoint 2026-12-23)
 
 Q1–Q6 ở mục 0 đã được duyệt theo đề xuất. Nhánh `feat/streak`: đủ 5 tính năng, đã commit và push, chưa gộp vào `main`. Trang Tiến độ đã commit và push. Cả 5 ngôi sao ở Home giờ đều mở ra trang thật.
 
 | Tính năng | Trạng thái | Ghi chú |
 |---|---|---|
 | A. Hoạt động học + Streak + Mục tiêu ngày | **Xong** | Commit `4761eeb` (plan) và `a5182ca` (tính năng). SQL `activities` + RPC đã chạy trên Supabase nhóm. tester-senior test 2 vòng trên emulator Android: đạt. `flutter analyze` sạch, 90/90 test. |
-| B. Tổng kết hội thoại | **Xong, chờ thử Android với AI thật** | Commit `de0f99c` (Worker, SQL) và `294467b` (app). SQL đã chạy trên Supabase nhóm. Worker có `/v1/feedback` đã deploy ngày 2026-12-21 (bản `23a83217`). Đã thử 2 buổi nói với Gemini thật, tổng kết đúng và lưu được. |
+| B. Tổng kết hội thoại | **Xong** | Commit `de0f99c` (Worker, SQL) và `294467b` (app). SQL đã chạy trên Supabase nhóm. Worker có `/v1/feedback` đã deploy ngày 2026-12-21 (bản `23a83217`). Đã thử 2 buổi nói với Gemini thật, tổng kết đúng và lưu được. Trên emulator Android với AI và Supabase thật (2026-12-22, gõ chữ): chat, sửa lỗi, tổng kết đều chạy. |
 | C. Từ vựng | **Xong, chờ duyệt từ** | Commit `294467b`. 400 từ, 20 chủ đề × 20 từ: Mới bắt đầu 200, Trung cấp 100, Nâng cao 100. Do AI soạn, **chờ người dùng duyệt** (`assets/content/vocabulary.json`). Tab lọc theo trình độ, mở ra ở mức trong Hồ sơ. Lưu từ lên Supabase đã thử được (từ màn tổng kết). |
 | Trình độ người học (thêm ngoài plan) | **Xong** | Commit `294467b`. Chọn Mới bắt đầu / Trung cấp / Nâng cao trong Hồ sơ, gửi cho AI ở cả hội thoại và tổng kết. Cùng 2 câu nói, mức Nâng cao cho câu hỏi dài hơn và từ khó hơn (`pitch` so với `hobby`). |
-| Giao diện mới (thêm ngoài plan) | **Xong** | Commit `294467b`. Đã xem trên web và emulator Android (Từ vựng, danh sách tình huống, chat, mic; chưa mở tổng kết). Uni ở mọi trang theo màu trong Hồ sơ. Từ vựng, Trò chuyện và trang chưa mở theo `docs/design/learning-pages.md`: bỏ tiêu đề lớn, Uni không còn ở giữa, mỗi chủ đề là một chòm sao 20 sao (sao sáng = từ đã lưu). Ngữ pháp, Flashcard, Tiến độ làm sau theo cùng bản vẽ. |
+| Giao diện mới (thêm ngoài plan) | **Xong** | Commit `294467b`. Đã xem trên web và emulator Android (Từ vựng, danh sách tình huống, chat, mic; chưa mở tổng kết). Uni ở mọi trang theo màu trong Hồ sơ. Từ vựng, Trò chuyện và trang chưa mở theo `docs/design/learning-pages.md`: bỏ tiêu đề lớn, Uni không còn ở giữa. (Chòm sao 20 sao và danh sách tình huống đã thay ngày 2026-12-23, xem dòng cuối bảng.) Ngữ pháp, Flashcard, Tiến độ làm sau theo cùng bản vẽ. |
 | D. Flashcard | **Xong** | Commit `e0dbbba`, người dùng đã duyệt. Trang kho (hai chồng thẻ), phiên ôn (lật, vuốt, nút, phím), trang cuối phiên. Đã thử trên web và emulator Android ở chế độ local; với Supabase mới thử đọc. |
 | E. Quiz ngữ pháp | **Xong, chờ duyệt câu hỏi** | Commit `e0dbbba`, người dùng đã duyệt màn hình. 50 câu, 8 chủ điểm, do AI soạn (`assets/content/grammar.json`). Đã thử trên web và emulator Android ở chế độ local; với Supabase mới thử đọc. |
 | Trang Tiến độ (ngoài đợt này, chức năng 6 của plan cũ) | **Xong** | Commit `59fec84`, người dùng đã duyệt. Streak, mục tiêu hôm nay, lịch 35 ngày, số từ đã lưu theo mức. Không cần SQL mới. Đã xem trên web (320, 375, 1280 px, sáng/tối, vi/en), emulator Android ở chế độ local, và trên web với dữ liệu Supabase thật. |
-| Chỉnh giao diện chat, Trò chuyện, quiz (thêm ngoài plan) | **Xong** | Commit `54b8896`, người dùng đã duyệt. Uni đứng cạnh mỗi lượt nói như Messenger, mic ra giữa, Free talk ở cuối danh sách, sao xoay một vòng khi trả lời đúng. Đã xem trên web. **Chưa thử nói bằng mic** (vòng đỏ quanh mic) và chưa xem trên Android. |
+| Chỉnh giao diện chat, Trò chuyện, quiz (thêm ngoài plan) | **Xong** | Commit `54b8896`, người dùng đã duyệt. Uni đứng cạnh mỗi lượt nói như Messenger, mic ra giữa, sao xoay một vòng khi trả lời đúng. Đã xem trên web và emulator Android ở chế độ local (danh sách, chat, mic bật/tắt, gõ chữ, sao xoay). **Chưa thử nói ra tiếng** (vòng đỏ quanh mic nở theo giọng). |
+| Ngôi sao chủ đề, vào thẳng chat, nút bàn phím (thêm ngoài plan) | **Xong** | Commit `7f26d64`, người dùng đã duyệt trên web. Mỗi chủ đề Từ vựng là một ngôi sao vàng có icon, vàng đậm dâng từ đáy lên theo số từ đã lưu (bỏ 20 hình chòm sao vẽ tay). Bỏ màn chọn tình huống và 4 tình huống, chỉ còn Free talk: tab Trò chuyện và ngôi sao ở Home mở thẳng chat toàn màn hình `/talk`, quay lại về đúng tab cũ. Chữ "Type instead" thành nút bàn phím bên trái mic. Đã xem trên web; **chưa xem trên Android**. Worker vẫn giữ 4 tình huống cũ (app không gửi nữa), dọn ở lần deploy sau. |
 
 Ngoài plan, cùng nhánh: `70b08c1` viên streak trên Home không cắt chữ nữa; `039c103` header chat hiện "Practice mode: no AI" khi app build không có `AI_WORKER_URL`.
 
@@ -35,7 +36,7 @@ Ngoài plan, cùng nhánh: `70b08c1` viên streak trên Home không cắt chữ 
 - Mức của từng chủ đề do AI tự xếp, chưa đối chiếu với danh sách từ chuẩn nào (CEFR).
 - Câu hỏi ngữ pháp chưa chia theo trình độ, và chưa có ai ngoài AI đọc lại.
 - Ở trang cuối phiên ôn, bấm dư một lần "Đã nhớ" sẽ trúng nút "Ôn lại" nằm cùng chỗ.
-- Chế độ Supabase đã thử đầu-cuối trên web (đăng nhập, hồ sơ, hội thoại, tổng kết, lưu từ, streak 5/10 đúng); Android thì chưa.
+- Chế độ Supabase đã thử đầu-cuối trên web (đăng nhập, hồ sơ, hội thoại, tổng kết, lưu từ, streak 5/10 đúng). Trên Android đã thử hồ sơ, hội thoại gõ chữ và tổng kết; chưa thử đăng nhập mới, lưu từ và nói ra tiếng.
 - Gemini đôi khi bỏ sót lỗi trong lúc nói ("play very good" không bị tô ở một lần thử), phần "cách nói tự nhiên hơn" của tổng kết vẫn sửa thành "very well".
 - Thanh trượt mục tiêu có 49 vạch chia, trông hơi dày.
 - Chưa nghe TalkBack thật; mới kiểm cây accessibility.
@@ -45,6 +46,7 @@ Ngoài plan, cùng nhánh: `70b08c1` viên streak trên Home không cắt chữ 
 **Kiểm tra lúc commit D, E:** `flutter analyze` sạch, 130/130 test app, `check_secrets` sạch. Worker không đụng tới.
 **Kiểm tra lúc commit trang Tiến độ:** `flutter analyze` sạch, 138/138 test app, `check_secrets` sạch. Worker không đụng tới.
 **Kiểm tra lúc commit chỉnh giao diện (`54b8896`):** `flutter analyze` sạch, 143/143 test app, `check_secrets` sạch. Worker không đụng tới.
+**Kiểm tra lúc commit `7f26d64`:** `flutter analyze` sạch, 142/142 test app (gộp 2 test tình huống cũ thành 1 test tab Trò chuyện), `check_secrets` sạch. Worker không đụng tới.
 
 **Bảo mật trước release (2026-12-22, code xong, commit `8249479`):**
 - Giới hạn gọi AI theo từng tài khoản trong Worker: 15 lần/phút, 100 lần/ngày. Đã thử bằng `wrangler dev`: gửi 20 lượt cùng lúc thì đúng 15 lượt qua. Đã deploy ngày 2026-12-22 (bản `78240312`); đã thử trên server thật bằng tài khoản thật: chat, sửa lỗi và tổng kết đều chạy; yêu cầu không đăng nhập bị từ chối. Mức chặn 15/100 mới chỉ thử trên máy.
@@ -53,7 +55,7 @@ Ngoài plan, cùng nhánh: `70b08c1` viên streak trên Home không cắt chữ 
 - Kiểm tra: 139/139 test app, 10/10 test Worker, `flutter analyze` và `check_secrets` sạch.
 - Release (đưa web lên mạng, phát hành APK) chỉ làm khi người dùng bấm nút xác nhận.
 
-**Việc tiếp theo:** nói thử bằng mic trên Chrome; Minh đổi mức mật khẩu và nối mail trên Supabase theo README; chấm thử một thẻ và làm một lượt quiz bằng tài khoản thật; duyệt 50 câu ngữ pháp và 400 từ; thử Android với AI thật và Supabase; gộp `feat/streak` vào `main`.
+**Việc tiếp theo:** xem ngôi sao chủ đề, tab Trò chuyện và nút bàn phím trên Android; nói thử bằng mic trên Chrome; Minh đổi mức mật khẩu và nối mail trên Supabase theo README; chấm thử một thẻ và làm một lượt quiz bằng tài khoản thật; duyệt 50 câu ngữ pháp và 400 từ; nói thử ra tiếng trên điện thoại thật; dọn 4 tình huống cũ trong Worker ở lần deploy sau; gộp `feat/streak` vào `main`.
 
 ---
 
@@ -218,3 +220,5 @@ Ngoài phạm vi đợt này: màn Tiến độ (chức năng 6; đã làm ngay 
 | 2026-12-22 | Hết lượt trong ngày báo riêng "mai nói tiếp nhé", không dùng chung câu "thử lại sau ít giây". | Thử lại sau vài giây không giúp được gì khi đã hết lượt ngày. |
 | 2026-12-22 | Gửi mail qua SMTP của Gmail chung, không dùng Brevo hay Resend. | Nhóm chưa có tên miền: Resend không gửi được cho người khác, Brevo thay địa chỉ người gửi. |
 | 2026-12-22 | Chat: Uni đứng cạnh mỗi lượt nói của mình như Messenger; mic ra giữa, bỏ đường sóng và sao chỉ lượt nói. "Free talk" thành mục cuối trong danh sách tình huống. Quiz: sao của câu vừa đúng xoay một vòng rồi vào chỗ. | Người dùng khoanh trên màn hình. Độ to của giọng giờ hiện thành vòng đỏ quanh mic, để vẫn biết mic đang nghe thấy. |
+| 2026-12-23 | Bỏ màn chọn tình huống và 4 tình huống, chỉ còn Free talk. Tab Trò chuyện và ngôi sao ở Home mở thẳng chat toàn màn hình `/talk`. | Người dùng muốn vào nói ngay. Chat nằm trên các tab nên quay lại về đúng tab cũ, mic không chạy ngầm khi đổi tab. Worker vẫn giữ 4 tình huống cũ, vô hại, dọn khi deploy lần sau. |
+| 2026-12-23 | Chủ đề Từ vựng là ngôi sao vàng có icon (`TopicStar`), vàng đậm dâng theo số từ đã lưu; bỏ 20 hình chòm sao. | Dễ giải thích, thêm chủ đề chỉ cần một dòng icon. |
