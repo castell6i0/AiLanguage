@@ -1,13 +1,10 @@
-// One word of a topic: its star in the constellation, what it means, and Uni reading an example.
-import 'dart:math' as math;
-
+// One word of a topic: the topic's star, what it means, and Uni reading an example.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
-import '../../../../core/widgets/constellation.dart';
 import '../../../../core/widgets/cute_icons.dart';
 import '../../../../core/widgets/page_shell.dart';
 import '../../../../core/widgets/speech_bubble.dart';
@@ -18,8 +15,8 @@ import '../../../conversation/presentation/widgets/speak_button.dart';
 import '../../../words/domain/entities/word_card.dart';
 import '../../../words/presentation/saved_words_providers.dart';
 import '../../../words/presentation/widgets/save_word_button.dart';
-import '../topic_shapes.dart';
 import '../vocabulary_providers.dart';
+import '../widgets/topic_star.dart';
 
 class WordScreen extends ConsumerWidget {
   const WordScreen({super.key, required this.topicId, required this.word});
@@ -49,14 +46,11 @@ class WordScreen extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Center(
-            child: Constellation(
-              StarShape.parse(topicShapes[topicId]!),
-              width: math.min(300, MediaQuery.sizeOf(context).width - 2 * Space.xl),
-              here: at,
-              lit: {
-                for (final (i, w) in topic.words.indexed)
-                  if (saved.contains(w.key)) i,
-              },
+            child: TopicStar(
+              topicId: topicId,
+              saved: topic.words.where((w) => saved.contains(w.key)).length,
+              total: topic.words.length,
+              radius: 56,
             ),
           ),
           const SizedBox(height: Space.sm),

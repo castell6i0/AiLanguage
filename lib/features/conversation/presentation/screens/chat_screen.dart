@@ -39,7 +39,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   void _leave() {
     ref.read(_talk.notifier).end();
-    context.canPop() ? context.pop() : context.go(AppRoutes.learn('conversation'));
+    context.canPop() ? context.pop() : context.go(AppRoutes.home);
   }
 
   void _finish() {

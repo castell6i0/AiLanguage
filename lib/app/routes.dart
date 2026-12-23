@@ -20,11 +20,11 @@ abstract final class AppRoutes {
   /// A learning section shown as a tab of the bottom bar.
   static String learn(String feature) => '/learn/$feature';
 
-  /// A chat with Uni in one situation, full screen over the tab bar.
-  static String conversationChat(String scenario) => '/learn/conversation/chat/$scenario';
+  /// The chat with Uni, full screen over the tabs: the Talk tab and Home's star open it straight away.
+  static const conversation = '/talk';
 
   /// The review of the talk that just ended.
-  static const conversationReview = '/learn/conversation/review';
+  static const conversationReview = '/talk-review';
 
   static String vocabularyTopic(String topic) => '/learn/vocabulary/$topic';
   static String vocabularyWord(String topic, String word) => '${vocabularyTopic(topic)}/${Uri.encodeComponent(word)}';

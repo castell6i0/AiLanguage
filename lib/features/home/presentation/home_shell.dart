@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/routes.dart';
 import '../../../core/motion/star_launch.dart';
 import 'home_tab.dart';
 import 'widgets/home_nav_bar.dart';
@@ -30,6 +31,11 @@ class HomeShell extends StatelessWidget {
               current: rising ? HomeTab.home : HomeTab.values[shell.currentIndex],
               onSelect: (tab) {
                 if (busy) return;
+                // Talk is a chat on top, so leaving it comes back to the tab the learner was on.
+                if (tab == HomeTab.conversation) {
+                  context.push(AppRoutes.conversation);
+                  return;
+                }
                 // Tapping the current tab again takes it back to its first page.
                 shell.goBranch(tab.index, initialLocation: tab.index == shell.currentIndex);
               },

@@ -27,8 +27,8 @@ Phạm vi: Từ vựng (3 màn), Trò chuyện (3 màn), khuôn cho Ngữ pháp,
 - **Product:** app cho người Việt học tiếng Anh: nhặt từ theo chủ đề, nói chuyện với Uni, rồi ôn lại đúng những từ mình đã nhặt.
 - **Character:** tò mò, gần gũi, kiên nhẫn.
 - **World:** bản đồ sao trên trời đêm của Uni, tiếp nối Home. Trang học là lúc nhìn gần vào bầu trời đó.
-- **Moments:** (1) mỗi chủ đề là một chòm sao đúng 20 ngôi, vẽ thành hình của chủ đề; (2) mỗi trang tính năng có một vật mang màu của ngôi sao tương ứng ở Home: bong bóng xanh trời ở Trò chuyện, thẻ bạc hà ở Flashcard, ô trống vàng chanh ở Ngữ pháp, vạch hồng ở Tiến độ.
-- **Signature:** **sao vàng = thứ bạn đã giành được.** Một từ đã lưu, một câu trả lời đúng, một ngày có học. Sao vàng không dùng để trang trí ở bất kỳ đâu. (Ở chat từng có sao vàng chỉ lượt nói, đã bỏ ngày 2026-12-22.)
+- **Moments:** (1) mỗi chủ đề là một ngôi sao có icon của chủ đề, vàng dâng từ đáy lên theo số từ đã lưu (trước 2026-12-23 là chòm sao 20 ngôi vẽ tay); (2) mỗi trang tính năng có một vật mang màu của ngôi sao tương ứng ở Home: bong bóng xanh trời ở Trò chuyện, thẻ bạc hà ở Flashcard, ô trống vàng chanh ở Ngữ pháp, vạch hồng ở Tiến độ.
+- **Signature:** **sao vàng = thứ bạn đã giành được.** Một từ đã lưu, một câu trả lời đúng, một ngày có học. Sao vàng không dùng để trang trí ở bất kỳ đâu. Riêng ngôi sao chủ đề có nền vàng nhạt ngay từ đầu (người dùng chọn ngày 2026-12-23); phần vàng đậm dâng lên mới là thứ đã giành được. (Ở chat từng có sao vàng chỉ lượt nói, đã bỏ ngày 2026-12-22.)
 
 Template check: bỏ chữ "Uni" đi thì vẫn còn 20 từ = 20 sao, chuỗi ngày là đường nối sao. Không app nào khác dùng lại được nguyên xi.
 
@@ -65,8 +65,8 @@ Mỗi màn chỉ một Uni, và Uni luôn có việc. Riêng chat có một Uni 
 
 | Màn | Vị trí | Việc |
 |---|---|---|
-| Chủ đề | Cạnh ngôi sao kế tiếp của chủ đề đang học dở, 42 px | Đánh dấu "đang học tới đây" |
-| 20 từ | Cạnh từ chưa lưu đầu tiên trên chòm sao, 56 px | Như trên. Lưu xong một từ thì nhảy sang sao kế |
+| Chủ đề | Ló ra bên trái ngôi sao của chủ đề đang học dở, 36 px | Đánh dấu "đang học tới đây" |
+| 20 từ | Ló ra bên trái ngôi sao chủ đề, 48 px | Như trên. Đủ 20 từ thì vui |
 | Một từ | Trái, cạnh câu ví dụ, 88 px | Đọc câu ví dụ. Vui lên trong lúc đọc |
 | Chat | Trái, cạnh bong bóng cuối của mỗi lượt Uni nói, 36 px | Người đang nói, như Messenger. Chỉ Uni ở tin mới nhất cử động, nét mặt theo pha |
 | Tổng kết | Trái trên, cạnh câu nhận xét, 72 px | Báo kết quả |
@@ -82,23 +82,15 @@ Mỗi màn chỉ một Uni, và Uni luôn có việc. Riêng chat có một Uni 
 
 ### 4.1 Mới (4 cái dùng ngay)
 
-**`Constellation`** (`lib/core/widgets/constellation.dart`): `CustomPaint` vẽ điểm và đường nối. Dùng cho chủ đề, 20 từ, một từ, dãy 10 câu, lịch 35 ngày, trang chưa mở. Lý do: một painter thay cho icon chủ đề, thanh tiến độ, biểu đồ và nền sao.
+**`TopicStar`** (`lib/features/vocabulary/presentation/widgets/topic_star.dart`, từ 2026-12-23): ngôi sao `IconStar` của Home, nền vàng nhạt `#FFF0BF`, icon chủ đề ở giữa, phần vàng đậm `UniPalette.stars.first` (`#FFCF4D`) dâng từ đáy lên theo `đã lưu / tổng` (chạy `Motion.medium` khi đổi). Tham số: `topicId`, `saved`, `total`, `radius`, `uniSize?`. Bảng `topicIcons` (id → icon Phosphor) nằm cùng file: thêm chủ đề mới chỉ cần thêm một dòng, thiếu thì hiện cuốn sách mở.
 
-- Painter nhận `points`, `links`, và trạng thái từng điểm: sáng hay mờ. Hình đọc bằng `StarShape.parse(chuỗi)`. Cung 10 câu, lịch 35 ngày và trạng thái `miss` thêm khi làm Ngữ pháp, Tiến độ.
-- Tham số widget: `lit` (Set<int>), `here` (int?, vòng chọn), `uniSize` (double?).
-- Lưới hình chủ đề 24×16. `u = (rộng − 2·đệm)/23`, cao = `15u + 2·đệm`, đệm 9 (rộng ≤ 200) hoặc 14.
-
-| Thứ vẽ | Rộng ≤ 200 | Lớn hơn |
+| Trang | Bán kính | Uni |
 |---|---|---|
-| Sao sáng: `moeStarPath` có sẵn (sao 5 cánh ở Home, không dùng sao 4 cánh vì giống biểu tượng AI), màu `moon` | r 6,5 | r 10,5 |
-| Sao mờ: chấm `textMuted` (α 0,6 tối; 0,8 sáng) | r 2 | r 3 |
-| Đường mờ `textMuted` α 0,42 | 1,25 | 1,75 |
-| Đường sáng, chỉ khi hai đầu cùng sáng: tối `moon` α 0,62, sáng `UniPalette.outline` α 0,7 | 1,25 | 1,75 |
-| Vòng `here`: r 12,5, viền 2 `primary`, nền `background`, sao rỗng r 8 bên trong | không dùng | có |
+| Lưới chủ đề | `min(rộng cột × 0,3; 52)` | 36, chỉ ở chủ đề đang học dở |
+| 20 từ | 64 | 48 |
+| Một từ | 56 | không |
 
-- Giao diện sáng: sao vàng thêm viền 1,1 px `UniPalette.outline` (giống sao ở Home) để đủ tương phản.
-- Vị trí Uni: điểm chưa sáng đầu tiên, dời ra xa tâm hình (11,5; 7,5) một đoạn 0,55 × cỡ Uni, kẹp để không lòi khỏi khung quá 8 px. Sáng đủ 20 thì đậu ở điểm cuối, `joy: 1`.
-- Kèm `WordStar(lit)` 16 px cho đầu hàng.
+**`constellation.dart`** còn `StarArc` (dãy 10 câu ngữ pháp), `StarDays` (lịch học ở Tiến độ) và `WordStar(lit)` 16 px cho đầu hàng từ. Sao vàng: `moeStarPath`, màu `moon`; giao diện sáng thêm viền 1,1 px `UniPalette.outline` để đủ tương phản.
 
 **`LearnRow`** (`lib/core/widgets/learn_row.dart`), thay `NavCard`: `leading` (rộng cố định), `title`, `body` (không cắt dòng), `trailing`, `onTap`. Đệm dọc 10 đến 12, cao tối thiểu 56. Không vạch ngăn, không mũi tên, không viền, không nền; hover và nhấn dùng `InkWell` với `surfaceSoft`.
 
@@ -119,57 +111,29 @@ Mỗi màn chỉ một Uni, và Uni luôn có việc. Riêng chat có một Uni 
 
 `AppButton`, `RoundIconButton`, `AppLinkButton`, `SpeakButton`, `ErrorBanner`, `Uni`, `SpacePalette`, `StreakPill`.
 
-### 4.4 Hình 20 chòm sao
+### 4.4 Icon 20 chủ đề
 
-Mỗi cặp ký tự là một điểm (x rồi y, cơ số 36). Cách nhau bằng dấu cách, `/` là nhấc bút, `*` là nối về điểm đầu nét. Thứ tự điểm là thứ tự từ trong `vocabulary.json`. Đặt trong `lib/features/vocabulary/presentation/topic_shapes.dart`, kèm test: mỗi hình đúng 20 điểm.
-
-| id | Hình | Chuỗi |
-|---|---|---|
-| daily_life | mặt trời mọc | `1b 6b 78 a6 e6 h8 ib nb/c1 c3/53 75/j3 h5/27 48/m7 k8/7e he` |
-| school | sách mở | `c4 92 52 13 18 1d 5c 9c ce fc jc nd n8 n3 j2 f2*/c7 cb/46 86` |
-| food_drinks | tách nóng | `35 a5 h5 h9 fd ad 5d 39*/j6 m7 ma ib/2f af if/73 62 70/c3 d1` |
-| hobbies | tay cầm chơi game | `73 a4 e4 h3 k5 m9 md je gb cb 8b 5e 2d 29 45*/68 98/f8 h6 j8` |
-| feelings | mặt cười | `c1 g2 i5 j8 ib ge cf 8e 6b 58 65 82*/95 97/f5 f7/8a ac ec ga` |
-| family_friends | hai người | `61 83 65 43*/2e 2a 47 87 aa ae/h1 j3 h5 f3*/de da f7 j7 la le` |
-| home | ngôi nhà | `c0 h3 m7 j7 jb jf ef ea ca aa af 5f 5b 57 27 73*/b5 d5 d7 b7*` |
-| weather_nature | mây mưa | `4a 28 35 64 82 c1 f2 h5 k5 m8 ka ca*/6c 5f/ac 9f/ec df/ic hf` |
-| getting_around | xe buýt | `22 82 e2 j2 m6 mb eb 8b 2b 26*/56 i6/5d 6f 8f 9d/fd gf if jd` |
-| phone_internet | điện thoại bắt sóng | `31 71 b1 b6 ba bf 7f 3f 3a 36*/6d 8d/e6 f8 ea/h3 j5 k8 jb hd` |
-| travel | máy bay | `m8 j7 e7 c5 91 61 97 47 24 04 18 0c 2c 49 99 6f 9f cb e9 j9*` |
-| work | cặp táp | `85 82 f2 f5 i5 l5 la lf ff 8f 2f 2a 25 55*/5a aa ac dc da ia` |
-| health | tim và nhịp đập | `cf 8c 59 36 33 61 91 c4 f1 i1 l3 l6 j9 gc*/77 a7 ba d6 e8 h8` |
-| technology | máy tính | `51 91 e1 i1 i5 ia ea 9a 5a 55*/1e 6e ce he me/84 a6 88/c8 f8` |
-| environment | chiếc lá | `39 46 64 92 e1 k1 l5 j9 hb ed 9e 6d*/1f 8a d7 h4/85 a8/g9 f6` |
-| education | mũ cử nhân | `c1 h3 m5 h7 c9 77 25 73*/69 6c 9e cf fe ic i9/m7 m9 mb le ne` |
-| arts_media | nốt nhạc | `6b 4c 3e 6f 8d 89 85 82 e1 k0 k4 k8 kb id fc ga i9/a5 e4 i3` |
-| communication | hai bong bóng | `21 81 e1 e5 e9 89 5c 59 29 25*/h5 k5 n5 n9 nd kd kf hd dd 9d` |
-| mind_emotions | bóng đèn | `c0 g1 i4 i7 fa fc 9c 9a 67 64 81*/9e fe/a6 c8 e6/22 43/m2 k3` |
-| society | dãy nhà | `1f 19 59 54 82 b4 bb eb e6 j6 ja ma mf*/86 89 8c/g9 gc/3b 3d` |
-| (trang) grammar | mảnh ghép | `44 94 91 e1 e4 j4 j7 m7 mb jb jf ef ec 9c 9f 4f 4b 7b 77 47*` |
-| (trang) flashcards | hai tấm thẻ | `34 94 f4 f9 ff 9f 3f 39*/68 c8/6b ab/71 b1 g1 k1 k5 k9 kc hc` |
-| (trang) progress | mầm cây | `a9 69 36 22 63 95*/d6 e3 h1 m0 l4 i6*/ce cc ca c7/4f 8f/gf kf` |
-
----
+Trong `topicIcons`: mặt trời mọc, học sinh, bát ăn, tay cầm game, mặt cười, ba người, ngôi nhà, mây và nắng, xe buýt, điện thoại, máy bay, cặp công sở, nhịp tim, laptop, lá cây, mũ tốt nghiệp, bảng màu, bong bóng chat, bộ não, toà nhà. Test `vocabulary_asset_test` bắt mọi chủ đề trong `vocabulary.json` phải có icon. 20 hình chòm sao vẽ tay (`topic_shapes.dart`) đã xoá ngày 2026-12-23.
 
 ## 5. Từ vựng
 
 ### 5.1 Chủ đề
 
 1. Hàng đầu là ba mức, dạng tab chữ có gạch chân 2 px `primary`, cao 48, cách nhau 24, vạch 1 px chạy hết bề ngang. Dùng `TabBar(isScrollable: true)` để có sẵn bàn phím và semantics. `LevelPicker` viên thuốc vẫn dùng trong Hồ sơ.
-2. Lưới chòm sao, cách tab 24: hai cột thẳng hàng, khe 16, hàng cách 32. Mỗi ô: `Constellation` rộng hết cột, dưới là tên (`titleMedium`). Chủ đề đã lưu ít nhất một từ mới có thêm "7/20" (`bodySmall`). Không có chú giải: sao sáng và con số nằm cạnh nhau là đủ hiểu.
+2. Lưới ngôi sao, cách tab 24: hai cột (ba cột khi rộng), hàng cách 24. Mỗi ô: `TopicStar` ở giữa, dưới là tên căn giữa (`titleMedium`). Chủ đề đã lưu ít nhất một từ mới có thêm "7/20" (`bodySmall`). Không có chú giải: phần vàng và con số nằm cạnh nhau là đủ hiểu.
 
 Thứ tự đọc và focus: trái, phải, trái, phải, theo thứ tự trong file. Đang học dở = chủ đề có số từ đã lưu cao nhất mà chưa đủ 20 trong mức đang xem; chưa lưu từ nào thì là chủ đề đầu.
 
 ### 5.2 20 từ của một chủ đề
 
 - Đầu trang: "Travel", bên phải "7/20". Đầu trang ghim, phần dưới cuộn.
-- `Constellation` rộng 288, giữa cột, cách đầu trang 12. Sao thứ i là từ thứ i.
+- `TopicStar` bán kính 64, giữa cột, cách trên dưới 16.
 - Danh sách `LearnRow`: `WordStar`, từ (`titleMedium`), định nghĩa đầy đủ (14/20). 20 từ nằm liền nhau như trang từ điển.
 
 ### 5.3 Một từ
 
 - Đầu trang chỉ có tên chủ đề.
-- Chòm sao rộng 300 với `here` = vị trí từ này. Bấm lưu thì sao rỗng đầy lên.
+- `TopicStar` bán kính 56. Bấm lưu thì phần vàng dâng thêm một nấc.
 - Từ: Baloo 2 34/40. Token dài nhất không vừa thì giảm cỡ theo tỉ lệ (đo bằng `TextPainter`), không ngắt giữa từ. Dưới là IPA và từ loại (15, `textMuted`). Nút nghe 48 bên phải, không viền.
 - Định nghĩa: Nunito 20/28, `textPrimary`.
 - `UniSays` 88: câu ví dụ 16/22, từ đang học in đậm, icon loa. Cả bong bóng là nút nghe.
@@ -180,8 +144,8 @@ Thứ tự đọc và focus: trái, phải, trái, phải, theo thứ tự trong
 | Trạng thái | Hiển thị |
 |---|---|
 | Đang tải danh sách từ | Hàng tab hiện ngay, dưới để trống (đọc từ asset, dưới 1 khung hình) |
-| Đang tải từ đã lưu | Chòm sao toàn sao mờ, chưa hiện số để không báo sai |
-| Chưa lưu từ nào | Chòm sao toàn sao mờ, Uni đậu ở sao đầu của chủ đề đầu tiên |
+| Đang tải từ đã lưu | Sao chưa có vàng, chưa hiện số để không báo sai |
+| Chưa lưu từ nào | Sao chưa có vàng, Uni ló ra ở chủ đề đầu tiên |
 | Lỗi đọc danh sách | `UniSays(sorrow)`: "Có lỗi xảy ra, thử lại nhé" + nút "Thử lại" |
 | Lưu lỗi | SnackBar như hiện tại, sao giữ nguyên rỗng |
 | Đủ 20/20 | Hình sáng trọn, "20/20", Uni `joy` |
@@ -191,14 +155,13 @@ Thứ tự đọc và focus: trái, phải, trái, phải, theo thứ tự trong
 
 ## 6. Trò chuyện
 
-### 6.1 Chọn tình huống
+### 6.1 Mở chat
 
-- Không có đầu trang. Trạng thái "chưa nối AI" (`convStatusNoAi`) chỉ hiện trong màn chat.
-- 5 tình huống, "Free talk" ở cuối, đều là `LearnRow`: icon duotone 32 (nét `textPrimary`, lớp sau màu sao Trò chuyện), tên, **trọn câu mở đầu** của Uni. Bấm là vào chat. Trang này không có Uni.
+Từ 2026-12-23 không còn màn chọn tình huống, chỉ còn Free talk. Bấm tab Trò chuyện hoặc ngôi sao Trò chuyện ở Home thì mở thẳng chat toàn màn hình (`/talk`, nằm ngoài các tab). Quay lại hoặc kết thúc sớm thì về đúng chỗ vừa đứng, xem tổng kết xong cũng vậy. Link cũ `/learn/conversation` chuyển sang `/talk`.
 
 ### 6.2 Chat
 
-**Đầu trang** cao 64: quay lại, tên tình huống, "Kết thúc". Lượt nói đã thấy ở dưới mic nên không nhắc lại ở đây. Ngoại lệ: bản không có AI thì dưới tên có dòng `convStatusNoAi`. Không còn mặt Uni ở đây.
+**Đầu trang** cao 64: quay lại, "Free talk", "Kết thúc". Lượt nói đã thấy ở dưới mic nên không nhắc lại ở đây. Ngoại lệ: bản không có AI thì dưới tên có dòng `convStatusNoAi`. Không còn mặt Uni ở đây.
 
 **Tin nhắn:** Uni 36 đứng bên trái, ngang chân bong bóng cuối của mỗi lượt Uni nói; các bong bóng trên trong cùng lượt thụt vào cho thẳng hàng. Bong bóng Uni: `surfaceSoft`. Bong bóng người học: xanh trời `#B6D7FF`, chữ `#2B2147` ở cả hai giao diện. Góc dưới phía người nói bo 6. Bỏ dòng giờ.
 
@@ -236,7 +199,7 @@ Thứ tự đọc và focus: trái, phải, trái, phải, theo thứ tự trong
 ### 7.1 Ngữ pháp
 
 - Không có đầu trang. Đang ở câu mấy thì nhìn cung sao; trình đọc màn hình đọc "Câu 4/10".
-- `Constellation.arc(10)` cao 42: đúng là sao vàng, sai là vòng rỗng `danger`, chưa làm là chấm mờ. Vừa trả lời đúng thì sao mới phóng gấp đôi, xoay một vòng rồi thu vào chỗ, đường nối sáng lên khi sao đã vào chỗ (900 ms; tắt hiệu ứng thì hiện ngay).
+- `StarArc` cao 42: đúng là sao vàng, sai là vòng rỗng `danger`, chưa làm là chấm mờ. Vừa trả lời đúng thì sao mới phóng gấp đôi, xoay một vòng rồi thu vào chỗ, đường nối sáng lên khi sao đã vào chỗ (900 ms; tắt hiệu ứng thì hiện ngay).
 - Câu hỏi `titleLarge` (22) dòng 36. Chỗ trống là ô vàng chanh `#FFE9A6`, chữ `#2B2147`, bo 10; trả lời xong thì điền đáp án đúng. Ô rộng bằng đáp án dài nhất để lúc điền không có gì xê dịch.
 - 4 đáp án: ô viền 1,5 `line`, cao 56, bo 18, cách nhau 8. Sau khi chọn: đúng có viền 2 `success` + dấu tích, chọn sai có viền 2 `danger` + dấu x, còn lại mờ chữ. Kết quả luôn có icon, không chỉ dựa vào màu.
 - Uni chỉ hiện sau khi trả lời (chừa sẵn chỗ để trang không nhảy): đúng thì `joy`, "Đúng rồi"; sai thì đọc `explanation_vi`.
@@ -305,13 +268,13 @@ Trạng thái đã lưu khác nhau cả hình (sao và chấm) lẫn cỡ, khôn
 
 ## 9. Cỡ màn
 
-- **320 px:** chủ đề giữ 2 cột khi `(rộng − 16)/2 ≥ 116 × textScale`, không thì 1 cột, chòm sao 128 bên trái, chữ bên phải. Hai nút phiên ôn xếp dọc nếu chữ không vừa.
-- **Chữ 1,3 lần:** không khoá chiều cao hàng nào, chữ xuống dòng, trang cuộn. Nút ghim đáy giữ nguyên. Màn thấp dưới 640: chòm sao ở màn một từ co còn 180 rộng, bỏ khoảng trống co giãn.
+- **320 px:** chủ đề giữ 2 cột khi `(rộng − 16)/2 ≥ 116 × textScale`, không thì 1 cột. Hai nút phiên ôn xếp dọc nếu chữ không vừa.
+- **Chữ 1,3 lần:** không khoá chiều cao hàng nào, chữ xuống dòng, trang cuộn. Nút ghim đáy giữ nguyên. Màn thấp dưới 640: bỏ khoảng trống co giãn ở màn một từ.
 - **Web rộng:** trang chủ đề `maxWidth` 720, 3 cột từ 640 trở lên. Các trang còn lại giữ 480 vì là một luồng đọc hoặc một việc duy nhất; nới ra chỉ làm dòng chữ dài khó đọc.
 
 ## 10. Bàn phím và trình đọc màn hình
 
-- Thứ tự: quay lại, tab mức, nội dung, nút đáy, thanh tab. Vòng focus 2 px `primary`, bo theo hình (lưới chòm sao: bo 18 quanh cả ô).
+- Thứ tự: quay lại, tab mức, nội dung, nút đáy, thanh tab. Vòng focus 2 px `primary`, bo theo hình (lưới chủ đề: bo theo ô).
 - Chủ đề đọc: "Travel, 7/20 từ đã lưu, nút". Hình và Uni không có node riêng.
 - Hàng từ đọc: "Đã thêm, itinerary, A plan of the places…". Tiêu đề trang và tên mục có `header: true`.
 - Chat: chữ trạng thái ở bệ nói là `liveRegion`. Từ sai là nút: "a orange, có lỗi, bấm để xem cách sửa"; mở ra thì đọc phần giải thích.
@@ -357,7 +320,7 @@ Sửa: `reviewNoMistakes` bỏ dấu chấm than. Không còn dùng: `convPickTi
 ## 13. Xoá được
 
 - `lib/core/widgets/nav_card.dart`.
-- Trong `topics_screen.dart`: bảng icon của chủ đề (hình chòm sao thay thế).
+- Bảng icon của chủ đề: `topicIcons` trong `topic_star.dart`.
 - Trong `chat_screen.dart`: `_MicRow`, Uni ở đầu trang, `_opened` và dòng giờ. Trong `chat_bubble.dart`: avatar.
 - Trong `mic_button.dart`: `AnimationController`, `_ring`, `StreamBuilder` (chuyển sang đường tín hiệu).
 - Trong `corrected_text.dart`: `Tooltip` và `GlobalKey<TooltipState>`.

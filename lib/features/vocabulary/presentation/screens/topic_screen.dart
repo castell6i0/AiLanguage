@@ -1,4 +1,4 @@
-// The words of one topic under its constellation, with a star on the ones already saved.
+// The words of one topic under its star, with a gold mark on the ones already saved.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,8 +10,8 @@ import '../../../../core/widgets/learn_row.dart';
 import '../../../../core/widgets/page_shell.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../words/presentation/saved_words_providers.dart';
-import '../topic_shapes.dart';
 import '../vocabulary_providers.dart';
+import '../widgets/topic_star.dart';
 
 class TopicScreen extends ConsumerWidget {
   const TopicScreen({super.key, required this.topicId});
@@ -44,8 +44,12 @@ class TopicScreen extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (topic != null)
-            Center(child: Constellation(StarShape.parse(topicShapes[topicId]!), width: 288, lit: lit, uniSize: 56)),
-          const SizedBox(height: Space.sm),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: Space.md),
+              child: Center(
+                child: TopicStar(topicId: topicId, saved: lit.length, total: words.length, radius: 64, uniSize: 48),
+              ),
+            ),
           for (final (i, w) in words.indexed)
             LearnRow(
               leading: Semantics(

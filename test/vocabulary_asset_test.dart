@@ -1,7 +1,6 @@
 // The bundled vocabulary: topics of 20 complete, unique, English-only words that fit the `user_words` table.
-import 'package:ai_language/core/widgets/constellation.dart';
 import 'package:ai_language/features/vocabulary/data/vocabulary_asset.dart';
-import 'package:ai_language/features/vocabulary/presentation/topic_shapes.dart';
+import 'package:ai_language/features/vocabulary/presentation/widgets/topic_star.dart';
 import 'package:ai_language/features/profile/domain/entities/user_profile.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,9 +17,7 @@ void main() {
     expect({for (final w in words) w.key}, hasLength(400), reason: 'no word twice');
     for (final t in topics) {
       expect(t.words, hasLength(20), reason: t.id);
-      final stars = StarShape.parse(topicShapes[t.id]!).points;
-      expect(stars.toSet(), hasLength(t.words.length), reason: '${t.id}: one star per word, none on top of another');
-      expect(stars.every((p) => p.dx <= 23 && p.dy <= 15), isTrue, reason: t.id);
+      expect(topicIcons, contains(t.id), reason: '${t.id} has no icon');
     }
 
     const kinds = {'noun', 'verb', 'adjective', 'phrase', 'phrasal verb'};

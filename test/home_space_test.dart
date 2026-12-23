@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:ai_language/app/routes.dart';
 import 'package:ai_language/core/motion/star_launch.dart';
 import 'package:ai_language/core/widgets/uni.dart';
 import 'package:ai_language/features/activity/domain/entities/activity.dart';
@@ -375,7 +376,7 @@ void main() {
     expect(find.text('0/${UserProfile.defaultDailyGoal}'), findsOneWidget);
     await tester.tapAt(app.starCenter(LearningFeature.conversation));
     await tester.pump();
-    expect(app.location, '/learn/conversation');
+    expect(app.location, AppRoutes.conversation);
     await _finishLaunch(tester);
   });
 

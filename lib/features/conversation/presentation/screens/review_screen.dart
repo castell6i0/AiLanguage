@@ -50,9 +50,8 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
     if (unchecked) checked.removeLast();
     final wrong = checked.where((t) => t.corrections.isNotEmpty).toList();
     final right = checked.length - wrong.length;
-    final picker = AppRoutes.learn('conversation');
     return PageShell(
-      leading: AppBackButton(fallback: picker, plain: true),
+      leading: AppBackButton(fallback: AppRoutes.home, plain: true),
       title: widget.talk.scenario.title,
       footer: DecoratedBox(
         decoration: BoxDecoration(
@@ -60,7 +59,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
         ),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(Space.xl, Space.md, Space.xl, Space.lg),
-          child: AppButton(label: l.reviewDone, onPressed: () => context.canPop() ? context.pop() : context.go(picker)),
+          child: AppButton(label: l.reviewDone, onPressed: () => context.canPop() ? context.pop() : context.go(AppRoutes.home)),
         ),
       ),
       child: Column(

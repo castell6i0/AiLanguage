@@ -67,6 +67,10 @@ class HomeApp {
       navigatorKey: root,
       initialLocation: AppRoutes.home,
       routes: [
+        GoRoute(
+          path: AppRoutes.conversation,
+          pageBuilder: (c, s) => StarPage(key: s.pageKey, child: const ColoredBox(color: tabPageColor)),
+        ),
         StatefulShellRoute(
           builder: (context, state, shell) => HomeShell(shell: shell),
           navigatorContainerBuilder: (context, shell, children) =>

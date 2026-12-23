@@ -14,7 +14,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 void main() {
-  final history = [AiTurn(Scenario.orderingCoffee.opening), const UserTurn('I wants a tea')];
+  final history = [AiTurn(Scenario.freeTalk.opening), const UserTurn('I wants a tea')];
 
   WorkerConversationRepository repo(int status, String body, {String? token, void Function(http.Request)? seen}) =>
       WorkerConversationRepository(
@@ -32,12 +32,12 @@ void main() {
     const body =
         '{"corrections":[{"wrong":"I wants","fix":"I want","note_vi":"I + động từ nguyên mẫu"}],'
         '"corrected":"I want a tea","recast":"So you mean: \\"I want a tea\\"?","reply":"Hot or iced?"}';
-    final r = await repo(200, body, token: 'abc', seen: (q) => sent = q).reply(Scenario.orderingCoffee, history);
+    final r = await repo(200, body, token: 'abc', seen: (q) => sent = q).reply(Scenario.freeTalk, history);
 
     expect(sent.url.toString(), 'http://w.test/v1/chat');
     expect(sent.headers['Authorization'], 'Bearer abc');
     final json = jsonDecode(sent.body) as Map;
-    expect(json['scenario'], 'ordering_coffee');
+    expect(json['scenario'], 'free_talk');
     expect(json['level'], 'advanced');
     expect((json['history'] as List).map((t) => (t as Map)['role']), ['ai', 'user']);
     final reply = (r as Ok<TutorReply>).value;
@@ -50,7 +50,7 @@ void main() {
     const body =
         '{"phrases":[{"said":"I wants a tea","natural":"Could I get a tea?"}],'
         '"vocab":[{"word":"iced","ipa":"/aɪst/","part_of_speech":"adjective","definition":"With ice.","example":"Iced tea."}]}';
-    final r = await repo(200, body, seen: (q) => sent = q).review(Scenario.orderingCoffee, history);
+    final r = await repo(200, body, seen: (q) => sent = q).review(Scenario.freeTalk, history);
     expect(sent.url.toString(), 'http://w.test/v1/feedback');
     expect((jsonDecode(sent.body) as Map)['level'], 'advanced');
     final feedback = (r as Ok<ConversationFeedback>).value;
@@ -58,7 +58,7 @@ void main() {
     expect(feedback.vocab.single.ipa, '/aɪst/');
 
     for (final broken in ['{"phrases":[]}', '{"phrases":[],"vocab":[]}']) {
-      final bad = await repo(200, broken).review(Scenario.orderingCoffee, history);
+      final bad = await repo(200, broken).review(Scenario.freeTalk, history);
       expect(((bad as Err).failure as AiFailure).code, AiErrorCode.badResponse, reason: broken);
     }
   });
@@ -71,9 +71,9 @@ void main() {
         level: () => LearnerLevel.beginner,
         client: MockClient((_) async => throw error),
       );
-      final reply = await broken.reply(Scenario.orderingCoffee, history);
+      final reply = await broken.reply(Scenario.freeTalk, history);
       expect((reply as Err).failure, isA<NetworkFailure>(), reason: '$error');
-      final review = await broken.review(Scenario.orderingCoffee, history);
+      final review = await broken.review(Scenario.freeTalk, history);
       expect((review as Err).failure, isA<NetworkFailure>(), reason: '$error');
     }
   });

@@ -32,16 +32,13 @@ class HomeScreen extends ConsumerWidget {
     final activity = ref.watch(activitySummaryProvider).value ?? ActivitySummary.none;
 
     // Sections with a tab switch tabs (the bar's circle slides there);
-    // flashcards open as a page on top. A star launched from the orbit plays
-    // over either (see OrbitStage).
-    void openFeature(LearningFeature f) {
-      final tab = HomeTab.of(f);
-      if (tab != null) {
-        context.go(tab.location);
-      } else {
-        context.push(AppRoutes.flashcards);
-      }
-    }
+    // flashcards and the chat open as a page on top. A star launched from the
+    // orbit plays over either (see OrbitStage).
+    void openFeature(LearningFeature f) => switch (f) {
+      LearningFeature.flashcards => context.push(AppRoutes.flashcards),
+      LearningFeature.conversation => context.push(AppRoutes.conversation),
+      _ => context.go(HomeTab.of(f)!.location),
+    };
 
     return Scaffold(
       body: Stack(

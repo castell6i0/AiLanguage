@@ -36,6 +36,7 @@ import 'package:ai_language/features/grammar/presentation/grammar_providers.dart
 import 'package:ai_language/features/grammar/presentation/screens/grammar_screen.dart';
 import 'package:ai_language/features/profile/domain/entities/user_profile.dart';
 import 'package:ai_language/features/profile/presentation/profile_providers.dart';
+import 'package:ai_language/features/vocabulary/presentation/widgets/topic_star.dart';
 import 'package:ai_language/features/conversation/presentation/widgets/chat_bubble.dart';
 import 'package:ai_language/features/conversation/presentation/widgets/recast_text.dart';
 import 'package:ai_language/features/words/domain/entities/word_card.dart';
@@ -193,8 +194,8 @@ class _App {
     await settle();
   }
 
-  /// How many stars the constellation on top shows lit.
-  int get lit => tester.widget<Constellation>(find.byType(Constellation).hitTestable().last).lit.length;
+  /// How many words the topic star on top counts as saved.
+  int get lit => tester.widget<TopicStar>(find.byType(TopicStar).hitTestable().last).saved;
 
   Future<void> say(String text) async {
     await tester.enterText(find.byType(TextField), text);
@@ -205,8 +206,7 @@ class _App {
 }
 
 void main() {
-  final chat = AppRoutes.conversationChat('hobbies');
-  final picker = AppRoutes.learn('conversation');
+  const chat = AppRoutes.conversation;
 
   testWidgets('ending a talk opens its review, where a word can be saved', (tester) async {
     final app = await _App.open(tester, chat);
@@ -234,7 +234,7 @@ void main() {
     expect(tester.takeException(), isNull);
 
     await app.tap(find.text('Xong'));
-    expect(app.location, picker);
+    expect(app.location, AppRoutes.home);
     expect(find.byType(ReviewScreen), findsNothing);
   });
 
@@ -245,33 +245,34 @@ void main() {
     final unis = find.descendant(of: find.byType(ChatBubble), matching: find.byType(Uni));
     expect(find.byType(Uni), findsNWidgets(3), reason: 'one a turn: the opening and two answers, none by the field');
     expect(unis, findsNWidgets(3));
-    for (final (text, uni) in [('What do you like to do in your free time?', 2), ('I like music', 1)]) {
+    for (final (text, uni) in [(Scenario.freeTalk.opening, 2), ('I like music', 1)]) {
       final bubble = tester.getRect(find.textContaining(text, findRichText: true).first);
       expect(tester.getRect(unis.at(uni)).right, lessThan(bubble.left), reason: text);
     }
     expect([for (final uni in unis.evaluate()) TickerMode.valuesOf(uni).enabled], [true, false, false]);
   });
 
-  testWidgets('Free talk is the last situation and opens like the others', (tester) async {
-    final app = await _App.open(tester, picker);
-    final titles = [for (final row in tester.widgetList<LearnRow>(find.byType(LearnRow))) row.title];
-    expect(titles, [for (final s in Scenario.values) s.title]);
-    expect(titles.last, 'Free talk');
-    expect(find.byType(Uni), findsNothing);
-    await app.tap(find.text('Free talk'));
-    expect(app.location, AppRoutes.conversationChat('free_talk'));
-  });
+  testWidgets('the Talk tab opens the chat straight away, and leaving it comes back to the tab', (tester) async {
+    final app = await _App.open(tester, AppRoutes.learn('vocabulary'));
+    await app.tap(find.text('Trò chuyện'));
+    expect(app.location, chat);
+    expect(find.text(Scenario.freeTalk.opening), findsOneWidget);
+    await app.tap(find.byTooltip('Quay lại').hitTestable());
+    expect(app.location, AppRoutes.learn('vocabulary'));
 
-  testWidgets('ending before saying anything just leaves', (tester) async {
-    final app = await _App.open(tester, chat);
+    await app.tap(find.text('Trò chuyện'));
     await app.tap(find.text('Kết thúc'));
-    expect(app.location, picker);
+    expect(app.location, AppRoutes.learn('vocabulary'), reason: 'ending before saying anything just leaves');
+
+    app.router.go(AppRoutes.learn('conversation'));
+    await app.settle();
+    expect(app.location, chat, reason: 'an old link to the tab');
   });
 
   testWidgets('a sentence Uni had no time to check is not praised', (tester) async {
     final app = await _App.open(tester, chat);
     app.container.read(finishedTalkProvider.notifier).set((
-      scenario: Scenario.hobbies,
+      scenario: Scenario.freeTalk,
       history: const [AiTurn('Hi'), UserTurn('I wants a orange')],
     ));
     app.router.go(AppRoutes.conversationReview);
@@ -297,15 +298,15 @@ void main() {
     expect(find.text('Mất kết nối mạng, thử lại sau nhé'), findsNothing);
   });
 
-  testWidgets('opening the review address without a talk goes back to the situations', (tester) async {
+  testWidgets('opening the review address without a talk goes back Home', (tester) async {
     final app = await _App.open(tester, AppRoutes.conversationReview);
-    expect(app.location, picker);
+    expect(app.location, AppRoutes.home);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('topic, word, listen, save: the list then marks the word', (tester) async {
     final app = await _App.open(tester, AppRoutes.learn('vocabulary'));
-    expect(find.byType(Constellation), findsNWidgets(10));
+    expect(find.byType(TopicStar), findsNWidgets(10));
     await app.tap(find.text('Daily life'));
     expect(find.byType(LearnRow).hitTestable(), findsNWidgets(20));
     expect(app.lit, 0);
@@ -327,7 +328,7 @@ void main() {
 
   testWidgets('the tab opens at the learner\'s level and keeps another one picked there', (tester) async {
     final app = await _App.open(tester, AppRoutes.learn('vocabulary'), level: LearnerLevel.intermediate);
-    expect(find.byType(Constellation), findsNWidgets(5));
+    expect(find.byType(TopicStar), findsNWidgets(5));
     expect(find.text('Travel'), findsOneWidget);
     expect(find.text('Daily life'), findsNothing);
 
@@ -344,8 +345,8 @@ void main() {
   });
 
   testWidgets('a chat left and opened again at once is a working new talk', (tester) async {
-    final app = await _App.open(tester, picker);
-    await tester.tap(find.text('Hobbies'));
+    final app = await _App.open(tester, AppRoutes.learn('vocabulary'));
+    await tester.tap(find.text('Trò chuyện'));
     await app.settle();
     await app.say('I likes music');
     await tester.tap(find.byTooltip('Quay lại').hitTestable());
@@ -656,7 +657,7 @@ void main() {
       );
       tester.view.physicalSize = Size(width, height);
       app.container.read(finishedTalkProvider.notifier).set((
-        scenario: Scenario.hobbies,
+        scenario: Scenario.freeTalk,
         history: const [
           AiTurn('Hi'),
           UserTurn(
@@ -672,7 +673,6 @@ void main() {
         AppRoutes.learn('vocabulary'),
         AppRoutes.vocabularyTopic('getting_around'),
         AppRoutes.vocabularyWord('food_drinks', 'vegetarian'),
-        picker,
         chat,
         AppRoutes.conversationReview,
         AppRoutes.learn('grammar'),

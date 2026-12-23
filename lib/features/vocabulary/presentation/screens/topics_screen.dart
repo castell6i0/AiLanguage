@@ -1,4 +1,4 @@
-// The Vocabulary tab: the topics of each level as constellations, opened at the learner's own level.
+// The Vocabulary tab: the topics of each level as stars, opened at the learner's own level.
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,15 +8,14 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
-import '../../../../core/widgets/constellation.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../profile/domain/entities/user_profile.dart';
 import '../../../profile/presentation/profile_providers.dart';
 import '../../../profile/presentation/widgets/level_picker.dart';
 import '../../../words/presentation/saved_words_providers.dart';
 import '../../domain/entities/vocabulary_topic.dart';
-import '../topic_shapes.dart';
 import '../vocabulary_providers.dart';
+import '../widgets/topic_star.dart';
 
 class TopicsScreen extends ConsumerWidget {
   const TopicsScreen({super.key});
@@ -80,18 +79,12 @@ class _Topics extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final lit = {
-      for (final t in topics)
-        t.id: {
-          for (final (i, w) in t.words.indexed)
-            if (saved.contains(w.key)) i,
-        },
-    };
+    final done = {for (final t in topics) t.id: t.words.where((w) => saved.contains(w.key)).length};
     // Uni waits at the topic closest to done, or at the first one.
     VocabularyTopic? current;
     for (final t in topics) {
-      if (lit[t.id]!.length == t.words.length) continue;
-      if (current == null || lit[t.id]!.length > lit[current.id]!.length) current = t;
+      if (done[t.id] == t.words.length) continue;
+      if (current == null || done[t.id]! > done[current.id]!) current = t;
     }
     return LayoutBuilder(
       builder: (context, box) {
@@ -111,9 +104,9 @@ class _Topics extends StatelessWidget {
                   width: width / columns,
                   child: _Topic(
                     topic: t,
-                    lit: lit[t.id]!,
+                    done: done[t.id]!,
                     current: t == current,
-                    drawing: math.min(width / columns - Space.lg, 240),
+                    radius: math.min(width / columns * 0.3, 52),
                   ),
                 ),
             ],
@@ -125,14 +118,12 @@ class _Topics extends StatelessWidget {
 }
 
 class _Topic extends StatelessWidget {
-  const _Topic({required this.topic, required this.lit, required this.current, required this.drawing});
+  const _Topic({required this.topic, required this.done, required this.current, required this.radius});
 
   final VocabularyTopic topic;
-  final Set<int> lit;
+  final int done;
   final bool current;
-
-  /// The width of the picture.
-  final double drawing;
+  final double radius;
 
   @override
   Widget build(BuildContext context) {
@@ -147,22 +138,12 @@ class _Topic extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(Space.sm),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Constellation(
-                  StarShape.parse(topicShapes[topic.id]!),
-                  width: drawing,
-                  lit: lit,
-                  uniSize: current ? 42 : null,
-                ),
-                const SizedBox(height: 6),
-                Text(topic.title, style: text.titleMedium),
-                if (lit.isNotEmpty)
-                  Text(
-                    '${lit.length}/$total',
-                    style: text.bodySmall,
-                    semanticsLabel: context.l10n.wordsSaved(lit.length, total),
-                  ),
+                TopicStar(topicId: topic.id, saved: done, total: total, radius: radius, uniSize: current ? 36 : null),
+                const SizedBox(height: Space.sm),
+                Text(topic.title, style: text.titleMedium, textAlign: TextAlign.center),
+                if (done > 0)
+                  Text('$done/$total', style: text.bodySmall, semanticsLabel: context.l10n.wordsSaved(done, total)),
               ],
             ),
           ),

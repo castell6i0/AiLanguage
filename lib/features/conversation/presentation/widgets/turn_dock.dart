@@ -1,9 +1,10 @@
-// The bottom of the chat: the mic in the middle, whose turn it is, and the way to typing.
+// The bottom of the chat: the mic in the middle, the keyboard to its left, and whose turn it is.
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_buttons.dart';
+import '../../../../core/widgets/cute_icons.dart';
 import '../../../../l10n/l10n.dart';
 import '../mic_phase.dart';
 import 'mic_button.dart';
@@ -42,7 +43,16 @@ class TurnDock extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        MicButton(phase: phase, preparing: preparing, level: level, onPressed: onMic, label: hint),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            RoundIconButton(icon: CuteIcons.keyboard, tooltip: l.convUseKeyboard, onPressed: onKeyboard),
+            const SizedBox(width: Space.lg),
+            MicButton(phase: phase, preparing: preparing, level: level, onPressed: onMic, label: hint),
+            // As wide as the keyboard, so the mic stays in the middle.
+            const SizedBox(width: Space.lg + 48),
+          ],
+        ),
         const SizedBox(height: Space.sm),
         Semantics(
           liveRegion: true,
@@ -53,7 +63,6 @@ class TurnDock extends StatelessWidget {
                 ?.copyWith(fontWeight: FontWeight.w600, color: context.colors.textSecondary),
           ),
         ),
-        AppLinkButton(label: l.convUseKeyboard, onPressed: onKeyboard),
       ],
     );
   }

@@ -21,6 +21,7 @@ class IconStar extends StatelessWidget {
     this.alpha = 1,
     this.glint = 0,
     this.outline = 2.5,
+    this.rise = 0,
   });
 
   /// Inner corners as a share of the tip radius: rounder than the page star,
@@ -35,12 +36,15 @@ class IconStar extends StatelessWidget {
   final double glint;
   final double outline;
 
+  /// How much of the star, from the bottom up, is gold: 0..1.
+  final double rise;
+
   @override
   Widget build(BuildContext context) {
     return SizedBox.square(
       dimension: radius * 2,
       child: CustomPaint(
-        painter: _BodyPainter(radius, fill, rotation, alpha, outline),
+        painter: _BodyPainter(radius, fill, rotation, alpha, outline, rise, UniPalette.stars.first),
         foregroundPainter: glint > 0 ? _GlintPainter(radius, rotation, alpha * glint) : null,
         child: Center(
           child: Transform.rotate(
@@ -59,18 +63,28 @@ class IconStar extends StatelessWidget {
 }
 
 class _BodyPainter extends CustomPainter {
-  _BodyPainter(this.r, this.fill, this.rotation, this.alpha, this.outline);
+  _BodyPainter(this.r, this.fill, this.rotation, this.alpha, this.outline, this.rise, this.gold);
 
   final double r;
   final Color fill;
   final double rotation;
   final double alpha;
   final double outline;
+  final double rise;
+  final Color gold;
 
   @override
   void paint(Canvas canvas, Size size) {
     final star = moeStarPath(size.center(Offset.zero), r, rotation: rotation, inner: IconStar.inner);
     canvas.drawPath(star, Paint()..color = fill.withValues(alpha: fill.a * alpha));
+    if (rise > 0) {
+      final box = star.getBounds();
+      canvas
+        ..save()
+        ..clipRect(Rect.fromLTRB(box.left, box.bottom - rise * box.height, box.right, box.bottom))
+        ..drawPath(star, Paint()..color = gold.withValues(alpha: alpha))
+        ..restore();
+    }
     canvas.drawPath(
       star,
       Paint()
@@ -83,7 +97,13 @@ class _BodyPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_BodyPainter old) =>
-      old.r != r || old.fill != fill || old.rotation != rotation || old.alpha != alpha || old.outline != outline;
+      old.r != r ||
+      old.fill != fill ||
+      old.rotation != rotation ||
+      old.alpha != alpha ||
+      old.outline != outline ||
+      old.rise != rise ||
+      old.gold != gold;
 }
 
 class _GlintPainter extends CustomPainter {

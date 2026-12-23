@@ -56,22 +56,6 @@ class FakeConversationRepository implements ConversationRepository {
   };
 
   static const _questions = {
-    Scenario.selfIntro: [
-      'How old are you?',
-      'What do you like about your hometown?',
-      'Do you have any brothers or sisters?',
-    ],
-    Scenario.orderingCoffee: [
-      'Would you like it hot or iced?',
-      'What size would you like?',
-      'Anything to eat with that?',
-    ],
-    Scenario.schoolDay: [
-      'Who is your best friend at school?',
-      'What did you have for lunch?',
-      'Do you have a lot of homework?',
-    ],
-    Scenario.hobbies: ['How often do you do that?', 'Who taught you?', 'What else do you enjoy?'],
     Scenario.freeTalk: ['Tell me more!', 'Why do you think so?', 'What happened next?'],
   };
 

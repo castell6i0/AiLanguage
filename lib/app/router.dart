@@ -17,7 +17,6 @@ import '../features/conversation/domain/entities/scenario.dart';
 import '../features/conversation/presentation/conversation_providers.dart';
 import '../features/conversation/presentation/screens/chat_screen.dart';
 import '../features/conversation/presentation/screens/review_screen.dart';
-import '../features/conversation/presentation/screens/scenario_picker_screen.dart';
 import '../features/flashcards/presentation/screens/flashcard_review_screen.dart';
 import '../features/flashcards/presentation/screens/flashcards_screen.dart';
 import '../features/grammar/presentation/screens/grammar_screen.dart';
@@ -132,6 +131,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         (state) => HelloScreen(firstTime: state.uri.queryParameters['first'] == '1'),
         duration: const Duration(milliseconds: 500),
       ),
+      _star(AppRoutes.conversation, (_) => const ChatScreen(scenario: Scenario.freeTalk)),
+      _star(
+        AppRoutes.conversationReview,
+        (_) => switch (ref.read(finishedTalkProvider)) {
+          final talk? => ReviewScreen(talk: talk),
+          null => const SizedBox.shrink(),
+        },
+        // Reloading the page loses the talk.
+        redirect: (_, _) => ref.read(finishedTalkProvider) == null ? AppRoutes.home : null,
+      ),
       StatefulShellRoute(
         pageBuilder: (context, state, shell) => StarPage(
           key: state.pageKey,
@@ -162,25 +171,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                     ),
                   ])
                 else if (tab == HomeTab.conversation)
-                  _tab(tab.location, (_) => const ScenarioPickerScreen(), routes: [
-                    _star(
-                      'chat/:scenario',
-                      (state) => ChatScreen(
-                        scenario: Scenario.fromId(state.pathParameters['scenario']) ?? Scenario.freeTalk,
-                      ),
-                      parent: root,
-                    ),
-                    _star(
-                      'review',
-                      (_) => switch (ref.read(finishedTalkProvider)) {
-                        final talk? => ReviewScreen(talk: talk),
-                        null => const SizedBox.shrink(),
-                      },
-                      parent: root,
-                      // Reloading the page loses the talk.
-                      redirect: (_, _) => ref.read(finishedTalkProvider) == null ? tab.location : null,
-                    ),
-                  ])
+                  // The bar opens the chat on top instead (see HomeShell); this only catches old links.
+                  GoRoute(path: tab.location, redirect: (_, _) => AppRoutes.conversation)
                 else if (tab == HomeTab.vocabulary)
                   _tab(tab.location, (_) => const TopicsScreen(), routes: [
                     _fade(

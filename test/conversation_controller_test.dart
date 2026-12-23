@@ -130,7 +130,7 @@ void main() {
     return c;
   }
 
-  final provider = conversationControllerProvider((Scenario.orderingCoffee, 'first screen'));
+  final provider = conversationControllerProvider((Scenario.freeTalk, 'first screen'));
 
   test('a talk loads the profile, so the AI knows the level even when no other screen has', () async {
     final c = make();
@@ -149,7 +149,7 @@ void main() {
 
     await pumpEventQueue();
     expect(c.read(provider).phase, MicPhase.aiSpeaking);
-    expect(tts.said, [Scenario.orderingCoffee.opening]);
+    expect(tts.said, [Scenario.freeTalk.opening]);
 
     await ctrl.startListening(); // Uni is still talking: ignored.
     expect(stt.listening, isFalse);
@@ -176,7 +176,7 @@ void main() {
     final uni = turns[2] as AiTurn;
     expect(uni.recast, 'So you mean: "I want a hot chocolate"?');
     expect(tts.said.last, startsWith('So you mean'));
-    expect(activities.logged, [(ActivityKind.turn, 'ordering_coffee')]);
+    expect(activities.logged, [(ActivityKind.turn, 'free_talk')]);
 
     tts.finish();
     await pumpEventQueue();
@@ -312,7 +312,7 @@ void main() {
     await pumpEventQueue();
     await c.read(provider.notifier).end();
 
-    final again = conversationControllerProvider((Scenario.orderingCoffee, 'second screen'));
+    final again = conversationControllerProvider((Scenario.freeTalk, 'second screen'));
     c.listen(again, (_, _) {});
     await pumpEventQueue();
     expect(tts.talking, isTrue);

@@ -83,7 +83,7 @@ Khi bật giảm hiệu ứng: bỏ thở và vòng sóng, chỉ đổi màu và
 | Xác thực gọi Worker | App gửi `Authorization: Bearer <Supabase access token>`. Worker kiểm tra bằng `GET {SUPABASE_URL}/auth/v1/user` (kèm header `apikey` = publishable key). Hợp lệ mới gọi Gemini. | Chạy được với mọi kiểu khoá JWT của Supabase, không cần JWT secret. |
 | Chế độ `local` (chưa có Supabase) | Dùng `FakeConversationRepository`: trả lời giả, bắt lỗi giả theo vài luật cứng | Để làm UI và test được mà không cần mạng hay key. |
 | Lưu lịch sử | Đợt này **chỉ giữ trong bộ nhớ**. Lưu vào Supabase ở chức năng làm tiếp số 1 (Feedback). | |
-| Vị trí màn chat | Tab Hội thoại = **màn chọn tình huống**. Bấm một tình huống thì mở màn chat **toàn màn hình** (`parentNavigatorKey: root`, che thanh tab), để mic ở giữa đáy không đụng thanh tab. | |
+| Vị trí màn chat | (2026-12-23: bỏ màn chọn, tab mở thẳng chat Free talk, xem `docs/design/learning-pages.md` 6.1.) Tab Hội thoại = **màn chọn tình huống**. Bấm một tình huống thì mở màn chat **toàn màn hình** (`parentNavigatorKey: root`, che thanh tab), để mic ở giữa đáy không đụng thanh tab. | |
 
 ### Hợp đồng API Worker
 

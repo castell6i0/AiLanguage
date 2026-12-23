@@ -45,14 +45,14 @@ void main() {
       const UserTurn('I is here', corrections: [wrong]),
       for (var i = 0; i < 25; i++) ...[const AiTurn('Hi'), UserTurn('x' * 600)],
     ];
-    final result = await ReviewTalk(spy, history)((scenario: Scenario.hobbies, history: turns));
+    final result = await ReviewTalk(spy, history)((scenario: Scenario.freeTalk, history: turns));
     await pumpEventQueue();
 
     expect(result.isOk, isTrue);
     expect(spy.sent.single, hasLength(40));
     expect(spy.sent.single.last.text, hasLength(500));
     final talk = jsonDecode(stored()!.single) as Map;
-    expect(talk['scenario'], 'hobbies');
+    expect(talk['scenario'], 'free_talk');
     expect(talk['turns'], hasLength(51));
     expect(talk['turns'][0]['corrections'][0]['fix'], 'I am');
     expect(talk['feedback']['vocab'], isNotEmpty);
@@ -61,9 +61,9 @@ void main() {
   test('nothing said is never sent; a failed review keeps nothing', () async {
     final spy = _Spy(fails: true);
     final review = ReviewTalk(spy, history);
-    expect((await review((scenario: Scenario.hobbies, history: [const AiTurn('Hi')]))).isOk, isFalse);
+    expect((await review((scenario: Scenario.freeTalk, history: [const AiTurn('Hi')]))).isOk, isFalse);
     expect(spy.sent, isEmpty);
-    expect((await review((scenario: Scenario.hobbies, history: [const UserTurn('Hi')]))).isOk, isFalse);
+    expect((await review((scenario: Scenario.freeTalk, history: [const UserTurn('Hi')]))).isOk, isFalse);
     await pumpEventQueue();
     expect(stored(), isNull);
   });
@@ -71,7 +71,7 @@ void main() {
   test('local mode keeps the latest 20 talks, newest first', () async {
     const feedback = ConversationFeedback(phrases: [], vocab: []);
     for (var i = 0; i < 22; i++) {
-      await history.save((scenario: Scenario.hobbies, history: [UserTurn('talk $i')]), feedback);
+      await history.save((scenario: Scenario.freeTalk, history: [UserTurn('talk $i')]), feedback);
     }
     expect(stored(), hasLength(20));
     expect(stored()!.first, contains('talk 21'));
