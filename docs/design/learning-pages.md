@@ -27,7 +27,7 @@ Phạm vi: Từ vựng (3 màn), Trò chuyện (3 màn), khuôn cho Ngữ pháp,
 - **Product:** app cho người Việt học tiếng Anh: nhặt từ theo chủ đề, nói chuyện với Uni, rồi ôn lại đúng những từ mình đã nhặt.
 - **Character:** tò mò, gần gũi, kiên nhẫn.
 - **World:** bản đồ sao trên trời đêm của Uni, tiếp nối Home. Trang học là lúc nhìn gần vào bầu trời đó.
-- **Moments:** (1) mỗi chủ đề là một ngôi sao có icon của chủ đề, vàng dâng từ đáy lên theo số từ đã lưu (trước 2026-12-23 là chòm sao 20 ngôi vẽ tay); (2) mỗi trang tính năng có một vật mang màu của ngôi sao tương ứng ở Home: bong bóng xanh trời ở Trò chuyện, thẻ bạc hà ở Flashcard, ô trống vàng chanh ở Ngữ pháp, vạch hồng ở Tiến độ.
+- **Moments:** (1) mỗi chủ đề là một ngôi sao có icon của chủ đề, vàng dâng từ đáy lên theo số từ đã lưu (trước 2026-12-23 là chòm sao 20 ngôi vẽ tay); (2) mỗi trang tính năng có một vật mang màu của ngôi sao tương ứng ở Home: nút mic xanh ở Trò chuyện, thẻ bạc hà ở Flashcard, ô trống vàng chanh ở Ngữ pháp, vạch hồng ở Tiến độ.
 - **Signature:** **sao vàng = thứ bạn đã giành được.** Một từ đã lưu, một câu trả lời đúng, một ngày có học. Sao vàng không dùng để trang trí ở bất kỳ đâu. Riêng ngôi sao chủ đề có nền vàng nhạt ngay từ đầu (người dùng chọn ngày 2026-12-23); phần vàng đậm dâng lên mới là thứ đã giành được. (Ở chat từng có sao vàng chỉ lượt nói, đã bỏ ngày 2026-12-22.)
 
 Template check: bỏ chữ "Uni" đi thì vẫn còn 20 từ = 20 sao, chuỗi ngày là đường nối sao. Không app nào khác dùng lại được nguyên xi.
@@ -44,7 +44,7 @@ Template check: bỏ chữ "Uni" đi thì vẫn còn 20 từ = 20 sao, chuỗi n
 ### 3.2 Nhịp
 
 - Giữa hai nhóm 24, trong nhóm 12, giữa tiêu đề và dòng phụ 4. Đáy trang 40 (tránh vòng tròn thanh tab nhô 22).
-- Các dòng trong danh sách cách nhau bằng khoảng trống, không có vạch ngăn. Vạch 1 px `line` chỉ còn dưới hàng tab mức, dưới đầu trang chat và trên chân trang tổng kết.
+- Các dòng trong danh sách cách nhau bằng khoảng trống, không có vạch ngăn. Vạch 1 px `line` chỉ còn dưới hàng tab mức và trên chân trang tổng kết.
 - Nút chính ghim đáy, cao 56. Mỗi màn chỉ một nút `primary`.
 
 ### 3.3 Khi nào dùng gì
@@ -61,14 +61,14 @@ Không còn thẻ bọc nhóm nội dung ở các trang học.
 
 ### 3.4 Uni ở đâu và làm gì
 
-Mỗi màn chỉ một Uni, và Uni luôn có việc. Riêng chat có một Uni cạnh mỗi lượt nói của Uni.
+Mỗi màn chỉ một Uni, và Uni luôn có việc. Riêng chat có một Uni cạnh mỗi lượt nói của Uni và một Uni đứng yên ở đầu trang.
+
+**Nền Uni mờ** (từ 2026-12-26, `UniBackdrop` trong `lib/core/widgets/uni_backdrop.dart`): sau mọi trang học (Từ vựng, Trò chuyện, tổng kết, Ngữ pháp, Flashcard, Tiến độ) có một Uni đang cười, đường kính 55% chiều cao màn hình (không rộng hơn màn hình), làm mờ và chỉ đậm 32% (sáng) hoặc 20% (tối) để chữ vẫn đọc được. Uni xoay tít quanh trục đứng như con mèo trong meme OIIA: 4 vòng trong 2,6 giây, nhanh dần rồi chậm dần, sau đó dừng 2,4 giây nhìn người học và lặp lại. Lúc nhanh nhất vẫn dưới 3 vòng mỗi giây để không thành nhấp nháy. Tắt "Hiệu ứng ngôi sao" trong Cài đặt thì Uni đứng yên. Uni này không tính vào "một Uni mỗi màn", trình đọc màn hình bỏ qua. Mỗi khung hình vẽ và làm mờ ở cỡ 136 px rồi mới phóng to, nên nhẹ máy. Bật bằng `PageShell(uniBehind: true)`. Vì nền này, `textMuted` đổi `#776D96` → `#665C87` (sáng) và `#9F96C0` → `#B5ACD4` (tối).
 
 | Màn | Vị trí | Việc |
 |---|---|---|
-| Chủ đề | Ló ra bên trái ngôi sao của chủ đề đang học dở, 36 px | Đánh dấu "đang học tới đây" |
-| 20 từ | Ló ra bên trái ngôi sao chủ đề, 48 px | Như trên. Đủ 20 từ thì vui |
 | Một từ | Trái, cạnh câu ví dụ, 88 px | Đọc câu ví dụ. Vui lên trong lúc đọc |
-| Chat | Trái, cạnh bong bóng cuối của mỗi lượt Uni nói, 36 px | Người đang nói, như Messenger. Chỉ Uni ở tin mới nhất cử động, nét mặt theo pha |
+| Chat | Trái, cạnh bong bóng đầu của mỗi lượt Uni nói, 36 px | Người đang nói. Chỉ Uni ở tin mới nhất cử động, nét mặt theo pha |
 | Tổng kết | Trái trên, cạnh câu nhận xét, 72 px | Báo kết quả |
 | Ngữ pháp | Trái, trên nút "Câu tiếp", 72 px, chỉ hiện sau khi trả lời | Giải thích bằng tiếng Việt |
 | Kho thẻ | Ngồi trên chồng "Đã nhớ", 88 px | Chồng càng dày, Uni càng cao |
@@ -161,22 +161,22 @@ Từ 2026-12-23 không còn màn chọn tình huống, chỉ còn Free talk. B�
 
 ### 6.2 Chat
 
-**Đầu trang** cao 64: quay lại, "Free talk", "Kết thúc". Lượt nói đã thấy ở dưới mic nên không nhắc lại ở đây. Ngoại lệ: bản không có AI thì dưới tên có dòng `convStatusNoAi`. Không còn mặt Uni ở đây.
+**Đầu trang** (từ 2026-12-26, theo mẫu người dùng gửi) cao 64: nút X, Uni 36 đứng yên có chấm trạng thái, "Uni" và "Online" bên dưới, nút (i) mở bảng 3 dòng cách dùng. Bản không có AI thì chấm xám và hiện `convStatusNoAi` thay cho "Online". "Online" chỉ nghĩa là app có nối AI, mất mạng thì `_Notice` báo.
 
-**Tin nhắn:** Uni 36 đứng bên trái, ngang chân bong bóng cuối của mỗi lượt Uni nói; các bong bóng trên trong cùng lượt thụt vào cho thẳng hàng. Bong bóng Uni: `surfaceSoft`. Bong bóng người học: xanh trời `#B6D7FF`, chữ `#2B2147` ở cả hai giao diện. Góc dưới phía người nói bo 6. Bỏ dòng giờ.
+**Tin nhắn:** người nói đứng ngang đầu bong bóng đầu tiên của lượt, 36 px: Uni bên trái, người học bên phải (ảnh hồ sơ, chưa có ảnh thì chữ cái đầu của tên trên nền `primary`, để chỉ Uni trông giống Uni). Bong bóng bo 22, góc trên phía người nói bo 4. Uni: nền `surface`, viền 1,5 px chuyển `#A855E8` → `#5E6BF0`. Người học: nền `primarySoft`. Chữ `textPrimary` 16/24, đệm 16/12. Bỏ dòng giờ.
 
-**Từ sai:** nền `#FFE6EF`, chữ `#B0305C`, gạch sóng (cặp `dangerSoft`/`onDangerSoft` của bản sáng, dùng ở cả hai giao diện vì bong bóng luôn sáng). Bấm vào thì **phần giải thích mở ngay trong bong bóng**, dưới một vạch mờ: cách sửa in đậm, rồi ghi chú tiếng Việt 14/20. Bấm lại hoặc bấm lỗi khác thì đóng. Bấm vào chỗ trống của bong bóng mở lỗi đầu tiên, nên vùng bấm thật luôn ≥ 48. Lý do bỏ tooltip: tự tắt sau 6 giây, che tin bên dưới, khó dùng với trình đọc màn hình.
+**Từ sai:** cặp `dangerSoft`/`onDangerSoft` theo giao diện, gạch sóng. Bấm vào thì **phần giải thích mở ngay trong bong bóng**, dưới một vạch mờ: cách sửa in đậm, rồi ghi chú tiếng Việt 14/20. Bấm lại hoặc bấm lỗi khác thì đóng. Bấm vào chỗ trống của bong bóng mở lỗi đầu tiên, nên vùng bấm thật luôn ≥ 48. Lý do bỏ tooltip: tự tắt sau 6 giây, che tin bên dưới, khó dùng với trình đọc màn hình.
 
-**`TurnDock`**: xếp dọc, giữa màn: mic 72, chữ trạng thái, "Gõ chữ". Chữ trạng thái là 14 `textSecondary` và là vùng đọc trực tiếp; "Gõ chữ" không kèm icon.
+**`TurnDock`**: hàng bàn phím 48, mic 72, X 48, cách nhau 32, chữ trạng thái ở dưới. Chữ trạng thái là 14 `textSecondary` và là vùng đọc trực tiếp. Cả hai nút X (đầu trang và cạnh mic) đều là "Kết thúc": đã nói ít nhất một câu thì mở tổng kết, chưa nói gì thì thoát. Nút Back của Android thoát luôn, không tổng kết.
 
 | Pha | Uni ở tin mới nhất | Mic | Chữ (vi / en) |
 |---|---|---|---|
 | `aiSpeaking` | joy 0,6 | mờ, khoá | Chờ Uni nói xong / Wait for Uni |
-| `waitingUser` | happy | `primary` | Bấm để nói / Tap to speak |
+| `waitingUser` | happy | chuyển sắc `#1D8FE8` → `#4F63F0`, icon trắng | Bấm để nói / Tap to speak |
 | `waitingUser`, chưa `micReady` | happy | mờ | Đang chuẩn bị mic… / Getting the mic ready… |
 | `listening` | happy | `danger`, icon dừng, vòng đỏ nở theo `level` (tới 12 px) | Bấm để dừng / Tap to stop |
 | `transcribing`, `thinking` | sleepy (nhắm mắt), cạnh ba chấm | mờ, khoá | Đang nghĩ… / Thinking… |
-| `error` | sorrow 0,6 | `primary`, icon thử lại | Thử lại / Try again |
+| `error` | sorrow 0,6 | như `waitingUser`, icon thử lại | Thử lại / Try again |
 
 - Lỗi AI: dải `_Notice` như cũ nằm ngay trên mic.
 - Mic mờ khi đang chuẩn bị chỉ là hình; bấm vẫn như logic hiện tại.
@@ -260,7 +260,8 @@ Chỉ đổi token, không đổi bố cục. Màu mang chữ (xanh trời, bạ
 |---|---|---|
 | `#2B2147` trên xanh trời / bạc hà / vàng chanh | 10,0 / 10,9 / 12,4 | 4,5 |
 | `#B0305C` trên `#FFE6EF` | 5,2 | 4,5 |
-| `textMuted` trên nền: tối / sáng | 6,3 / 4,6 | 4,5 |
+| `textMuted` trên nền: tối / sáng | 8,5 / 5,8 | 4,5 |
+| `textMuted` trên nền Uni mờ, chỗ xấu nhất (mắt, miệng): tối / sáng | 4,7 / 3,4 (95% diện tích ≥ 4,5) | 4,5 |
 | Sao vàng trên nền tối / viền sao trên nền sáng | 14 / 9,1 | 3 |
 | Sao mờ trên nền: tối / sáng | 3,1 / 3,1 | 3 |
 
@@ -287,7 +288,6 @@ Trạng thái đã lưu khác nhau cả hình (sao và chấm) lẫn cỡ, khôn
 | Khi | Hiệu ứng | Thời lượng |
 |---|---|---|
 | Lưu một từ | Sao từ rỗng sang đầy, co giãn 0,6 → 1, hai đường kề sáng dần | 280 ms `easeOutCubic` |
-| Đổi lượt trong chat | Sao lượt trượt giữa Uni, giữa đường và mic | 280 ms |
 | Đang nói / đang nghe | Sóng chạy, chỉ khi có tiếng thật | theo pha |
 | Uni đọc câu ví dụ | `joy` 0 → 0,6 tới khi `speak()` xong | 160 ms |
 | Mở giải thích lỗi | `AnimatedSize` | 160 ms |

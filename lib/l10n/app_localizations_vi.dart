@@ -437,6 +437,22 @@ class AppLocalizationsVi extends AppLocalizations {
   String get convEnd => 'Kết thúc';
 
   @override
+  String get convOnline => 'Online';
+
+  @override
+  String get convInfo => 'Cách dùng khung chat';
+
+  @override
+  String get convInfoSpeak =>
+      'Bấm mic rồi nói, bấm lần nữa để dừng. Không tiện nói thì bấm bàn phím để gõ.';
+
+  @override
+  String get convInfoFix => 'Từ tô đỏ là chỗ cần sửa. Bấm vào để xem vì sao.';
+
+  @override
+  String get convInfoEnd => 'Bấm X để kết thúc và xem tổng kết.';
+
+  @override
   String get convStatusNoAi => 'Chế độ luyện: chưa nối AI';
 
   @override

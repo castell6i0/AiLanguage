@@ -35,6 +35,7 @@ class WordScreen extends ConsumerWidget {
 
     final card = topic.words[at];
     return PageShell(
+      uniBehind: true,
       leading: back,
       title: topic.title,
       fill: true,

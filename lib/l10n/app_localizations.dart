@@ -896,6 +896,36 @@ abstract class AppLocalizations {
   /// **'End'**
   String get convEnd;
 
+  /// No description provided for @convOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get convOnline;
+
+  /// No description provided for @convInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'How this chat works'**
+  String get convInfo;
+
+  /// No description provided for @convInfoSpeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the mic and speak, then tap again to stop. You can also type with the keyboard.'**
+  String get convInfoSpeak;
+
+  /// No description provided for @convInfoFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Words marked in red need fixing. Tap one to see why.'**
+  String get convInfoFix;
+
+  /// No description provided for @convInfoEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap X to finish and see your review.'**
+  String get convInfoEnd;
+
   /// No description provided for @convStatusNoAi.
   ///
   /// In en, this message translates to:

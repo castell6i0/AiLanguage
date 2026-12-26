@@ -6,6 +6,7 @@ import '../theme/app_tokens.dart';
 import 'app_buttons.dart';
 import 'cute_icons.dart';
 import 'sparkle.dart';
+import 'uni_backdrop.dart';
 
 class PageShell extends StatefulWidget {
   const PageShell({
@@ -14,6 +15,7 @@ class PageShell extends StatefulWidget {
     this.leading,
     this.actions = const [],
     this.dreamy = false,
+    this.uniBehind = false,
     this.scrollable = true,
     this.title,
     this.header,
@@ -29,6 +31,9 @@ class PageShell extends StatefulWidget {
   /// Paints the starry sky behind the page; its stars circle the page's
   /// [SkyCenter] (usually Uni).
   final bool dreamy;
+
+  /// Paints a blurred Uni behind the page.
+  final bool uniBehind;
   final bool scrollable;
 
   /// Small, on the bar's line, after the back button.
@@ -61,6 +66,7 @@ class _PageShellState extends State<PageShell> {
     final page = Scaffold(
       body: Stack(
         children: [
+          if (widget.uniBehind) const Positioned.fill(child: UniBackdrop()),
           if (dreamy) Positioned.fill(child: DreamySky(anchor: _skyCenter)),
           SafeArea(
             child: Center(

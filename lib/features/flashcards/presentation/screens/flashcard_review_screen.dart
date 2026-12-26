@@ -154,6 +154,7 @@ class _FlashcardReviewScreenState extends ConsumerState<FlashcardReviewScreen> w
       autofocus: true,
       onKeyEvent: _onKey,
       child: PageShell(
+        uniBehind: true,
         leading: back,
         header: ExcludeSemantics(
           child: ClipRRect(
@@ -258,6 +259,7 @@ class _FlashcardReviewScreenState extends ConsumerState<FlashcardReviewScreen> w
     final total = _cards.length;
     final known = total - _forgotten.length;
     return PageShell(
+      uniBehind: true,
       leading: back,
       title: l.featureFlashcards,
       footer: Padding(

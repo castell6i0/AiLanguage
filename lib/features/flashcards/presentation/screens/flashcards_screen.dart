@@ -29,6 +29,7 @@ class FlashcardsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     Widget page(Widget child, {List<Widget> buttons = const []}) => PageShell(
+      uniBehind: true,
       leading: const AppBackButton(fallback: AppRoutes.home, plain: true),
       title: l.featureFlashcards,
       fill: true,

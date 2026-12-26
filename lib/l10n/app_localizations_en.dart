@@ -459,6 +459,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get convEnd => 'End';
 
   @override
+  String get convOnline => 'Online';
+
+  @override
+  String get convInfo => 'How this chat works';
+
+  @override
+  String get convInfoSpeak =>
+      'Tap the mic and speak, then tap again to stop. You can also type with the keyboard.';
+
+  @override
+  String get convInfoFix =>
+      'Words marked in red need fixing. Tap one to see why.';
+
+  @override
+  String get convInfoEnd => 'Tap X to finish and see your review.';
+
+  @override
   String get convStatusNoAi => 'Practice mode: no AI';
 
   @override

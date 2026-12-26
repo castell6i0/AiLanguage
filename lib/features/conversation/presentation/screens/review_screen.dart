@@ -51,6 +51,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
     final wrong = checked.where((t) => t.corrections.isNotEmpty).toList();
     final right = checked.length - wrong.length;
     return PageShell(
+      uniBehind: true,
       leading: AppBackButton(fallback: AppRoutes.home, plain: true),
       title: widget.talk.scenario.title,
       footer: DecoratedBox(

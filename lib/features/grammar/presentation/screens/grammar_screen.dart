@@ -118,6 +118,7 @@ class _GrammarScreenState extends ConsumerState<GrammarScreen> {
   );
 
   Widget _page({required AppButton button, required List<Widget> children, Key? key}) => PageShell(
+    uniBehind: true,
     key: key,
     fill: true,
     footer: Padding(padding: const EdgeInsets.fromLTRB(Space.xl, Space.md, Space.xl, 40), child: button),

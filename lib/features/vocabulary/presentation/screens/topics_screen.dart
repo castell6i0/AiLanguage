@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/widgets/uni_backdrop.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../profile/domain/entities/user_profile.dart';
 import '../../../profile/presentation/profile_providers.dart';
@@ -28,44 +29,49 @@ class TopicsScreen extends ConsumerWidget {
     final topics = ref.watch(vocabularyProvider).value ?? const [];
     final saved = ref.watch(savedWordKeysProvider).value ?? const {};
     return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: DefaultTabController(
-              // A new level in the profile starts the tab over at that level.
-              key: ValueKey(level),
-              length: LearnerLevel.values.length,
-              initialIndex: level.index,
-              child: Column(
-                children: [
-                  const SizedBox(height: Space.md),
-                  TabBar(
-                    isScrollable: true,
-                    tabAlignment: TabAlignment.start,
-                    padding: const EdgeInsets.symmetric(horizontal: Space.md),
-                    labelPadding: const EdgeInsets.symmetric(horizontal: Space.md),
-                    labelStyle: text.labelMedium,
-                    labelColor: c.textPrimary,
-                    unselectedLabelColor: c.textSecondary,
-                    indicatorColor: c.primary,
-                    dividerColor: c.line,
-                    splashBorderRadius: BorderRadius.circular(Radii.control),
-                    tabs: [for (final l in LearnerLevel.values) Tab(height: 48, text: l.label(context.l10n))],
+      body: Stack(
+        children: [
+          const Positioned.fill(child: UniBackdrop()),
+          SafeArea(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 720),
+                child: DefaultTabController(
+                  // A new level in the profile starts the tab over at that level.
+                  key: ValueKey(level),
+                  length: LearnerLevel.values.length,
+                  initialIndex: level.index,
+                  child: Column(
+                    children: [
+                      const SizedBox(height: Space.md),
+                      TabBar(
+                        isScrollable: true,
+                        tabAlignment: TabAlignment.start,
+                        padding: const EdgeInsets.symmetric(horizontal: Space.md),
+                        labelPadding: const EdgeInsets.symmetric(horizontal: Space.md),
+                        labelStyle: text.labelMedium,
+                        labelColor: c.textPrimary,
+                        unselectedLabelColor: c.textSecondary,
+                        indicatorColor: c.primary,
+                        dividerColor: c.line,
+                        splashBorderRadius: BorderRadius.circular(Radii.control),
+                        tabs: [for (final l in LearnerLevel.values) Tab(height: 48, text: l.label(context.l10n))],
+                      ),
+                      Expanded(
+                        child: TabBarView(
+                          children: [
+                            for (final l in LearnerLevel.values)
+                              _Topics(topics: topics.where((t) => t.level == l).toList(), saved: saved),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                  Expanded(
-                    child: TabBarView(
-                      children: [
-                        for (final l in LearnerLevel.values)
-                          _Topics(topics: topics.where((t) => t.level == l).toList(), saved: saved),
-                      ],
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }

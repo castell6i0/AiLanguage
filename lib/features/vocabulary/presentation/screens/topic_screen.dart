@@ -29,6 +29,7 @@ class TopicScreen extends ConsumerWidget {
         if (saved?.contains(w.key) ?? false) i,
     };
     return PageShell(
+      uniBehind: true,
       leading: AppBackButton(fallback: AppRoutes.learn('vocabulary'), plain: true),
       title: topic?.title ?? '',
       actions: [

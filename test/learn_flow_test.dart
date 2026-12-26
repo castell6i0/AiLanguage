@@ -212,7 +212,7 @@ void main() {
     final app = await _App.open(tester, chat);
     await app.say('I likes music');
     await app.say('I play chess');
-    await app.tap(find.text('Kết thúc'));
+    await app.tap(find.byTooltip('Kết thúc'));
 
     expect(app.location, AppRoutes.conversationReview);
     expect(find.text('Đúng 1 trong 2 câu'), findsOneWidget);
@@ -243,7 +243,8 @@ void main() {
     await app.say('I likes music');
     await app.say('I play chess');
     final unis = find.descendant(of: find.byType(ChatBubble), matching: find.byType(Uni));
-    expect(find.byType(Uni), findsNWidgets(3), reason: 'one a turn: the opening and two answers, none by the field');
+    expect(find.byType(Uni), findsNWidgets(4), reason: 'the header, then one a turn: the opening and two answers');
+    expect(find.descendant(of: find.byType(ChatBubble), matching: find.text('A')), findsNWidgets(2), reason: 'An');
     expect(unis, findsNWidgets(3));
     for (final (text, uni) in [(Scenario.freeTalk.opening, 2), ('I like music', 1)]) {
       final bubble = tester.getRect(find.textContaining(text, findRichText: true).first);
@@ -257,11 +258,18 @@ void main() {
     await app.tap(find.text('Trò chuyện'));
     expect(app.location, chat);
     expect(find.text(Scenario.freeTalk.opening), findsOneWidget);
-    await app.tap(find.byTooltip('Quay lại').hitTestable());
+    await app.tap(find.byTooltip('Cách dùng khung chat'));
+    expect(find.textContaining('Từ tô đỏ'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await app.settle();
+    expect(find.textContaining('Từ tô đỏ'), findsNothing);
+    expect(app.location, chat);
+    await tester.binding.handlePopRoute();
+    await app.settle();
     expect(app.location, AppRoutes.learn('vocabulary'));
 
     await app.tap(find.text('Trò chuyện'));
-    await app.tap(find.text('Kết thúc'));
+    await app.tap(find.byTooltip('Kết thúc'));
     expect(app.location, AppRoutes.learn('vocabulary'), reason: 'ending before saying anything just leaves');
 
     app.router.go(AppRoutes.learn('conversation'));
@@ -285,7 +293,7 @@ void main() {
     final app = await _App.open(tester, chat);
     await app.say('He go home');
     app.ai.offline = true;
-    await app.tap(find.text('Kết thúc'));
+    await app.tap(find.byTooltip('Kết thúc'));
 
     expect(find.text('Có 1 chỗ cần sửa'), findsOneWidget);
     expect(find.bySemanticsLabel('He go → He goes'), findsOneWidget);
@@ -349,7 +357,7 @@ void main() {
     await tester.tap(find.text('Trò chuyện'));
     await app.settle();
     await app.say('I likes music');
-    await tester.tap(find.byTooltip('Quay lại').hitTestable());
+    await tester.binding.handlePopRoute();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     unawaited(app.router.push(chat));

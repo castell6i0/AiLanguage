@@ -30,7 +30,7 @@ List<(int start, int end, int index)> findPhrases(String text, List<String> phra
 bool _edge(String s, int i) => i < 0 || i >= s.length || !RegExp(r"[\w']").hasMatch(s[i]);
 
 /// The learner's sentence with each mistake marked. With [explains], for the
-/// chat's sky-blue bubble, tapping a mistake opens its fix and a short
+/// chat's bubble, tapping a mistake opens its fix and a short
 /// Vietnamese note under the sentence, and tapping it again closes them.
 class CorrectedText extends StatefulWidget {
   const CorrectedText({super.key, required this.text, required this.corrections, this.style, this.explains = false});
@@ -52,8 +52,7 @@ class _CorrectedTextState extends State<CorrectedText> {
   @override
   Widget build(BuildContext context) {
     final CorrectedText(:text, :corrections, :style, :explains) = widget;
-    // The bubble is the same light blue in both themes.
-    final c = explains ? AppColors.light : context.colors;
+    final c = context.colors;
     final marks = findPhrases(text, [for (final x in corrections) x.wrong]);
     final spans = <InlineSpan>[];
     var at = 0;
@@ -110,7 +109,7 @@ class _Why extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ink = AppColors.light.textPrimary;
+    final ink = context.colors.textPrimary;
     final text = Theme.of(context).textTheme;
     return Semantics(
       liveRegion: true,

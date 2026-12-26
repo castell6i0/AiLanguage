@@ -1,4 +1,4 @@
-// The bottom of the chat: the mic in the middle, the keyboard to its left, and whose turn it is.
+// The bottom of the chat: the mic between the keyboard and the way out, and whose turn it is.
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -17,6 +17,7 @@ class TurnDock extends StatelessWidget {
     required this.level,
     required this.onMic,
     required this.onKeyboard,
+    required this.onEnd,
   });
 
   final MicPhase phase;
@@ -28,6 +29,7 @@ class TurnDock extends StatelessWidget {
   final Stream<double> level;
   final VoidCallback onMic;
   final VoidCallback onKeyboard;
+  final VoidCallback onEnd;
 
   @override
   Widget build(BuildContext context) {
@@ -47,10 +49,10 @@ class TurnDock extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             RoundIconButton(icon: CuteIcons.keyboard, tooltip: l.convUseKeyboard, onPressed: onKeyboard),
-            const SizedBox(width: Space.lg),
+            const SizedBox(width: Space.xxl),
             MicButton(phase: phase, preparing: preparing, level: level, onPressed: onMic, label: hint),
-            // As wide as the keyboard, so the mic stays in the middle.
-            const SizedBox(width: Space.lg + 48),
+            const SizedBox(width: Space.xxl),
+            RoundIconButton(icon: CuteIcons.x, tooltip: l.convEnd, onPressed: onEnd),
           ],
         ),
         const SizedBox(height: Space.sm),

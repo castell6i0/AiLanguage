@@ -46,6 +46,7 @@ abstract final class CuteIcons {
   static const heartbeat = CuteIconData(IconData(0xe2ad, fontFamily: _duo), IconData(0xe2ac, fontFamily: _duo));
   static const house = CuteIconData(IconData(0xe2c3, fontFamily: _duo), IconData(0xe2c2, fontFamily: _duo));
   static const image = CuteIconData(IconData(0xe2cb, fontFamily: _duo), IconData(0xe2ca, fontFamily: _duo));
+  static const info = CuteIconData(IconData(0xe2cf, fontFamily: _duo), IconData(0xe2ce, fontFamily: _duo));
   static const keyboard = CuteIconData(IconData(0xe2d9, fontFamily: _duo), IconData(0xe2d8, fontFamily: _duo));
   static const laptop = CuteIconData(IconData(0xe587, fontFamily: _duo), IconData(0xe586, fontFamily: _duo));
   static const leaf = CuteIconData(IconData(0xe2db, fontFamily: _duo), IconData(0xe2da, fontFamily: _duo));

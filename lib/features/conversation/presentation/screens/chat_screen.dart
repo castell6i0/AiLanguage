@@ -9,7 +9,9 @@ import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/cute_icons.dart';
 import '../../../../core/widgets/uni.dart';
+import '../../../../core/widgets/uni_backdrop.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../profile/presentation/profile_providers.dart';
 import '../../domain/entities/chat_turn.dart';
 import '../../domain/entities/scenario.dart';
 import '../conversation_controller.dart';
@@ -52,88 +54,156 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final s = ref.watch(_talk);
     final ctrl = ref.read(_talk.notifier);
     final typing = _typing || s.speechOff;
 
     return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: kContentMaxWidth),
-            child: Column(
-              children: [
-                _Header(title: widget.scenario.title, onBack: _leave, onEnd: _finish),
-                Divider(height: 1, thickness: 1, color: c.line),
-                Expanded(child: _Messages(state: s)),
-                if (s.phase == MicPhase.error && s.failure != null)
-                  _Notice(message: context.l10n.failure(s.failure!), onRetry: ctrl.retry)
-                else if (s.failure is SpeechFailure)
-                  _Notice(message: context.l10n.failure(s.failure!)),
-                Padding(
-                  padding: typing
-                      ? const EdgeInsets.all(Space.sm)
-                      : const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.sm),
-                  child: typing
-                      ? TextInputFallback(
-                          phase: s.phase,
-                          onSend: ctrl.send,
-                          onUseMic: s.speechOff ? null : () => setState(() => _typing = false),
-                        )
-                      : TurnDock(
-                          phase: s.phase,
-                          preparing: !s.micReady,
-                          level: ref.watch(speechToTextProvider).level,
-                          onMic: () => switch (s.phase) {
-                            MicPhase.waitingUser => ctrl.startListening(),
-                            MicPhase.listening => ctrl.stopListening(),
-                            MicPhase.error => ctrl.retry(),
-                            _ => null,
-                          },
-                          onKeyboard: () => setState(() => _typing = true),
-                        ),
+      body: Stack(
+        children: [
+          const Positioned.fill(child: UniBackdrop()),
+          SafeArea(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: kContentMaxWidth),
+                child: Column(
+                  children: [
+                    _Header(onEnd: _finish),
+                    Expanded(child: _Messages(state: s)),
+                    if (s.phase == MicPhase.error && s.failure != null)
+                      _Notice(message: context.l10n.failure(s.failure!), onRetry: ctrl.retry)
+                    else if (s.failure is SpeechFailure)
+                      _Notice(message: context.l10n.failure(s.failure!)),
+                    Padding(
+                      padding: typing
+                          ? const EdgeInsets.all(Space.sm)
+                          : const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.sm),
+                      child: typing
+                          ? TextInputFallback(
+                              phase: s.phase,
+                              onSend: ctrl.send,
+                              onUseMic: s.speechOff ? null : () => setState(() => _typing = false),
+                            )
+                          : TurnDock(
+                              phase: s.phase,
+                              preparing: !s.micReady,
+                              level: ref.watch(speechToTextProvider).level,
+                              onMic: () => switch (s.phase) {
+                                MicPhase.waitingUser => ctrl.startListening(),
+                                MicPhase.listening => ctrl.stopListening(),
+                                MicPhase.error => ctrl.retry(),
+                                _ => null,
+                              },
+                              onKeyboard: () => setState(() => _typing = true),
+                              onEnd: _finish,
+                            ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.title, required this.onBack, required this.onEnd});
+  const _Header({required this.onEnd});
 
-  final String title;
-  final VoidCallback onBack;
   final VoidCallback onEnd;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final l = context.l10n;
+    final text = Theme.of(context).textTheme;
+    final online = aiWorkerUrl.isNotEmpty;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Space.md, Space.sm, Space.md, Space.sm),
+      child: Row(
+        children: [
+          RoundIconButton(icon: CuteIcons.x, tooltip: l.convEnd, onPressed: onEnd),
+          const SizedBox(width: Space.md),
+          Stack(
+            children: [
+              const _Speaker(phase: null),
+              Positioned(
+                right: 0,
+                bottom: 0,
+                child: Container(
+                  width: 12,
+                  height: 12,
+                  decoration: BoxDecoration(
+                    color: online ? c.success : c.textMuted,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: c.background, width: 2),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(width: Space.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Semantics(header: true, child: Text('Uni', style: text.titleMedium)),
+                Text(
+                  online ? l.convOnline : l.convStatusNoAi,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.bodySmall,
+                ),
+              ],
+            ),
+          ),
+          RoundIconButton(
+            plain: true,
+            icon: CuteIcons.info,
+            tooltip: l.convInfo,
+            onPressed: () => showModalBottomSheet<void>(context: context, builder: (_) => const _HowTo()),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HowTo extends StatelessWidget {
+  const _HowTo();
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final text = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(Space.md, Space.sm, Space.md, Space.sm),
-      child: Row(
-        children: [
-          RoundIconButton(plain: true, icon: CuteIcons.arrowLeft, tooltip: l.back, onPressed: onBack),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: text.titleMedium),
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(Space.xl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Semantics(header: true, child: Text(l.convInfo, style: text.titleMedium)),
+            for (final (icon, line) in [
+              (CuteIcons.microphone, l.convInfoSpeak),
+              (CuteIcons.warningCircle, l.convInfoFix),
+              (CuteIcons.x, l.convInfoEnd),
+            ])
+              Padding(
+                padding: const EdgeInsets.only(top: Space.lg),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    CuteIcon(icon, color: context.colors.primary),
+                    const SizedBox(width: Space.md),
+                    Expanded(child: Text(line, style: text.bodyMedium)),
+                  ],
                 ),
-                if (aiWorkerUrl.isEmpty)
-                  Text(l.convStatusNoAi, maxLines: 2, overflow: TextOverflow.ellipsis, style: text.bodySmall),
-              ],
-            ),
-          ),
-          AppLinkButton(label: l.convEnd, onPressed: onEnd),
-        ],
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -147,13 +217,11 @@ class _Messages extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final turns = state.turns;
-    final style = Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 16, height: 1.35);
+    final style = Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 16, height: 1.5);
     final thinking = state.phase == MicPhase.thinking;
     final latest = thinking ? -1 : turns.lastIndexWhere((t) => t is AiTurn);
     final items = <Widget>[];
     for (final (i, turn) in turns.indexed) {
-      final sameBefore = i > 0 && turns[i - 1].runtimeType == turn.runtimeType;
-      final sameAfter = i + 1 < turns.length && turns[i + 1].runtimeType == turn.runtimeType;
       switch (turn) {
         case UserTurn():
           items.add(
@@ -161,24 +229,17 @@ class _Messages extends StatelessWidget {
               // New messages come in at index 0; the key keeps an opened explanation, and Uni, on its own message.
               key: ValueKey(i),
               mine: true,
-              first: !sameBefore,
-              last: !sameAfter,
-              child: CorrectedText(
-                text: turn.text,
-                corrections: turn.corrections,
-                style: style?.copyWith(color: ChatBubble.myInk),
-                explains: true,
-              ),
+              avatar: const _Learner(),
+              child: CorrectedText(text: turn.text, corrections: turn.corrections, style: style, explains: true),
             ),
           );
         case AiTurn(:final recast):
+          final uni = _Speaker(phase: i == latest ? state.phase : null);
           if (recast != null) {
             items.add(
               ChatBubble(
                 mine: false,
-                first: !sameBefore,
-                last: false,
-                avatar: const SizedBox(width: _Speaker.size),
+                avatar: uni,
                 child: RecastText(recast: recast, fixedWords: turn.fixedWords, style: style),
               ),
             );
@@ -187,9 +248,7 @@ class _Messages extends StatelessWidget {
             ChatBubble(
               key: ValueKey(i),
               mine: false,
-              first: !sameBefore && recast == null,
-              last: !sameAfter,
-              avatar: _Speaker(phase: i == latest ? state.phase : null),
+              avatar: recast == null ? uni : null,
               child: Text(turn.text, style: style),
             ),
           );
@@ -218,8 +277,6 @@ class _Messages extends StatelessWidget {
 class _Speaker extends StatelessWidget {
   const _Speaker({required this.phase});
 
-  static const size = 36.0;
-
   /// Null on older messages.
   final MicPhase? phase;
 
@@ -228,13 +285,37 @@ class _Speaker extends StatelessWidget {
     child: TickerMode(
       enabled: phase != null,
       child: Uni(
-        size: size,
+        size: ChatBubble.avatarSize,
         orbit: false,
         mood: phase?.busy ?? false ? UniMood.sleepy : UniMood.happy,
         face: UniFace(joy: phase == MicPhase.aiSpeaking ? 0.6 : 0, sorrow: phase == MicPhase.error ? 0.6 : 0),
       ),
     ),
   );
+}
+
+/// The learner beside their messages: their photo, or the first letter of their name so that only Uni looks like Uni.
+class _Learner extends ConsumerWidget {
+  const _Learner();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
+    final profile = ref.watch(currentProfileProvider).value;
+    final path = profile?.photoPath;
+    final photo = path == null ? null : ref.watch(profilePhotoProvider(path)).value;
+    return ExcludeSemantics(
+      child: CircleAvatar(
+        backgroundColor: c.primary,
+        foregroundImage: photo == null ? null : MemoryImage(photo),
+        child: Text(
+          (profile?.displayName ?? '').characters.take(1).toString().toUpperCase(),
+          textScaler: TextScaler.noScaling,
+          style: Theme.of(context).textTheme.labelMedium?.copyWith(fontSize: 16, color: c.onPrimary),
+        ),
+      ),
+    );
+  }
 }
 
 class _Notice extends StatelessWidget {

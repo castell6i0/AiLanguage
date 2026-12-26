@@ -5,64 +5,69 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/motion/motion_scope.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
-import '../../../../core/widgets/uni.dart' show UniPalette, UniTone;
 
-/// A message bubble, Messenger style: Uni's on the left, the learner's on the
-/// right in the talk's sky blue. Bubbles in a group share tighter corners on
-/// their joined side.
+/// A message with its speaker at the top, on the side the bubble's sharp corner points to: Uni on the left in an
+/// outlined bubble, the learner on the right in a filled one.
 class ChatBubble extends StatelessWidget {
-  const ChatBubble({
-    super.key,
-    required this.mine,
-    required this.child,
-    this.first = true,
-    this.last = true,
-    this.avatar,
-  });
+  const ChatBubble({super.key, required this.mine, required this.child, this.avatar});
+
+  static const avatarSize = 36.0;
+
+  /// Uni's outline, from purple to blue in both themes.
+  static const edge = LinearGradient(colors: [Color(0xFFA855E8), Color(0xFF5E6BF0)]);
 
   final bool mine;
-  final bool first;
-  final bool last;
   final Widget child;
 
-  /// Who is speaking, at the left of the bubble's foot.
+  /// Who is speaking. Null on a further bubble of the same turn, which keeps its place empty.
   final Widget? avatar;
-
-  /// Dark on the sky blue, which is the same in both themes.
-  static final myInk = AppColors.light.textPrimary;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    const big = Radius.circular(20), small = Radius.circular(6);
-    final near = (top: first ? big : small, bottom: last ? big : small);
-    final radius = mine
-        ? BorderRadius.only(topLeft: big, bottomLeft: big, topRight: near.top, bottomRight: near.bottom)
-        : BorderRadius.only(topRight: big, bottomRight: big, topLeft: near.top, bottomLeft: near.bottom);
-    final bubble = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-      decoration: BoxDecoration(color: mine ? UniPalette.of(UniTone.sky).ocean : c.surfaceSoft, borderRadius: radius),
+    const round = Radius.circular(22), tip = Radius.circular(4);
+    final shape = BorderRadius.only(
+      topLeft: mine ? round : tip,
+      topRight: mine ? tip : round,
+      bottomLeft: round,
+      bottomRight: round,
+    );
+    const line = 1.5;
+    final body = Container(
+      padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.md),
+      decoration: BoxDecoration(
+        color: mine ? c.primarySoft : c.surface,
+        borderRadius: mine ? shape : shape - BorderRadius.circular(line),
+      ),
       child: DefaultTextStyle.merge(
-        style: TextStyle(color: mine ? myInk : c.textPrimary, fontSize: 16, height: 1.35),
+        style: TextStyle(color: c.textPrimary, fontSize: 16, height: 1.5),
         child: child,
       ),
     );
-    return Padding(
-      padding: EdgeInsets.only(top: first ? Space.md : 2),
-      child: Row(
-        mainAxisAlignment: mine ? MainAxisAlignment.end : MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          if (avatar case final who?) ...[who, const SizedBox(width: Space.sm)],
-          Flexible(
-            child: FractionallySizedBox(
-              widthFactor: 0.82,
-              alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
-              child: Align(alignment: mine ? Alignment.centerRight : Alignment.centerLeft, child: bubble),
-            ),
+    final side = mine ? Alignment.topRight : Alignment.topLeft;
+    final row = [
+      SizedBox.square(dimension: avatarSize, child: avatar),
+      const SizedBox(width: Space.sm),
+      Expanded(
+        child: FractionallySizedBox(
+          widthFactor: 0.9,
+          alignment: side,
+          child: Align(
+            alignment: side,
+            child: mine
+                ? body
+                : Container(
+                    padding: const EdgeInsets.all(line),
+                    decoration: BoxDecoration(gradient: edge, borderRadius: shape),
+                    child: body,
+                  ),
           ),
-        ],
+        ),
       ),
+    ];
+    return Padding(
+      padding: EdgeInsets.only(top: avatar == null ? Space.sm : Space.lg),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: mine ? row.reversed.toList() : row),
     );
   }
 }
@@ -103,7 +108,7 @@ class _TypingBubbleState extends State<TypingBubble> with SingleTickerProviderSt
         mine: false,
         avatar: widget.avatar,
         child: SizedBox(
-          height: 22,
+          height: 24,
           child: AnimatedBuilder(
             animation: _clock,
             builder: (context, _) => Row(

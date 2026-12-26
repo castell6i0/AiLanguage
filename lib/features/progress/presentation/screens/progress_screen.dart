@@ -35,9 +35,10 @@ class ProgressScreen extends ConsumerWidget {
     final saved = words?.fold((_) => null, (all) => {for (final w in all) w.card.key});
     final failure = activity.error ?? words?.fold<Failure?>((f) => f, (_) => null);
     if (failure == null && (activity.value == null || topics == null || saved == null)) {
-      return const PageShell(scrollable: false, child: Center(child: CircularProgressIndicator()));
+      return const PageShell(uniBehind: true, scrollable: false, child: Center(child: CircularProgressIndicator()));
     }
     return PageShell(
+      uniBehind: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

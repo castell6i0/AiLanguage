@@ -19,6 +19,13 @@ class MicButton extends StatelessWidget {
     required this.label,
   });
 
+  /// The learner's turn. Dark enough for a white icon at both ends.
+  static const _ready = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xFF1D8FE8), Color(0xFF4F63F0)],
+  );
+
   final MicPhase phase;
 
   /// Looks faded until the speech model is ready, but can be pressed already.
@@ -35,8 +42,8 @@ class MicButton extends StatelessWidget {
     final onTap = phase == MicPhase.aiSpeaking || phase.busy ? null : onPressed;
     final (bg, fg) = switch (phase) {
       MicPhase.listening => (c.danger, c.onPrimary),
-      MicPhase.error => (c.primary, c.onPrimary),
-      MicPhase.waitingUser when !preparing => (c.primary, c.onPrimary),
+      MicPhase.error => (null, Colors.white),
+      MicPhase.waitingUser when !preparing => (null, Colors.white),
       _ => (c.surfaceSoft, c.textMuted),
     };
     final icon = switch (phase) {
@@ -64,14 +71,17 @@ class MicButton extends StatelessWidget {
             ],
           ),
           child: Material(
-            color: bg,
+            type: MaterialType.transparency,
             shape: const CircleBorder(),
             clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: onTap,
-              child: SizedBox.square(
-                dimension: 72,
-                child: Center(child: CuteIcon(icon, size: 32, color: fg, backOpacity: 0.35)),
+            child: Ink(
+              decoration: BoxDecoration(color: bg, gradient: bg == null ? _ready : null),
+              child: InkWell(
+                onTap: onTap,
+                child: SizedBox.square(
+                  dimension: 72,
+                  child: Center(child: CuteIcon(icon, size: 32, color: fg, backOpacity: 0.35)),
+                ),
               ),
             ),
           ),

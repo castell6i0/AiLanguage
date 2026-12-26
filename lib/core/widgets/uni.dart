@@ -138,6 +138,30 @@ class Uni extends StatefulWidget {
   final UniFace face;
   final String? semanticLabel;
 
+  /// One frame of a smiling Uni turned by [angle], face and all. (The usual Uni keeps facing you while the land moves.)
+  static void paintTurned(Canvas canvas, Size size, UniPalette palette, double angle) {
+    final c = size.center(Offset.zero);
+    final r = size.width * 0.46;
+    _UniPainter.paintGlobe(canvas, c, r, palette, angle);
+    final facing = math.cos(angle);
+    if (facing <= 0) return;
+    canvas
+      ..save()
+      ..clipPath(Path()..addOval(Rect.fromCircle(center: c, radius: r)))
+      ..translate(c.dx + 0.92 * r * math.sin(angle), 0)
+      ..scale(facing, 1)
+      ..translate(-c.dx, 0);
+    _UniPainter(
+      palette: palette,
+      mood: UniMood.happy,
+      spin: angle,
+      orbit: null,
+      openness: 1,
+      face: const UniFace(joy: 1),
+    )._paintFace(canvas, c, r);
+    canvas.restore();
+  }
+
   @override
   State<Uni> createState() => _UniState();
 }
