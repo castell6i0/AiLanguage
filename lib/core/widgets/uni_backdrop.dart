@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/scheduler.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Image;
 
 import '../motion/motion_scope.dart';
 import 'uni.dart';
@@ -88,18 +88,31 @@ class _BackdropPainter extends CustomPainter {
   /// Uni's diameter as a share of the screen's height, unless the screen is narrower than that.
   static const _share = 0.55;
 
-  @override
-  void paint(Canvas canvas, Size size) {
-    // Blurred small, then enlarged: a full-size blur on every frame would be far too slow on a phone.
+  static Image _raster(void Function(Canvas) draw) {
     final recorder = PictureRecorder();
-    final small = Canvas(recorder)
-      ..saveLayer(null, Paint()..imageFilter = ImageFilter.blur(sigmaX: 2.6, sigmaY: 2.6, tileMode: TileMode.decal))
-      ..translate(_margin, _margin);
-    Uni.paintTurned(small, const Size.square(_uni), palette, turn.value * 2 * math.pi);
-    small.restore();
+    draw(Canvas(recorder));
     final picture = recorder.endRecording();
     final image = picture.toImageSync(_box.toInt(), _box.toInt());
     picture.dispose();
+    return image;
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Blurred small, then enlarged: a full-size blur on every frame would be far too slow on a phone.
+    final sharp = _raster((small) {
+      small.translate(_margin, _margin);
+      Uni.paintTurned(small, const Size.square(_uni), palette, turn.value * 2 * math.pi);
+    });
+    // Blurred as an image with a clear margin: blurring the drawing itself smears Uni's edge outwards on Android.
+    final image = _raster(
+      (small) => small.drawImage(
+        sharp,
+        Offset.zero,
+        Paint()..imageFilter = ImageFilter.blur(sigmaX: 2.6, sigmaY: 2.6, tileMode: TileMode.decal),
+      ),
+    );
+    sharp.dispose();
     final side = math.min(size.height * _share, size.width) * _box / _uni;
     canvas.drawImageRect(
       image,
